@@ -1,8 +1,15 @@
 # rig-config
 
-Configuration handler for [wikibonsai](https://github.com/wikibonsai) projects.
+[![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
+[![NPM package](https://img.shields.io/npm/v/rig-config)](https://npmjs.org/package/rig-config)
 
-Reads `config.toml` (or `config.yaml`) and returns a typed settings hash. Supports both TOML and YAML formats.
+Config handler for [wikibonsai](https://github.com/wikibonsai) projects.
+
+Reads configs (`config.toml` or `config.yaml`) and returns a typed settings hash. 
+
+Supports both TOML and YAML formats.
+
+🧰 Config the rig of your [🎋 WikiBonsai](https://github.com/wikibonsai/wikibonsai) digital garden.
 
 ## Install
 
@@ -51,23 +58,25 @@ title = "wikibonsai"
 root = "i.bonsai"
 attrs = "caml"
 
-[doc.kind.doc]
-path = "/"
-color = "#31AF31"
-
-[doc.kind.zombie]
-emoji = "🧟"
-color = "#00000000"
-
-[doc.kind.template]
-emoji = "🧩"
-color = "#F8F0E3"
-
 [lint]
 indent_kind = "space"
 indent_size = 2
 mkdn_bullet = true
 wikilink = true
+
+[doc]
+
+  [doc.kind.doc]
+  path = "/"
+  color = "#31AF31"
+
+  [doc.kind.zombie]
+  emoji = "🧟"
+  color = "#00000000"
+
+  [doc.kind.template]
+  emoji = "🧩"
+  color = "#F8F0E3"
 ```
 
 ## License
