@@ -1,13 +1,45 @@
+// garden
+
 export interface GardenConfig {
   title?: string;
   root?: string;
-  attrs?: 'caml' | 'yaml';
   include?: string[];
   exclude?: string[];
+  index?: 'file' | 'cache' | 'db';
+  confirm?: boolean;
+  save?: 'auto' | 'manual';
 }
+
+// auth
+
+export interface AuthConfig {
+  mode?: 'user' | 'agent';
+  owner?: string;
+  agent?: string;
+  password?: boolean;
+}
+
+// format (replaces lint)
+
+export interface FormatConfig {
+  case_title?: 'Title Case' | 'lower case' | 'kabob-case' | 'snake_case';
+  case_file?: 'Title Case' | 'lower case' | 'kabob-case' | 'snake_case';
+  mkdn_bullet?: 'dash' | 'asterisk' | 'plus' | 'none';
+  indent_kind?: 'space' | 'tab';
+  indent_size?: number;
+  attrs?: 'caml' | 'yaml';
+}
+
+// doc
 
 export interface DocKindConfig {
   path?: string;
+  prefix?: string;
+  color?: string;
+  emoji?: string;
+}
+
+export interface DocStatusConfig {
   color?: string;
   emoji?: string;
 }
@@ -16,18 +48,77 @@ export interface DocConfig {
   kind?: {
     [key: string]: DocKindConfig;
   };
+  status?: {
+    [key: string]: DocStatusConfig;
+  };
 }
 
-export interface LintConfig {
-  indent_kind?: 'space' | 'tab';
-  indent_size?: number;
-  mkdn_bullet?: boolean;
-  wikilink?: boolean;
+// rel
+
+export interface FamRoleConfig {
+  sync?: string;
 }
 
-export interface RigConfig {
+export interface FamConfig {
+  parent?: FamRoleConfig;
+  child?: FamRoleConfig;
+}
+
+export interface RefKindConfig {
+  attr?: Record<string, any>;
+  link?: Record<string, any>;
+  embed?: Record<string, any>;
+  sync?: string[];
+}
+
+export interface RelKindConfig {
+  fam?: FamConfig;
+  ref?: RefKindConfig;
+}
+
+export interface RelConfig {
+  kind?: RelKindConfig;
+}
+
+// attr
+
+export interface AttrIdConfig {
+  alphabet?: string;
+  size?: number;
+}
+
+export interface AttrTimestampConfig {
+  create?: string;
+  modified?: string;
+  viewed?: string;
+  published?: string;
+}
+
+export interface AttrUpdateConfig {
+  timestamp?: AttrTimestampConfig;
+  date?: AttrTimestampConfig;
+  open?: string;
+}
+
+export interface AttrConfig {
+  id?: AttrIdConfig;
+  update?: AttrUpdateConfig;
+}
+
+// root
+
+export interface TrugConfig {
   garden?: GardenConfig;
+  auth?: AuthConfig;
+  format?: FormatConfig;
   doc?: DocConfig;
-  lint?: LintConfig;
+  rel?: RelConfig;
+  attr?: AttrConfig;
+  /** @deprecated Use `format` instead. */
+  lint?: FormatConfig;
   [key: string]: any;
 }
+
+// backwards compat
+/** @deprecated Use `FormatConfig` instead. */
+export type LintConfig = FormatConfig;

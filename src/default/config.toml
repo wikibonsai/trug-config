@@ -1,0 +1,101 @@
+[garden]
+  title   = "wikibonsai"
+  root    = "i.bonsai"
+  # include = []
+  # exclude = []
+  index   = "file"           # "file" | "cache" | "db"
+  confirm = true             # true | false             : should confirmation messages always be displaced on graph operations
+  save    = "auto"           # "auto" | "manual"        : should vault be auto-saved after ever graph edit (i.e. `tendr rename concept new-concept --message "ref: 'concept' -> 'new-concept'")?
+
+[auth]
+  mode = "user"              # "user" | "agent"
+  owner = ""                 # name of the owner (should be a human)
+  agent = ""                 # name of the agent that manages the vault -- either it's user's or its own
+  password = false           # true | false
+
+[format]
+  # strict = true
+  # col_width = 80
+  case_title  = "Title Case" # "Title Case" | "lower case" | "kabob-case" | "snake_case"
+  case_file   = "kabob-case" # "Title Case" | "lower case" | "kabob-case" | "snake_case"
+  mkdn_bullet = "dash"       # "dash" (-) | "asterisk" (*) | "plus" (+) | "none"
+  indent_kind = "space"      # "space" | "tab"
+  indent_size = 2            # integer value
+  attrs       = "caml"       # "caml" | "yaml"
+  # caml_space = "pretty"    # "pretty" | "pad" | "none"
+  # spell = true             # print spelling warnings
+  # grammar = true           # print grammar warnings
+
+[doc]
+  # 'kind' (implicit because it's here at the config level; 'default' leads to 'types' in `t.doc.toml`)
+  [doc.kind]
+    # doctypes form a subtree from here
+    [doc.kind.default]
+      path   = "/"
+      color  = "#3e5c50"
+    [doc.kind.template]
+      path   = "/template/"
+      prefix = "t." # "+."
+      emoji  = "🧩"
+      color  = "#F8F0E3"
+    [doc.kind.media]
+      path   = "/media/"
+      # prefix = ""
+      # emoji  = ""
+      # color  = ""
+  [doc.status]
+    [doc.status.orphan]
+      color  = ""
+    [doc.status.isolate]
+      color  = ""
+    [doc.status.zombie]
+      emoji  = "🧟"
+      # color = "#00000000"
+      color  = "#959DA5"
+
+[rel]
+  # 'kind' (implicit because it's here at the config level; 'default' leads to 'types' in `t.rel.toml`)
+  [rel.kind]
+    # tree
+    [rel.kind.fam]
+      # [rel.kind.fam.ancestry]  # 'context' | 'ancestry'
+      [rel.kind.fam.parent]
+        sync  = "hypernym"     # 'hypernym' | 'parent' | 'broader'
+      [rel.kind.fam.child]
+        sync  = "hyponym"      # 'hyponym' | 'child' | 'narrower'
+      # [rel.kind.fam.descendents] # 'more' | 'descendents'
+    # web
+    [rel.kind.ref]
+      sync = [
+        'synonym',
+        'antonym',
+      ]
+      [rel.kind.ref.attr]
+        # name     = ""
+        # color    = ""
+      [rel.kind.ref.link]
+        # name     = ""
+        # color    = ""
+      [rel.kind.ref.embed]
+        # name    = ""
+        # color   = ""
+
+[attr]
+  [attr.id]                     # nanoid opts
+    alphabet = ""
+    size     = 21
+  # auto-update
+  [attr.update]
+    open        = "open"         # open file from location
+    # timestamp format
+    [attr.update.timestamp]
+      create    = "ctime"
+      modified  = "mtime"
+      viewed    = "vtime"
+      published = "ptime"
+    # date format
+    [attr.update.date]
+      create    = "cdate"
+      modified  = "mdate"
+      viewed    = "vdate"
+      published = "pdate"
