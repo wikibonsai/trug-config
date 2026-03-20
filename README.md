@@ -45,7 +45,7 @@ Parse a config string directly. Pass the file extension (`.toml`, `.yaml`, `.yml
 import { loadConfigFromString } from 'trug';
 
 const content: string = '[garden]\ntitle = "my-garden"\nroot = "i.bonsai"\n';
-const parsed: TrugConfig = loadConfigFromString(content, '.toml');
+const config: TrugConfig = loadConfigFromString(content, '.toml');
 ```
 
 ### Checks
@@ -98,29 +98,32 @@ const skipped: CheckResult = check(config, relData, { skip: ['deprecated-keys'] 
   attrs       = "caml"
 
 [doc]
-  [doc.kind.default]
-    path  = "/"
-    color = "#3e5c50"
-  [doc.kind.template]
-    path   = "/template/"
-    prefix = "t."
-    emoji  = "🧩"
-    color  = "#F8F0E3"
-  [doc.kind.media]
-    path = "/media/"
-  [doc.status.orphan]
-    color = ""
-  [doc.status.isolate]
-    color = ""
-  [doc.status.zombie]
-    emoji = "🧟"
-    color = "#959DA5"
+  [doc.kind]
+    [doc.kind.default]
+      path  = "/"
+      color = "#3e5c50"
+    [doc.kind.template]
+      path   = "/template/"
+      prefix = "t."
+      emoji  = "🧩"
+      color  = "#F8F0E3"
+    [doc.kind.zombie]
+      emoji = "🧟"
+      color = "#959DA5"
+    [doc.kind.media]
+      path = "/media/"
+  [doc.status]
+    [doc.status.orphan]
+      color = ""
+    [doc.status.isolate]
+      color = ""
 
 [rel]
-  [rel.kind.fam.parent]
-    sync = "hypernym"
-  [rel.kind.fam.child]
-    sync = "hyponym"
+  [rel.kind.fam]
+    [rel.kind.fam.parent]
+      sync = "hypernym"
+    [rel.kind.fam.child]
+      sync = "hyponym"
   [rel.kind.ref]
     sync = ["synonym", "antonym"]
 

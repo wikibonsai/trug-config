@@ -22,7 +22,7 @@ const shared = {
     ...Object.keys(pkg.dependencies || {}),
     ...Object.keys(pkg.peerDependencies || {}),
     ...Object.keys(pkg.devDependencies || {}),
-    'fs', 'path',
+    'fs', 'path', 'url',
   ],
 };
 
@@ -32,10 +32,35 @@ const babelPlugin = babel({
   exclude: ['node_modules/**']
 });
 
+// plugin: inject __dirname polyfill for ESM output
+function esmDirnamePlugin() {
+  return {
+    name: 'esm-dirname',
+    renderChunk(code, chunk, options) {
+      if (options.format !== 'es') return null;
+      // Add import for fileURLToPath and define __dirname
+      const importLine = "import { fileURLToPath as __esm_fileURLToPath } from 'url';";
+      const dirnameLine = 'const __dirname = path.dirname(__esm_fileURLToPath(import.meta.url));';
+      // Find end of import block (last line starting with 'import ')
+      const lines = code.split('\n');
+      let lastImportIdx = -1;
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].startsWith('import ')) lastImportIdx = i;
+      }
+      if (lastImportIdx >= 0) {
+        // Insert dirname definition after last import, import at position 0
+        lines.splice(lastImportIdx + 1, 0, '', dirnameLine);
+        lines.splice(0, 0, importLine);
+      }
+      return lines.join('\n');
+    }
+  };
+}
+
 // cjs/es configuration
 const cjs_es = {
   ...shared,
-  input: pkg.source,
+  input: './src/index.ts',
   output: [
     {
       file: pkg.main,
@@ -52,7 +77,8 @@ const cjs_es = {
   plugins: [
     ts({transpiler: 'babel'}),
     commonjs(),
-    babelPlugin
+    babelPlugin,
+    esmDirnamePlugin()
   ]
 };
 

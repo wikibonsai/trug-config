@@ -43,15 +43,15 @@
       # prefix = ""
       # emoji  = ""
       # color  = ""
+    [doc.kind.zombie]
+      emoji  = "🧟"
+      # color = "#00000000"
+      color  = "#959DA5"
   [doc.status]
     [doc.status.orphan]
       color  = ""
     [doc.status.isolate]
       color  = ""
-    [doc.status.zombie]
-      emoji  = "🧟"
-      # color = "#00000000"
-      color  = "#959DA5"
 
 [rel]
   # 'kind' (implicit because it's here at the config level; 'default' leads to 'types' in `t.rel.toml`)

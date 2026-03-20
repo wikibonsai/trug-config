@@ -77,13 +77,13 @@ describe('trug', () => {
       assert.strictEqual(DEFAULT_DOC.kind!.template.emoji, '🧩');
       assert.ok(DEFAULT_DOC.kind!.media);
       assert.strictEqual(DEFAULT_DOC.kind!.media.path, '/media/');
+      assert.ok(DEFAULT_DOC.kind!.zombie);
+      assert.strictEqual(DEFAULT_DOC.kind!.zombie.emoji, '🧟');
+      assert.strictEqual(DEFAULT_DOC.kind!.zombie.color, '#959DA5');
       // status
       assert.ok(DEFAULT_DOC.status);
       assert.ok(DEFAULT_DOC.status!.orphan);
       assert.ok(DEFAULT_DOC.status!.isolate);
-      assert.ok(DEFAULT_DOC.status!.zombie);
-      assert.strictEqual(DEFAULT_DOC.status!.zombie.emoji, '🧟');
-      assert.strictEqual(DEFAULT_DOC.status!.zombie.color, '#959DA5');
     });
 
     it('DEFAULT_REL', () => {
@@ -173,15 +173,19 @@ describe('trug', () => {
                       + 'path = "/template/"\n'
                       + 'prefix = "t."\n'
                       + '\n'
-                      + '[doc.status.zombie]\n'
+                      + '[doc.kind.zombie]\n'
                       + 'emoji = "x"\n'
-                      + 'color = "#999"\n';
+                      + 'color = "#999"\n'
+                      + '\n'
+                      + '[doc.status.orphan]\n'
+                      + 'color = ""\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
         assert.strictEqual(config.doc?.kind?.default?.path, '/');
         assert.strictEqual(config.doc?.kind?.default?.color, '#3e5c50');
         assert.strictEqual(config.doc?.kind?.template?.prefix, 't.');
-        assert.strictEqual(config.doc?.status?.zombie?.emoji, 'x');
-        assert.strictEqual(config.doc?.status?.zombie?.color, '#999');
+        assert.strictEqual(config.doc?.kind?.zombie?.emoji, 'x');
+        assert.strictEqual(config.doc?.kind?.zombie?.color, '#999');
+        assert.strictEqual(config.doc?.status?.orphan?.color, '');
       });
 
       it('parses rel section', () => {
