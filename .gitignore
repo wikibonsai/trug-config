@@ -15,5 +15,8 @@ releases/
 # vim
 *.swp
 
+# macos
+.DS_Store
+
 # vscode
 .vscode/

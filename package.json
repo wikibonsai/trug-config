@@ -1,5 +1,5 @@
 {
-  "name": "rig-config",
+  "name": "trug",
   "version": "0.0.1",
   "description": "Configuration handler for wikibonsai projects.",
   "license": "GPL-3.0",
@@ -9,17 +9,24 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/wikibonsai/rig-config.git"
+    "url": "https://github.com/wikibonsai/trug.git"
   },
   "files": [
     "dist/**/*"
   ],
   "source": "./src/index.ts",
+  "types": "./dist/index.cjs.d.ts",
   "main": "./dist/index.cjs.js",
   "module": "./dist/index.esm.js",
-  "browser": "./dist/index.umd.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.cjs.d.ts",
+      "import": "./dist/index.esm.js",
+      "require": "./dist/index.cjs.js"
+    }
+  },
   "scripts": {
-    "build": "rollup -c",
+    "build": "rollup -c && cp -r src/default dist/",
     "clean": "npx del dist",
     "rebuild": "yarn clean && yarn build",
     "lint": "eslint ./src ./test --ext .ts",

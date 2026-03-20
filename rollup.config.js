@@ -22,6 +22,7 @@ const shared = {
     ...Object.keys(pkg.dependencies || {}),
     ...Object.keys(pkg.peerDependencies || {}),
     ...Object.keys(pkg.devDependencies || {}),
+    'fs', 'path',
   ],
 };
 
@@ -31,27 +32,7 @@ const babelPlugin = babel({
   exclude: ['node_modules/**']
 });
 
-// esm-only configuration
-const esm = {
-  ...shared,
-  input: pkg.source,
-  output: [
-    {
-      file: pkg.browser,
-      format: 'esm',
-      sourcemap: true,
-      name: pkg.name,
-      banner: `// ${pkg.name} v${pkg.version} - ${pkg.repository.url}`,
-    }
-  ],
-  plugins: [
-    ts({transpiler: 'babel'}),
-    commonjs(),
-    babelPlugin
-  ],
-};
-
-// cjs/es-only configuration
+// cjs/es configuration
 const cjs_es = {
   ...shared,
   input: pkg.source,
@@ -60,13 +41,11 @@ const cjs_es = {
       file: pkg.main,
       format: 'cjs',
       sourcemap: true,
-      name: pkg.name,
       banner: `// ${pkg.name} v${pkg.version} - ${pkg.repository.url}`,
     },{
       file: pkg.module,
       format: 'es',
       sourcemap: true,
-      name: pkg.name,
       banner: `// ${pkg.name} v${pkg.version} - ${pkg.repository.url}`,
     }
   ],
@@ -77,4 +56,4 @@ const cjs_es = {
   ]
 };
 
-export default [esm, cjs_es];
+export default [cjs_es];
