@@ -24,17 +24,10 @@ npm install trug
 Load a config from a TOML or YAML file. Returns an empty object if the file doesn't exist.
 
 ```typescript
-import { loadConfig, DEFAULT_CONFIG, DEFAULT_GARDEN, DEFAULT_FORMAT, DEFAULT_DOC, DEFAULT_REL, DEFAULT_ATTR } from 'trug';
+import { loadConfig } from 'trug';
 import type { TrugConfig } from 'trug';
 
 const config: TrugConfig = loadConfig('./config.toml');
-
-// section defaults (loaded from src/default/config.toml)
-DEFAULT_GARDEN.title;               // 'wikibonsai'
-DEFAULT_FORMAT.indent_size;         // 2
-DEFAULT_DOC.kind?.template?.prefix; // 't.'
-DEFAULT_REL.kind?.fam?.parent?.sync;// 'hypernym'
-DEFAULT_ATTR.id?.size;              // 21
 ```
 
 #### From String
@@ -73,7 +66,24 @@ Skip specific validators with the `skip` option:
 const skipped: CheckResult = check(config, relData, { skip: ['deprecated-keys'] });
 ```
 
+### Defaults
+
+Defaults can be read from package constants for testing and validation purposes.
+
+```typescript
+import { DEFAULT_CONFIG, DEFAULT_GARDEN, DEFAULT_FORMAT, DEFAULT_DOC, DEFAULT_REL, DEFAULT_ATTR } from 'trug';
+
+// section defaults (loaded from src/default/config.toml)
+DEFAULT_GARDEN.title;               // 'wikibonsai'
+DEFAULT_FORMAT.indent_size;         // 2
+DEFAULT_DOC.kind?.template?.prefix; // 't.'
+DEFAULT_REL.kind?.fam?.parent?.sync;// 'hypernym'
+DEFAULT_ATTR.id?.size;              // 21
+```
+
 ## Config Structure
+
+Default config is included:
 
 ```toml
 [garden]
@@ -164,7 +174,3 @@ const skipped: CheckResult = check(config, relData, { skip: ['deprecated-keys'] 
 | `indent_size` | positive integer |
 | `mkdn_bullet` | `"dash"`, `"asterisk"`, `"plus"`, `"none"` |
 | `attrs` | `"caml"`, `"yaml"` |
-
-## Deprecations
-
-The `[lint]` config section has been renamed to `[format]`. Loading a config with `[lint]` automatically migrates it to `format` with a deprecation warning.
