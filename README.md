@@ -3,7 +3,7 @@
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
 [![NPM package](https://img.shields.io/npm/v/trug)](https://npmjs.org/package/trug)
 
-Config handler that reads configs (`config.toml` or `config.yaml`) and returns a typed settings hash.
+Config handler that reads configs (`config.toml`) and returns a typed settings hash.
 
 Supports both TOML and YAML formats.
 
