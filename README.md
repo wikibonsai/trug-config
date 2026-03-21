@@ -178,20 +178,58 @@ Default config is included:
 
 ### Sections
 
-- **`[garden]`** — garden identity and behavior (title, root node, save mode)
-- **`[auth]`** — access control (user vs agent mode, owner/agent names)
-- **`[format]`** — formatting preferences (case, indentation, attribute syntax)
-- **`[doc]`** — document kinds (default, template, media) and statuses (orphan, isolate, zombie)
-- **`[rel]`** — relationship kinds and sync mappings (tree <-> attribute sync)
-- **`[attr]`** — attribute automation (id generation, auto-timestamps)
+#### **`[garden]`**
 
-## Format Value Enums
+Garden identity and behavior.
 
-| Field | Valid values |
-|-------|-------------|
-| `case_title` | `"Title Case"`, `"lower case"`, `"kabob-case"`, `"snake_case"` |
-| `case_file` | `"Title Case"`, `"lower case"`, `"kabob-case"`, `"snake_case"` |
-| `indent_kind` | `"space"`, `"tab"` |
-| `indent_size` | positive integer |
-| `mkdn_bullet` | `"dash"`, `"asterisk"`, `"plus"`, `"none"` |
-| `attrs` | `"caml"`, `"yaml"` |
+- **`title`** — garden name. String, defaults to `"wikibonsai"`.
+- **`root`** — root node filename. String, defaults to `"i.bonsai"`.
+- **`index`** — index storage mode. `"file"`, `"cache"`, or `"db"`. Defaults to `"file"`.
+- **`confirm`** — prompt before destructive actions. Boolean, defaults to `true`.
+- **`save`** — save mode. `"auto"` or `"manual"`. Defaults to `"auto"`.
+
+#### **`[auth]`**
+
+Access control.
+
+- **`mode`** — who is operating. `"user"` or `"agent"`. Defaults to `"user"`.
+- **`owner`** — owner name. String, defaults to `""`.
+- **`agent`** — agent name. String, defaults to `""`.
+- **`password`** — enable password protection. Boolean, defaults to `false`.
+
+#### **`[format]`**
+
+Formatting preferences.
+
+- **`attrs`** — attribute syntax. `"caml"` or `"yaml"`. Defaults to `"caml"`.
+- **`case_file`** — filename casing. `"Title Case"`, `"lower case"`, `"kabob-case"`, or `"snake_case"`. Defaults to `"kabob-case"`.
+- **`case_title`** — title casing. `"Title Case"`, `"lower case"`, `"kabob-case"`, or `"snake_case"`. Defaults to `"Title Case"`.
+- **`indent_kind`** — indentation character. `"space"` or `"tab"`. Defaults to `"space"`.
+- **`indent_size`** — indentation width. Positive integer, defaults to `2`.
+- **`mkdn_bullet`** — markdown bullet style. `"dash"`, `"asterisk"`, `"plus"`, or `"none"`. Defaults to `"dash"`.
+
+#### **`[doc]`**
+
+Document kinds and statuses. Each sub-section accepts `path`, `prefix`, `emoji`, and `color` fields.
+
+- **`[doc.kind.default]`** — default doc kind. `path = "/"`, `color = "#3e5c50"`.
+- **`[doc.kind.media]`** — media files. `path = "/media/"`.
+- **`[doc.kind.template]`** — template docs. `path = "/template/"`, `prefix = "t."`, `emoji = "🧩"`, `color = "#F8F0E3"`.
+- **`[doc.kind.zombie]`** — zombie docs (no backing file). `emoji = "🧟"`, `color = "#959DA5"`.
+
+#### **`[rel]`**
+
+Relationship kinds and sync mappings.
+
+- **`[rel.kind.fam.parent]`** — tree parent. `sync = "hypernym"`.
+- **`[rel.kind.fam.child]`** — tree child. `sync = "hyponym"`.
+- **`[rel.kind.ref]`** — ref sync. `sync = ["synonym", "antonym"]`.
+
+#### **`[attr]`**
+
+Attribute automation.
+
+- **`[attr.id]`** — ID generation. `alphabet = ""` (empty = default nanoid alphabet), `size = 21`.
+- **`[attr.update]`** — auto-updated attributes. `open = "open"`.
+- **`[attr.update.timestamp]`** — timestamp attribute names. `create = "ctime"`, `modified = "mtime"`, `viewed = "vtime"`, `published = "ptime"`.
+- **`[attr.update.date]`** — date attribute names. `create = "cdate"`, `modified = "mdate"`, `viewed = "vdate"`, `published = "pdate"`.
