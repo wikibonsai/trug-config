@@ -19,51 +19,38 @@ npm install trug
 
 ### Load
 
-#### From A File
+Load configs from TOML or YAML files. Returns an empty object if the file doesn't exist.
 
-Load a config from a TOML or YAML file. Returns an empty object if the file doesn't exist.
+#### `loadConfig()`
 
 ```typescript
 import { loadConfig } from 'trug';
 import type { TrugConfig } from 'trug';
 
 const config: TrugConfig = loadConfig('./config.toml');
+// config = {
+//   garden: { title: 'wikibonsai', root: 'i.bonsai', index: 'file', ... },
+//   format: { case_title: 'Title Case', indent_size: 2, attrs: 'caml', ... },
+//   doc:    { kind: { default: { path: '/' }, template: { prefix: 't.' }, ... }, ... },
+//   rel:    { kind: { fam: { parent: { sync: 'hypernym' }, ... }, ... } },
+//   attr:   { id: { size: 21 }, update: { open: 'open', ... } },
+// }
 ```
 
-#### From String
+#### `loadConfigFromString()`
 
 Parse a config string directly. Pass the file extension (`.toml`, `.yaml`, `.yml`) to select the parser.
 
 ```typescript
 import { loadConfigFromString } from 'trug';
 
-const content: string = '[garden]\ntitle = "my-garden"\nroot = "i.bonsai"\n';
+const content: string = '[garden]\n'
+                      + 'title = "my-garden"\n'
+                      + 'root = "i.bonsai"\n';
 const config: TrugConfig = loadConfigFromString(content, '.toml');
-```
-
-### Checks
-
-`check()` validates config values and structure. It returns a `CheckResult` with `errors` (invalid values) and `warnings` (deprecated keys, missing sync targets). Optionally pass `relData` to cross-validate sync targets against known reltype names.
-
-```typescript
-import { check } from 'trug';
-import type { CheckResult } from 'trug';
-
-const result: CheckResult = check(config);
-// or with reltype cross-validation:
-const crossResult: CheckResult = check(config, relData);
-```
-
-| Skip name | Level | Description |
-|-----------|-------|-------------|
-| `deprecated-keys` | warning | Warns if `[lint]` key exists (renamed to `[format]`) |
-| `format-values` | error | Enum validation for case, indent, bullet, attrs fields |
-| `sync-targets` | warning | Sync target values should reference known reltype names |
-
-Skip specific validators with the `skip` option:
-
-```typescript
-const skipped: CheckResult = check(config, relData, { skip: ['deprecated-keys'] });
+// config = {
+//   garden: { title: 'my-garden', root: 'i.bonsai' },
+// }
 ```
 
 ### Defaults
@@ -79,6 +66,40 @@ DEFAULT_FORMAT.indent_size;         // 2
 DEFAULT_DOC.kind?.template?.prefix; // 't.'
 DEFAULT_REL.kind?.fam?.parent?.sync;// 'hypernym'
 DEFAULT_ATTR.id?.size;              // 21
+```
+
+### Checks
+
+Validates config values and structure. Returns a `CheckResult` with `errors` (invalid values) and `warnings` (deprecated keys, missing sync targets). Optionally pass `relData` to cross-validate sync targets against known reltype names.
+
+| Skip name | Level | Description |
+|-----------|-------|-------------|
+| `deprecated-keys` | warning | Warns if `[lint]` key exists (renamed to `[format]`) |
+| `format-values` | error | Enum validation for case, indent, bullet, attrs fields |
+| `sync-targets` | warning | Sync target values should reference known reltype names |
+
+#### `check()`
+
+```typescript
+import { check } from 'trug';
+import type { CheckResult } from 'trug';
+
+const result: CheckResult = check(config);
+// result = {
+//   errors:   [{ rule: 'format-values', message: 'case_title "INVALID" must be one of: ...' }],
+//   warnings: [{ rule: 'deprecated-keys', message: '[lint] is deprecated — rename to [format]' }],
+// }
+
+// or with reltype cross-validation:
+const crossResult: CheckResult = check(config, relData);
+// crossResult.warnings may include sync-target mismatches
+```
+
+Skip specific validators with the `skip` option:
+
+```typescript
+const skipped: CheckResult = check(config, relData, { skip: ['deprecated-keys'] });
+// skipped = { errors: [...], warnings: [...] }  // deprecated-keys warnings omitted
 ```
 
 ## Config Structure
