@@ -37,7 +37,7 @@ export type {
   FormatConfig,
   DocConfig,
   DocKindConfig,
-  DocStatusConfig,
+  DocStateConfig,
   RelConfig,
   RelKindConfig,
   FamConfig,

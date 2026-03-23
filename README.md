@@ -143,10 +143,10 @@ Default config is included:
       color = "#959DA5"
     [doc.kind.media]
       path = "/media/"
-  [doc.status]
-    [doc.status.orphan]
+  [doc.state]
+    [doc.state.orphan]
       color = ""
-    [doc.status.isolate]
+    [doc.state.isolate]
       color = ""
 
 [rel]
@@ -210,7 +210,7 @@ Formatting preferences.
 
 #### **`[doc]`**
 
-Document kinds and statuses. Each sub-section accepts `path`, `prefix`, `emoji`, and `color` fields.
+Document kinds and states. Each sub-section accepts `path`, `prefix`, `emoji`, and `color` fields.
 
 - **`[doc.kind.default]`** — default doc kind. `path = "/"`, `color = "#3e5c50"`.
 - **`[doc.kind.media]`** — media files. `path = "/media/"`.

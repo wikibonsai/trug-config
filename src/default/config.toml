@@ -47,10 +47,10 @@
       emoji  = "🧟"
       # color = "#00000000"
       color  = "#959DA5"
-  [doc.status]
-    [doc.status.orphan]
+[doc.state]
+    [doc.state.orphan]
       color  = ""
-    [doc.status.isolate]
+    [doc.state.isolate]
       color  = ""
 
 [rel]

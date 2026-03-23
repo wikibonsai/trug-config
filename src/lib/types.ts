@@ -39,7 +39,7 @@ export interface DocKindConfig {
   emoji?: string;
 }
 
-export interface DocStatusConfig {
+export interface DocStateConfig {
   color?: string;
   emoji?: string;
 }
@@ -48,8 +48,8 @@ export interface DocConfig {
   kind?: {
     [key: string]: DocKindConfig;
   };
-  status?: {
-    [key: string]: DocStatusConfig;
+  state?: {
+    [key: string]: DocStateConfig;
   };
 }
 

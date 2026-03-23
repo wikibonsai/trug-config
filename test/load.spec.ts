@@ -66,7 +66,7 @@ describe('trug', () => {
       assert.strictEqual(DEFAULT_FORMAT.attrs, 'caml');
     });
 
-    it('DEFAULT_DOC has kind and status', () => {
+    it('DEFAULT_DOC has kind and state', () => {
       // kind
       assert.ok(DEFAULT_DOC.kind);
       assert.ok(DEFAULT_DOC.kind!.default);
@@ -80,10 +80,10 @@ describe('trug', () => {
       assert.ok(DEFAULT_DOC.kind!.zombie);
       assert.strictEqual(DEFAULT_DOC.kind!.zombie.emoji, '🧟');
       assert.strictEqual(DEFAULT_DOC.kind!.zombie.color, '#959DA5');
-      // status
-      assert.ok(DEFAULT_DOC.status);
-      assert.ok(DEFAULT_DOC.status!.orphan);
-      assert.ok(DEFAULT_DOC.status!.isolate);
+      // state
+      assert.ok(DEFAULT_DOC.state);
+      assert.ok(DEFAULT_DOC.state!.orphan);
+      assert.ok(DEFAULT_DOC.state!.isolate);
     });
 
     it('DEFAULT_REL', () => {
@@ -164,7 +164,7 @@ describe('trug', () => {
         assert.strictEqual(config.format?.attrs, 'yaml');
       });
 
-      it('parses doc section with kind and status', () => {
+      it('parses doc section with kind and state', () => {
         const content = '[doc.kind.default]\n'
                       + 'path = "/"\n'
                       + 'color = "#3e5c50"\n'
@@ -177,7 +177,7 @@ describe('trug', () => {
                       + 'emoji = "x"\n'
                       + 'color = "#999"\n'
                       + '\n'
-                      + '[doc.status.orphan]\n'
+                      + '[doc.state.orphan]\n'
                       + 'color = ""\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
         assert.strictEqual(config.doc?.kind?.default?.path, '/');
@@ -185,7 +185,7 @@ describe('trug', () => {
         assert.strictEqual(config.doc?.kind?.template?.prefix, 't.');
         assert.strictEqual(config.doc?.kind?.zombie?.emoji, 'x');
         assert.strictEqual(config.doc?.kind?.zombie?.color, '#999');
-        assert.strictEqual(config.doc?.status?.orphan?.color, '');
+        assert.strictEqual(config.doc?.state?.orphan?.color, '');
       });
 
       it('parses rel section', () => {
