@@ -188,6 +188,18 @@ describe('trug', () => {
         assert.strictEqual(config.doc?.state?.orphan?.color, '');
       });
 
+      it('migrates [doc.status] to [doc.state] with deprecation warning', () => {
+        const warnSpy = sinon.spy(console, 'warn');
+        const content = '[doc.status.orphan]\n'
+                      + 'color = ""\n';
+
+        const config: TrugConfig = loadConfigFromString(content, '.toml');
+        assert.strictEqual(config.doc?.state?.orphan?.color, '');
+        assert.ok(warnSpy.calledOnce);
+        assert.ok(warnSpy.firstCall.args[0].includes('[doc.status]'));
+        warnSpy.restore();
+      });
+
       it('parses rel section', () => {
         const content = '[rel.kind.fam.parent]\n'
                       + 'sync = "hypernym"\n'

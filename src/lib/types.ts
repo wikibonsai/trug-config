@@ -51,6 +51,10 @@ export interface DocConfig {
   state?: {
     [key: string]: DocStateConfig;
   };
+  /** @deprecated Use `state` instead. */
+  status?: {
+    [key: string]: DocStateConfig;
+  };
 }
 
 // rel
