@@ -1,6 +1,6 @@
 {
   "name": "@wikibonsai/trug",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "A configuration handler for markdown-based PKM systems.",
   "license": "GPL-3.0",
   "author": {
