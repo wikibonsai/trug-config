@@ -60,10 +60,13 @@ describe('trug', () => {
     it('DEFAULT_FORMAT', () => {
       assert.strictEqual(DEFAULT_FORMAT.case_title, 'Title Case');
       assert.strictEqual(DEFAULT_FORMAT.case_file, 'kabob-case');
+      assert.strictEqual(DEFAULT_FORMAT.case_header, 'kabob-case');
       assert.strictEqual(DEFAULT_FORMAT.mkdn_bullet, 'dash');
       assert.strictEqual(DEFAULT_FORMAT.indent_kind, 'space');
       assert.strictEqual(DEFAULT_FORMAT.indent_size, 2);
       assert.strictEqual(DEFAULT_FORMAT.attrs, 'caml');
+      assert.strictEqual(DEFAULT_FORMAT.caml_prefix, true);
+      assert.strictEqual(DEFAULT_FORMAT.caml_space, 'pretty');
     });
 
     it('DEFAULT_DOC has kind and state', () => {
@@ -96,6 +99,10 @@ describe('trug', () => {
     });
 
     it('DEFAULT_ATTR', () => {
+      assert.strictEqual(DEFAULT_ATTR.title, 'title');
+      assert.strictEqual(DEFAULT_ATTR.def, 'def');
+      assert.strictEqual(DEFAULT_ATTR.tag, 'tag');
+      assert.strictEqual(DEFAULT_ATTR.open, 'open');
       assert.ok(DEFAULT_ATTR.id);
       assert.strictEqual(DEFAULT_ATTR.id!.alphabet, '');
       assert.strictEqual(DEFAULT_ATTR.id!.size, 21);
@@ -106,7 +113,6 @@ describe('trug', () => {
       assert.strictEqual(DEFAULT_ATTR.update!.timestamp!.published, 'ptime');
       assert.strictEqual(DEFAULT_ATTR.update!.date!.create, 'cdate');
       assert.strictEqual(DEFAULT_ATTR.update!.date!.modified, 'mdate');
-      assert.strictEqual(DEFAULT_ATTR.update!.open, 'open');
     });
 
     it('DEFAULT_LINT is backwards-compat alias for DEFAULT_FORMAT', () => {
@@ -216,21 +222,27 @@ describe('trug', () => {
       });
 
       it('parses attr section', () => {
-        const content = '[attr.id]\n'
+        const content = '[attr]\n'
+                      + 'title = "title"\n'
+                      + 'def = "def"\n'
+                      + 'tag = "tag"\n'
+                      + 'open = "open"\n'
+                      + '\n'
+                      + '[attr.id]\n'
                       + 'alphabet = "abc"\n'
                       + 'size = 10\n'
                       + '\n'
                       + '[attr.update.timestamp]\n'
                       + 'create = "ctime"\n'
-                      + 'modified = "mtime"\n'
-                      + '\n'
-                      + '[attr.update]\n'
-                      + 'open = "open"\n';
+                      + 'modified = "mtime"\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
+        assert.strictEqual(config.attr?.title, 'title');
+        assert.strictEqual(config.attr?.def, 'def');
+        assert.strictEqual(config.attr?.tag, 'tag');
+        assert.strictEqual(config.attr?.open, 'open');
         assert.strictEqual(config.attr?.id?.alphabet, 'abc');
         assert.strictEqual(config.attr?.id?.size, 10);
         assert.strictEqual(config.attr?.update?.timestamp?.create, 'ctime');
-        assert.strictEqual(config.attr?.update?.open, 'open');
       });
 
       it('migrates [lint] to format with deprecation warning', () => {

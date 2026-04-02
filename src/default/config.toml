@@ -18,11 +18,13 @@
   # col_width = 80
   case_title  = "Title Case" # "Title Case" | "lower case" | "kabob-case" | "snake_case"
   case_file   = "kabob-case" # "Title Case" | "lower case" | "kabob-case" | "snake_case"
+  case_header = "kabob-case" # "Title Case" | "lower case" | "kabob-case" | "snake_case"
   mkdn_bullet = "dash"       # "dash" (-) | "asterisk" (*) | "plus" (+) | "none"
   indent_kind = "space"      # "space" | "tab"
   indent_size = 2            # integer value
   attrs       = "caml"       # "caml" | "yaml"
-  # caml_space = "pretty"    # "pretty" | "pad" | "none"
+  caml_prefix = true         # true | false              : should caml attrs use colon prefix (":type::" > "type::")
+  caml_space = "pretty"      # "pretty" | "pad" | "none" : how caml should format whitespace
   # spell = true             # print spelling warnings
   # grammar = true           # print grammar warnings
 
@@ -81,12 +83,15 @@
         # color   = ""
 
 [attr]
-  [attr.id]                     # nanoid opts
+  title       = "title"        # document title
+  def         = "def"          # document description (often 'tldr')
+  tag         = "tag"          # document tags
+  open        = "open"         # source file location
+  [attr.id]                    # nanoid opts
     alphabet = ""
     size     = 21
   # auto-update
   [attr.update]
-    open        = "open"         # open file from location
     # timestamp format
     [attr.update.timestamp]
       create    = "ctime"

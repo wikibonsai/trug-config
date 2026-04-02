@@ -123,10 +123,13 @@ Default config is included:
 [format]
   case_title  = "Title Case"
   case_file   = "kabob-case"
+  case_header = "kabob-case"
   mkdn_bullet = "dash"
   indent_kind = "space"
   indent_size = 2
   attrs       = "caml"
+  caml_prefix = true
+  caml_space = "pretty"
 
 [doc]
   [doc.kind]
@@ -159,11 +162,14 @@ Default config is included:
     sync = ["synonym", "antonym"]
 
 [attr]
+  title       = "title"        # document title
+  def         = "def"          # document description (often 'tldr')
+  tag         = "tag"          # document tags
+  open        = "open"         # source file location
   [attr.id]
     alphabet = ""
     size     = 21
   [attr.update]
-    open = "open"
   [attr.update.timestamp]
     create    = "ctime"
     modified  = "mtime"

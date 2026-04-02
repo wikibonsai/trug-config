@@ -24,10 +24,13 @@ export interface AuthConfig {
 export interface FormatConfig {
   case_title?: 'Title Case' | 'lower case' | 'kabob-case' | 'snake_case';
   case_file?: 'Title Case' | 'lower case' | 'kabob-case' | 'snake_case';
+  case_header?: 'Title Case' | 'lower case' | 'kabob-case' | 'snake_case';
   mkdn_bullet?: 'dash' | 'asterisk' | 'plus' | 'none';
   indent_kind?: 'space' | 'tab';
   indent_size?: number;
   attrs?: 'caml' | 'yaml';
+  caml_prefix?: boolean;
+  caml_space?: 'pretty' | 'pad' | 'none';
 }
 
 // doc
@@ -101,10 +104,13 @@ export interface AttrTimestampConfig {
 export interface AttrUpdateConfig {
   timestamp?: AttrTimestampConfig;
   date?: AttrTimestampConfig;
-  open?: string;
 }
 
 export interface AttrConfig {
+  title?: string;
+  def?: string;
+  tag?: string;
+  open?: string;
   id?: AttrIdConfig;
   update?: AttrUpdateConfig;
 }
