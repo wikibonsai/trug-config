@@ -31,6 +31,7 @@ function merge(...results: CheckResult[]): CheckResult {
 }
 
 const VALID_CASE: string[] = ['Title Case', 'lower case', 'kabob-case', 'snake_case'];
+const VALID_HEADER: string[] = ['html-id', 'Markdown Text'];
 const VALID_INDENT_KIND: string[] = ['space', 'tab'];
 const VALID_MKDN_BULLET: string[] = ['dash', 'asterisk', 'plus', 'none'];
 const VALID_ATTRS: string[] = ['caml', 'yaml'];
@@ -68,6 +69,12 @@ export function validateFormatValues(config: TrugConfig): CheckResult {
     result.errors.push({
       rule: 'format-case-file',
       message: `case_file "${fmt.case_file}" must be one of: ${VALID_CASE.join(', ')}`,
+    });
+  }
+  if (fmt.header !== undefined && !VALID_HEADER.includes(fmt.header)) {
+    result.errors.push({
+      rule: 'format-header',
+      message: `header "${fmt.header}" must be one of: ${VALID_HEADER.join(', ')}`,
     });
   }
   if (fmt.indent_kind !== undefined && !VALID_INDENT_KIND.includes(fmt.indent_kind)) {

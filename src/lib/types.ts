@@ -24,7 +24,7 @@ export interface AuthConfig {
 export interface FormatConfig {
   case_title?: 'Title Case' | 'lower case' | 'kabob-case' | 'snake_case';
   case_file?: 'Title Case' | 'lower case' | 'kabob-case' | 'snake_case';
-  case_header?: 'Title Case' | 'lower case' | 'kabob-case' | 'snake_case';
+  header?: 'html-id' | 'Markdown Text';
   mkdn_bullet?: 'dash' | 'asterisk' | 'plus' | 'none';
   indent_kind?: 'space' | 'tab';
   indent_size?: number;
