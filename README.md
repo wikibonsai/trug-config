@@ -12,7 +12,7 @@ Supports both TOML and YAML formats.
 ## Install
 
 ```bash
-npm install trug
+npm install @wikibonsai/trug
 ```
 
 ## Usage
@@ -239,3 +239,21 @@ Attribute automation.
 - **`[attr.update]`** — auto-updated attributes. `open = "open"`.
 - **`[attr.update.timestamp]`** — timestamp attribute names. `create = "ctime"`, `modified = "mtime"`, `viewed = "vtime"`, `published = "ptime"`.
 - **`[attr.update.date]`** — date attribute names. `create = "cdate"`, `modified = "mdate"`, `viewed = "vdate"`, `published = "pdate"`.
+
+#todo cases
+
+// from: https://stackoverflow.com/questions/17326185/what-are-the-different-kinds-of-cases
+
+flatcase
+camelCase
+PascalCase
+
+lower case
+Title Case
+UPPPER CASE
+
+kabob-case
+Train-Case
+
+snake_case
+Macro_Case
