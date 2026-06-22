@@ -1,31 +1,12 @@
-import fs from 'fs';
-import path from 'path';
-
 import toml from '@iarna/toml';
 import * as yaml from 'js-yaml';
 
 import type { TrugConfig } from './types';
-import { DEFAULT_CONFIG_PATH } from './defaults';
 
-
-/**
- * Load a config file from the given path (or default).
- * Supports TOML (.toml) and YAML (.yaml, .yml).
- * Returns a parsed TrugConfig object, or an empty object on failure.
- */
-export function loadConfig(uri?: string): TrugConfig {
-  const useUri: string = uri || DEFAULT_CONFIG_PATH;
-  let content: string;
-  try {
-    content = fs.readFileSync(useUri, 'utf8');
-  } catch (e: any) {
-    return {};
-  }
-  return parseConfigString(content, path.extname(useUri));
-}
 
 /**
  * Parse a config string directly (for consumers who already have the content).
+ * No filesystem dependency — safe for browser/bundled environments.
  * @param content - raw file content
  * @param ext - file extension (e.g. '.toml', '.yaml', '.yml')
  */

@@ -1,5 +1,4 @@
 export {
-  loadConfig,
   loadConfigFromString,
 } from './lib/load';
 
@@ -29,6 +28,14 @@ export type {
   CheckMessage,
   CheckOpts,
 } from './lib/validate';
+
+// init functions (buildConfig, scaffold, etc.) require Node fs.
+// Available via '@wikibonsai/trug/node'.
+// Types are re-exported here since they're fs-free.
+export type {
+  InitAnswers,
+  RegistryEntry,
+} from './lib/init';
 
 export type {
   TrugConfig,

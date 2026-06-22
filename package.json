@@ -22,6 +22,11 @@
       "types": "./dist/index.cjs.d.ts",
       "import": "./dist/index.esm.mjs",
       "require": "./dist/index.cjs.js"
+    },
+    "./node": {
+      "types": "./dist/node.cjs.d.ts",
+      "import": "./dist/node.esm.mjs",
+      "require": "./dist/node.cjs.js"
     }
   },
   "scripts": {
@@ -34,6 +39,7 @@
   },
   "dependencies": {
     "@iarna/toml": "^2.2.5",
+    "@wikibonsai/almanac": "^0.0.2",
     "js-yaml": "^4.1.0"
   },
   "devDependencies": {

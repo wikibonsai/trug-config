@@ -57,8 +57,8 @@ function esmDirnamePlugin() {
   };
 }
 
-// cjs/es configuration
-const cjs_es = {
+// browser-safe entry (no fs dependency)
+const browser = {
   ...shared,
   input: './src/index.ts',
   output: [
@@ -82,4 +82,29 @@ const cjs_es = {
   ]
 };
 
-export default [cjs_es];
+// node entry (includes loadConfig which requires fs)
+const node = {
+  ...shared,
+  input: './src/node.ts',
+  output: [
+    {
+      file: './dist/node.cjs.js',
+      format: 'cjs',
+      sourcemap: true,
+      banner: `// ${pkg.name} v${pkg.version} - ${pkg.repository.url}`,
+    },{
+      file: './dist/node.esm.mjs',
+      format: 'es',
+      sourcemap: true,
+      banner: `// ${pkg.name} v${pkg.version} - ${pkg.repository.url}`,
+    }
+  ],
+  plugins: [
+    ts({transpiler: 'babel'}),
+    commonjs(),
+    babelPlugin,
+    esmDirnamePlugin()
+  ]
+};
+
+export default [browser, node];

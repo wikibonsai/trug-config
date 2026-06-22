@@ -5,7 +5,6 @@ import path from 'path';
 import os from 'os';
 
 import {
-  loadConfig,
   loadConfigFromString,
   DEFAULT_CONFIG_PATH,
   DEFAULT_DOCTYPE_PATH,
@@ -18,6 +17,8 @@ import {
   DEFAULT_ATTR,
   DEFAULT_LINT,
 } from '../src/index';
+
+import { loadConfig } from '../src/node';
 
 import type { TrugConfig } from '../src/index';
 
@@ -321,24 +322,123 @@ describe('trug', () => {
         const content = 'garden:\n'
                       + '  title: my-garden\n'
                       + '  root: i.bonsai\n'
-                      + '  index: file\n';
+                      + '  index: file\n'
+                      + '  confirm: true\n'
+                      + '  save: auto\n';
         const config: TrugConfig = loadConfigFromString(content, '.yaml');
         assert.strictEqual(config.garden?.title, 'my-garden');
         assert.strictEqual(config.garden?.root, 'i.bonsai');
         assert.strictEqual(config.garden?.index, 'file');
+        assert.strictEqual(config.garden?.confirm, true);
+        assert.strictEqual(config.garden?.save, 'auto');
+      });
+
+      it('parses auth section', () => {
+        const content = 'auth:\n'
+                      + '  mode: agent\n'
+                      + '  owner: eli\n'
+                      + '  agent: claude\n'
+                      + '  password: false\n';
+        const config: TrugConfig = loadConfigFromString(content, '.yaml');
+        assert.strictEqual(config.auth?.mode, 'agent');
+        assert.strictEqual(config.auth?.owner, 'eli');
+        assert.strictEqual(config.auth?.agent, 'claude');
+        assert.strictEqual(config.auth?.password, false);
       });
 
       it('parses format section', () => {
         const content = 'format:\n'
+                      + '  case_title: lower case\n'
+                      + '  case_file: snake_case\n'
+                      + '  mkdn_bullet: asterisk\n'
                       + '  indent_kind: tab\n'
                       + '  indent_size: 4\n'
-                      + '  mkdn_bullet: asterisk\n'
                       + '  attrs: yaml\n';
         const config: TrugConfig = loadConfigFromString(content, '.yaml');
+        assert.strictEqual(config.format?.case_title, 'lower case');
+        assert.strictEqual(config.format?.case_file, 'snake_case');
+        assert.strictEqual(config.format?.mkdn_bullet, 'asterisk');
         assert.strictEqual(config.format?.indent_kind, 'tab');
         assert.strictEqual(config.format?.indent_size, 4);
-        assert.strictEqual(config.format?.mkdn_bullet, 'asterisk');
         assert.strictEqual(config.format?.attrs, 'yaml');
+      });
+
+      it('parses doc section with kind and state', () => {
+        const content = 'doc:\n'
+                      + '  kind:\n'
+                      + '    default:\n'
+                      + '      path: "/"\n'
+                      + '      color: "#3e5c50"\n'
+                      + '    template:\n'
+                      + '      path: "/template/"\n'
+                      + '      prefix: "t."\n'
+                      + '    zombie:\n'
+                      + '      emoji: x\n'
+                      + '      color: "#999"\n'
+                      + '  state:\n'
+                      + '    orphan:\n'
+                      + '      color: ""\n';
+        const config: TrugConfig = loadConfigFromString(content, '.yaml');
+        assert.strictEqual(config.doc?.kind?.default?.path, '/');
+        assert.strictEqual(config.doc?.kind?.default?.color, '#3e5c50');
+        assert.strictEqual(config.doc?.kind?.template?.prefix, 't.');
+        assert.strictEqual(config.doc?.kind?.zombie?.emoji, 'x');
+        assert.strictEqual(config.doc?.kind?.zombie?.color, '#999');
+        assert.strictEqual(config.doc?.state?.orphan?.color, '');
+      });
+
+      it('migrates doc.status to doc.state with deprecation warning', () => {
+        const warnSpy = sinon.spy(console, 'warn');
+        const content = 'doc:\n'
+                      + '  status:\n'
+                      + '    orphan:\n'
+                      + '      color: ""\n';
+        const config: TrugConfig = loadConfigFromString(content, '.yaml');
+        assert.strictEqual(config.doc?.state?.orphan?.color, '');
+        assert.ok(warnSpy.calledOnce);
+        assert.ok(warnSpy.firstCall.args[0].includes('[doc.status]'));
+        warnSpy.restore();
+      });
+
+      it('parses rel section', () => {
+        const content = 'rel:\n'
+                      + '  kind:\n'
+                      + '    fam:\n'
+                      + '      parent:\n'
+                      + '        sync: hypernym\n'
+                      + '      child:\n'
+                      + '        sync: hyponym\n'
+                      + '    ref:\n'
+                      + '      sync:\n'
+                      + '        - synonym\n'
+                      + '        - antonym\n';
+        const config: TrugConfig = loadConfigFromString(content, '.yaml');
+        assert.strictEqual(config.rel?.kind?.fam?.parent?.sync, 'hypernym');
+        assert.strictEqual(config.rel?.kind?.fam?.child?.sync, 'hyponym');
+        assert.deepStrictEqual(config.rel?.kind?.ref?.sync, ['synonym', 'antonym']);
+      });
+
+      it('parses attr section', () => {
+        const content = 'attr:\n'
+                      + '  title: title\n'
+                      + '  def: def\n'
+                      + '  tag: tag\n'
+                      + '  open: open\n'
+                      + '  id:\n'
+                      + '    alphabet: abc\n'
+                      + '    size: 10\n'
+                      + '  update:\n'
+                      + '    timestamp:\n'
+                      + '      create: ctime\n'
+                      + '      modified: mtime\n';
+        const config: TrugConfig = loadConfigFromString(content, '.yaml');
+        assert.strictEqual(config.attr?.title, 'title');
+        assert.strictEqual(config.attr?.def, 'def');
+        assert.strictEqual(config.attr?.tag, 'tag');
+        assert.strictEqual(config.attr?.open, 'open');
+        assert.strictEqual(config.attr?.id?.alphabet, 'abc');
+        assert.strictEqual(config.attr?.id?.size, 10);
+        assert.strictEqual(config.attr?.update?.timestamp?.create, 'ctime');
       });
 
       it('migrates lint to format in yaml', () => {
@@ -348,8 +448,56 @@ describe('trug', () => {
                       + '  indent_size: 4\n';
         const config: TrugConfig = loadConfigFromString(content, '.yaml');
         assert.strictEqual(config.format?.indent_kind, 'tab');
+        assert.strictEqual(config.format?.indent_size, 4);
         assert.ok(warnSpy.calledOnce);
         warnSpy.restore();
+      });
+
+      it('does not migrate lint if format already exists', () => {
+        const warnSpy = sinon.spy(console, 'warn');
+        const content = 'format:\n'
+                      + '  indent_kind: space\n'
+                      + '  indent_size: 2\n'
+                      + 'lint:\n'
+                      + '  indent_kind: tab\n'
+                      + '  indent_size: 4\n';
+        const config: TrugConfig = loadConfigFromString(content, '.yaml');
+        assert.strictEqual(config.format?.indent_kind, 'space');
+        assert.strictEqual(config.format?.indent_size, 2);
+        assert.ok(!warnSpy.called);
+        warnSpy.restore();
+      });
+
+      it('parses full config', () => {
+        const content = 'garden:\n'
+                      + '  title: test-garden\n'
+                      + '  root: root-node\n'
+                      + 'auth:\n'
+                      + '  mode: user\n'
+                      + 'format:\n'
+                      + '  indent_kind: space\n'
+                      + '  indent_size: 2\n'
+                      + '  attrs: caml\n'
+                      + 'doc:\n'
+                      + '  kind:\n'
+                      + '    default:\n'
+                      + '      path: "/"\n'
+                      + '      color: "#FF0000"\n'
+                      + 'rel:\n'
+                      + '  kind:\n'
+                      + '    fam:\n'
+                      + '      parent:\n'
+                      + '        sync: broader\n'
+                      + 'attr:\n'
+                      + '  id:\n'
+                      + '    size: 21\n';
+        const config: TrugConfig = loadConfigFromString(content, '.yaml');
+        assert.strictEqual(config.garden?.title, 'test-garden');
+        assert.strictEqual(config.auth?.mode, 'user');
+        assert.strictEqual(config.format?.attrs, 'caml');
+        assert.strictEqual(config.doc?.kind?.default?.color, '#FF0000');
+        assert.strictEqual(config.rel?.kind?.fam?.parent?.sync, 'broader');
+        assert.strictEqual(config.attr?.id?.size, 21);
       });
 
       it('supports .yml extension', () => {
@@ -373,6 +521,43 @@ describe('trug', () => {
         assert.deepStrictEqual(config, {});
       });
 
+    });
+
+  });
+
+  describe('no filesystem dependency', () => {
+
+    it('defaults module does not import fs', () => {
+      // The defaults module used to call fs.readFileSync at the top level,
+      // which crashes in browser contexts.  Verify the source no longer
+      // imports the fs module.
+      const defaultsSrc = fs.readFileSync(
+        path.join(__dirname, '..', 'src', 'lib', 'defaults.ts'),
+        'utf8',
+      );
+      assert.ok(
+        !defaultsSrc.includes("import fs"),
+        'defaults.ts should not import fs',
+      );
+      assert.ok(
+        !defaultsSrc.includes("require('fs')"),
+        'defaults.ts should not require fs',
+      );
+    });
+
+    it('loadConfigFromString works without filesystem access', () => {
+      // Stub fs.readFileSync and fs.existsSync to throw — loadConfigFromString
+      // must not touch the filesystem at all.
+      const readStub = sinon.stub(fs, 'readFileSync').throws(new Error('fs.readFileSync called'));
+      const existsStub = sinon.stub(fs, 'existsSync').throws(new Error('fs.existsSync called'));
+      try {
+        const content = '[garden]\ntitle = "browser-safe"\n';
+        const config: TrugConfig = loadConfigFromString(content, '.toml');
+        assert.strictEqual(config.garden?.title, 'browser-safe');
+      } finally {
+        readStub.restore();
+        existsStub.restore();
+      }
     });
 
   });
