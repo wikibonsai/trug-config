@@ -8,6 +8,10 @@ import {
   loadConfigFromString,
   DEFAULT_CONFIG_PATH,
   DEFAULT_DOCTYPE_PATH,
+} from '../src/index';
+
+import {
+  loadConfig,
   DEFAULT_CONFIG,
   DEFAULT_GARDEN,
   DEFAULT_AUTH,
@@ -16,9 +20,7 @@ import {
   DEFAULT_REL,
   DEFAULT_ATTR,
   DEFAULT_LINT,
-} from '../src/index';
-
-import { loadConfig } from '../src/node';
+} from '../src/node';
 
 import type { TrugConfig } from '../src/index';
 
@@ -597,6 +599,31 @@ describe('trug', () => {
     it('returns empty object for nonexistent file', () => {
       const config: TrugConfig = loadConfig('/nonexistent/path/config.toml');
       assert.deepStrictEqual(config, {});
+    });
+
+  });
+
+  describe('browser-safe entry (no fs dependency)', () => {
+
+    it('main entry source does not import fs', () => {
+      const indexSrc: string = fs.readFileSync(
+        path.join(__dirname, '..', 'src', 'index.ts'), 'utf8'
+      );
+      assert.ok(!indexSrc.includes("from 'fs'"), 'index.ts should not import fs');
+      assert.ok(!indexSrc.includes("require('fs')"), 'index.ts should not require fs');
+    });
+
+    it('main entry source does not import defaults-node', () => {
+      const indexSrc: string = fs.readFileSync(
+        path.join(__dirname, '..', 'src', 'index.ts'), 'utf8'
+      );
+      assert.ok(!indexSrc.includes('defaults-node'), 'index.ts should not reference defaults-node');
+    });
+
+    it('loadConfigFromString works without filesystem access', () => {
+      const tomlStr: string = '[garden]\nroot = "i.test"\n';
+      const config: TrugConfig = loadConfigFromString(tomlStr, '.toml');
+      assert.strictEqual(config.garden?.root, 'i.test');
     });
 
   });

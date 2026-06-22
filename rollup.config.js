@@ -9,9 +9,25 @@
 import pkg from './package.json';
 
 // rollup plugins
+import { readFileSync } from 'fs';
 import ts from 'rollup-plugin-ts';
 import commonjs from '@rollup/plugin-commonjs';
 import { babel } from '@rollup/plugin-babel';
+
+// plugin: import .toml files as raw strings (build-time inlining)
+function tomlRawPlugin() {
+  return {
+    name: 'toml-raw',
+    transform(code, id) {
+      if (!id.endsWith('.toml')) return null;
+      const content = readFileSync(id, 'utf8');
+      return {
+        code: `export default ${JSON.stringify(content)};`,
+        map: null,
+      };
+    }
+  };
+}
 
 
 // configuration shared by esm / cjs / es
@@ -75,6 +91,7 @@ const browser = {
     }
   ],
   plugins: [
+    tomlRawPlugin(),
     ts({transpiler: 'babel'}),
     commonjs(),
     babelPlugin,
@@ -100,6 +117,7 @@ const node = {
     }
   ],
   plugins: [
+    tomlRawPlugin(),
     ts({transpiler: 'babel'}),
     commonjs(),
     babelPlugin,
