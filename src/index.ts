@@ -3,6 +3,10 @@ export {
 } from './lib/load';
 
 export {
+  dumpConfigToString,
+} from './lib/dump';
+
+export {
   DEFAULT_CONFIG_PATH,
   DEFAULT_DOCTYPE_PATH,
 } from './lib/defaults';
