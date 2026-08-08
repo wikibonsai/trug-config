@@ -61,7 +61,6 @@ describe('trug', () => {
     });
 
     it('DEFAULT_FORMAT', () => {
-      assert.strictEqual(DEFAULT_FORMAT.case_title, 'Title Case');
       assert.strictEqual(DEFAULT_FORMAT.case_file, 'kabob-case');
       assert.strictEqual(DEFAULT_FORMAT.header, 'html-id');
       assert.strictEqual(DEFAULT_FORMAT.mkdn_bullet, 'dash');

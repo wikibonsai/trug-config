@@ -16,7 +16,6 @@
 [format]
   # strict = true
   # col_width = 80
-  case_title  = "Title Case" # "Title Case" | "lower case" | "kabob-case" | "snake_case"
   case_file   = "kabob-case" # "Title Case" | "lower case" | "kabob-case" | "snake_case"
   header      = "html-id"    # "html-id" | "Markdown Text"                               : how header text should generate for features like tab-completion
   mkdn_bullet = "dash"       # "dash" (-) | "asterisk" (*) | "plus" (+) | "none"
