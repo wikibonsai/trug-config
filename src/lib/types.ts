@@ -21,6 +21,10 @@ export interface AuthConfig {
 
 // format (replaces lint)
 
+/** The metadata serialization format — config `[format].attrs`. Which engine (CAML or
+ *  YAML frontmatter) is authoritative for a vault's attrs. */
+export type AttrEngine = 'caml' | 'yaml';
+
 export interface FormatConfig {
   case_title?: 'Title Case' | 'lower case' | 'kabob-case' | 'snake_case';
   case_file?: 'Title Case' | 'lower case' | 'kabob-case' | 'snake_case';
@@ -28,7 +32,7 @@ export interface FormatConfig {
   mkdn_bullet?: 'dash' | 'asterisk' | 'plus' | 'none';
   indent_kind?: 'space' | 'tab';
   indent_size?: number;
-  attrs?: 'caml' | 'yaml';
+  attrs?: AttrEngine;
   caml_prefix?: boolean;
   caml_space?: 'pretty' | 'pad' | 'none';
 }

@@ -29,6 +29,7 @@ export type {
   GardenConfig,
   AuthConfig,
   FormatConfig,
+  AttrEngine,
   DocConfig,
   DocKindConfig,
   DocStateConfig,
