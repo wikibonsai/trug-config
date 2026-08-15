@@ -1,8 +1,12 @@
 [garden]
   title   = "wikibonsai"
   root    = "i.bonsai"
-  # include = []
-  # exclude = []
+  include = []
+  exclude = [
+    'config.toml',
+    't.doc.toml',
+    't.attr.toml',
+  ]
   index   = "file"           # "file" | "cache" | "db"
   confirm = true             # true | false                                              : should confirmation messages always be displaced on graph operations
   save    = "auto"           # "auto" | "manual"                                         : should vault be auto-saved after ever graph edit (i.e. `tendr rename concept new-concept --message "ref: 'concept' -> 'new-concept'")?
@@ -16,8 +20,9 @@
 [format]
   # strict = true
   # col    = 80
-  case_file   = "kabob-case" # "Title Case" | "lower case" | "kabob-case" | "snake_case"
-                             # todo: or "Title Case" | "kabob-case" (thing is, url/uri is stricter...)
+  case_file   = "kebab-case" # "Title Case" | "lower case" | "kebab-case" | "snake_case"
+                             # todo: or "Title Case" | "kebab-case" (thing is, url/uri is stricter...)
+  case_header = "kebab-case" # "Title Case" | "lower case" | "kebab-case" | "snake_case"
   header      = "html-id"    # "html-id" | "Markdown Text"                               : how header text should generate for features like tab-completion
   mkdn_bullet = "dash"       # "dash" (-) | "asterisk" (*) | "plus" (+) | "none"
   indent_kind = "space"      # "space" | "tab"

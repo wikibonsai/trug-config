@@ -61,7 +61,7 @@ describe('trug', () => {
     });
 
     it('DEFAULT_FORMAT', () => {
-      assert.strictEqual(DEFAULT_FORMAT.case_file, 'kabob-case');
+      assert.strictEqual(DEFAULT_FORMAT.case_file, 'kebab-case');
       assert.strictEqual(DEFAULT_FORMAT.header, 'html-id');
       assert.strictEqual(DEFAULT_FORMAT.mkdn_bullet, 'dash');
       assert.strictEqual(DEFAULT_FORMAT.indent_kind, 'space');

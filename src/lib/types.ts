@@ -25,9 +25,12 @@ export interface AuthConfig {
  *  YAML frontmatter) is authoritative for a vault's attrs. */
 export type AttrEngine = 'caml' | 'yaml';
 
+// 'kabob-case' is the deprecated misspelling — accepted as a 'kebab-case' alias
+export type CaseValue = 'Title Case' | 'lower case' | 'kebab-case' | 'kabob-case' | 'snake_case';
+
 export interface FormatConfig {
-  case_title?: 'Title Case' | 'lower case' | 'kabob-case' | 'snake_case';
-  case_file?: 'Title Case' | 'lower case' | 'kabob-case' | 'snake_case';
+  case_title?: CaseValue;
+  case_file?: CaseValue;
   header?: 'html-id' | 'Markdown Text';
   mkdn_bullet?: 'dash' | 'asterisk' | 'plus' | 'none';
   indent_kind?: 'space' | 'tab';

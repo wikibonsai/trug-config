@@ -30,7 +30,8 @@ function merge(...results: CheckResult[]): CheckResult {
   };
 }
 
-const VALID_CASE: string[] = ['Title Case', 'lower case', 'kabob-case', 'snake_case'];
+// 'kabob-case' = deprecated misspelling, accepted as a 'kebab-case' alias
+const VALID_CASE: string[] = ['Title Case', 'lower case', 'kebab-case', 'kabob-case', 'snake_case'];
 const VALID_HEADER: string[] = ['html-id', 'Markdown Text'];
 const VALID_INDENT_KIND: string[] = ['space', 'tab'];
 const VALID_MKDN_BULLET: string[] = ['dash', 'asterisk', 'plus', 'none'];

@@ -38,12 +38,20 @@ describe('trug validate', () => {
       const config: TrugConfig = {
         format: {
           case_title: 'Title Case',
-          case_file: 'kabob-case',
+          case_file: 'kebab-case',
           indent_kind: 'space',
           indent_size: 2,
           mkdn_bullet: 'dash',
           attrs: 'caml',
         },
+      };
+      const result: CheckResult = validateFormatValues(config);
+      assert.strictEqual(result.errors.length, 0);
+    });
+
+    it("legacy 'kabob-case' misspelling still validates (kebab-case alias)", () => {
+      const config: TrugConfig = {
+        format: { case_file: 'kabob-case' },
       };
       const result: CheckResult = validateFormatValues(config);
       assert.strictEqual(result.errors.length, 0);
