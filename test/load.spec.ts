@@ -142,6 +142,17 @@ describe('trug', () => {
         assert.strictEqual(config.garden?.save, 'auto');
       });
 
+      it('parses semtree section (root + tree-scope include/exclude)', () => {
+        const content = '[semtree]\n'
+                      + "root = 'i.bonsai'\n"
+                      + "include = ['i.bonsai']\n"
+                      + "exclude = ['i.draft', 'i.archive']\n";
+        const config: TrugConfig = loadConfigFromString(content, '.toml');
+        assert.strictEqual(config.semtree?.root, 'i.bonsai');
+        assert.deepStrictEqual(config.semtree?.include, ['i.bonsai']);
+        assert.deepStrictEqual(config.semtree?.exclude, ['i.draft', 'i.archive']);
+      });
+
       it('parses auth section', () => {
         const content = '[auth]\n'
                       + 'mode = "agent"\n'

@@ -10,6 +10,21 @@ export interface GardenConfig {
   save?: 'auto' | 'manual';
 }
 
+// semtree
+
+/**
+ * The semtree hierarchy's config: its `root` index file, plus a tree-scope filter
+ * (include/exclude, mirroring GardenConfig but for the hierarchy rather than vault
+ * membership). Consumer-applied: the semtree lib is content-in/tree-out and never
+ * sees this — tendr picks the root + filters which index files it feeds to
+ * semtree.create(). See _roadmap/design--semtree-scope.md.
+ */
+export interface SemTreeConfig {
+  root?: string;
+  include?: string[];
+  exclude?: string[];
+}
+
 // auth
 
 export interface AuthConfig {
@@ -126,6 +141,7 @@ export interface AttrConfig {
 
 export interface TrugConfig {
   garden?: GardenConfig;
+  semtree?: SemTreeConfig;
   auth?: AuthConfig;
   format?: FormatConfig;
   doc?: DocConfig;
