@@ -12,7 +12,7 @@ Supports both TOML and YAML formats.
 ## Install
 
 ```bash
-npm install @wikibonsai/trug
+$ npm install @wikibonsai/trug
 ```
 
 ## Usage

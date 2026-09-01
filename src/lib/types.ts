@@ -76,6 +76,11 @@ export interface DocConfig {
   state?: {
     [key: string]: DocStateConfig;
   };
+  // graph position (orphan / isolate) — split from state per the caudex
+  // state/phase vocabulary (state = does the doc exist; phase = where it sits)
+  phase?: {
+    [key: string]: DocStateConfig;
+  };
   /** @deprecated Use `state` instead. */
   status?: {
     [key: string]: DocStateConfig;

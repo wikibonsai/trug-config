@@ -47,10 +47,16 @@ describe('trug', () => {
 
     it('DEFAULT_GARDEN', () => {
       assert.strictEqual(DEFAULT_GARDEN.title, 'wikibonsai');
-      assert.strictEqual(DEFAULT_GARDEN.root, 'i.bonsai');
-      assert.strictEqual(DEFAULT_GARDEN.index, 'file');
-      assert.strictEqual(DEFAULT_GARDEN.confirm, true);
-      assert.strictEqual(DEFAULT_GARDEN.save, 'auto');
+      // root moved from [garden] to [semtree] (it's a tree concept)
+      assert.strictEqual(DEFAULT_GARDEN.root, undefined);
+      // index/confirm/save ship commented out (documented, not defaulted)
+      assert.strictEqual(DEFAULT_GARDEN.index, undefined);
+      assert.strictEqual(DEFAULT_GARDEN.confirm, undefined);
+      assert.strictEqual(DEFAULT_GARDEN.save, undefined);
+    });
+
+    it('DEFAULT semtree root (moved from [garden])', () => {
+      assert.strictEqual(DEFAULT_CONFIG.semtree?.root, 'i.root');
     });
 
     it('DEFAULT_AUTH', () => {
@@ -71,8 +77,8 @@ describe('trug', () => {
       assert.strictEqual(DEFAULT_FORMAT.caml_space, 'pretty');
     });
 
-    it('DEFAULT_DOC has kind and state', () => {
-      // kind
+    it('DEFAULT_DOC has kind, state, and phase (the state/phase split)', () => {
+      // kind — actual document categories only (zombie is a STATE, not a kind)
       assert.ok(DEFAULT_DOC.kind);
       assert.ok(DEFAULT_DOC.kind!.default);
       assert.strictEqual(DEFAULT_DOC.kind!.default.path, '/');
@@ -82,13 +88,16 @@ describe('trug', () => {
       assert.strictEqual(DEFAULT_DOC.kind!.template.emoji, '🧩');
       assert.ok(DEFAULT_DOC.kind!.media);
       assert.strictEqual(DEFAULT_DOC.kind!.media.path, '/media/');
-      assert.ok(DEFAULT_DOC.kind!.zombie);
-      assert.strictEqual(DEFAULT_DOC.kind!.zombie.emoji, '🧟');
-      assert.strictEqual(DEFAULT_DOC.kind!.zombie.color, '#959DA5');
-      // state
+      assert.strictEqual((DEFAULT_DOC.kind as Record<string, unknown>).zombie, undefined);
+      // state — docstate (does the document exist?)
       assert.ok(DEFAULT_DOC.state);
-      assert.ok(DEFAULT_DOC.state!.orphan);
-      assert.ok(DEFAULT_DOC.state!.isolate);
+      assert.ok(DEFAULT_DOC.state!.zombie);
+      assert.strictEqual(DEFAULT_DOC.state!.zombie.emoji, '🧟');
+      assert.strictEqual(DEFAULT_DOC.state!.zombie.color, '#959DA5');
+      // phase — graph position
+      assert.ok(DEFAULT_DOC.phase);
+      assert.ok(DEFAULT_DOC.phase!.orphan);
+      assert.ok(DEFAULT_DOC.phase!.isolate);
     });
 
     it('DEFAULT_REL', () => {

@@ -1,15 +1,23 @@
 [garden]
   title   = "wikibonsai"
-  root    = "i.bonsai"
   include = []
   exclude = [
     'config.toml',
     't.doc.toml',
     't.attr.toml',
   ]
-  index   = "file"           # "file" | "cache" | "db"
-  confirm = true             # true | false                                              : should confirmation messages always be displaced on graph operations
-  save    = "auto"           # "auto" | "manual"                                         : should vault be auto-saved after ever graph edit (i.e. `tendr rename concept new-concept --message "ref: 'concept' -> 'new-concept'")?
+  # index   = "file"           # "file" | "cache" | "db"
+  # confirm = true             # true | false                                              : should confirmation messages always be displaced on graph operations
+  # save    = "auto"           # "auto" | "manual"                                         : should vault be auto-saved after ever graph edit (i.e. `tendr rename concept new-concept --message "ref: 'concept' -> 'new-concept'")?
+
+[semtree]
+  root    = "i.root"
+  # tree scope -- which index files participate in the hierarchy. mirrors [garden]
+  # include/exclude but "soft": an excluded index file's branch drops out of the tree
+  # while its notes stay indexed/linkable/searchable (they surface as orphans). [garden]
+  # decides membership first; [semtree] decides tree participation over what survives.
+  # include = []               # only these index files (empty = all)
+  # exclude = []               # e.g. [ 'i.draft', 'i.archive' ]
 
 [auth]
   mode = "user"              # "user" | "agent"
@@ -54,14 +62,19 @@
       # prefix = ""
       # emoji  = ""
       # color  = ""
-    [doc.kind.zombie]
+  [doc.state]
+    # ~= doc
+    # [doc.kind.live]
+      # path   = "/"
+      # color  = "#3e5c50"
+    [doc.state.zombie]
       emoji  = "🧟"
       # color = "#00000000"
       color  = "#959DA5"
-[doc.state]
-    [doc.state.orphan]
+  [doc.phase]
+    [doc.phase.orphan]
       color  = ""
-    [doc.state.isolate]
+    [doc.phase.isolate]
       color  = ""
 
 [rel]
