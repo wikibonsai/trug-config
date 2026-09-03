@@ -139,10 +139,10 @@ Default config is included:
     [doc.kind.template]
       path   = "/template/"
       prefix = "t."
-      emoji  = "🧩"
+      icon   = "🧩"
       color  = "#F8F0E3"
     [doc.kind.zombie]
-      emoji = "🧟"
+      icon = "🧟"
       color = "#959DA5"
     [doc.kind.media]
       path = "/media/"
@@ -216,12 +216,12 @@ Formatting preferences.
 
 #### **`[doc]`**
 
-Document kinds and states. Each sub-section accepts `path`, `prefix`, `emoji`, and `color` fields.
+Document kinds and states. Each sub-section accepts `path`, `prefix`, `icon`, and `color` fields. (`icon` holds the kind's display symbol — an emoji today, eventually custom svg; the legacy `emoji` key is still accepted as an alias.)
 
 - **`[doc.kind.default]`** — default doc kind. `path = "/"`, `color = "#3e5c50"`.
 - **`[doc.kind.media]`** — media files. `path = "/media/"`.
-- **`[doc.kind.template]`** — template docs. `path = "/template/"`, `prefix = "t."`, `emoji = "🧩"`, `color = "#F8F0E3"`.
-- **`[doc.kind.zombie]`** — zombie docs (no backing file). `emoji = "🧟"`, `color = "#959DA5"`.
+- **`[doc.kind.template]`** — template docs. `path = "/template/"`, `prefix = "t."`, `icon = "🧩"`, `color = "#F8F0E3"`.
+- **`[doc.kind.zombie]`** — zombie docs (no backing file). `icon = "🧟"`, `color = "#959DA5"`.
 
 #### **`[rel]`**
 

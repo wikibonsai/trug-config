@@ -85,14 +85,14 @@ describe('trug', () => {
       assert.strictEqual(DEFAULT_DOC.kind!.default.color, '#3e5c50');
       assert.ok(DEFAULT_DOC.kind!.template);
       assert.strictEqual(DEFAULT_DOC.kind!.template.prefix, 't.');
-      assert.strictEqual(DEFAULT_DOC.kind!.template.emoji, '🧩');
+      assert.strictEqual(DEFAULT_DOC.kind!.template.icon, '🧩');
       assert.ok(DEFAULT_DOC.kind!.media);
       assert.strictEqual(DEFAULT_DOC.kind!.media.path, '/media/');
       assert.strictEqual((DEFAULT_DOC.kind as Record<string, unknown>).zombie, undefined);
       // state — docstate (does the document exist?)
       assert.ok(DEFAULT_DOC.state);
       assert.ok(DEFAULT_DOC.state!.zombie);
-      assert.strictEqual(DEFAULT_DOC.state!.zombie.emoji, '🧟');
+      assert.strictEqual(DEFAULT_DOC.state!.zombie.icon, '🧟');
       assert.strictEqual(DEFAULT_DOC.state!.zombie.color, '#959DA5');
       // phase — graph position
       assert.ok(DEFAULT_DOC.phase);
@@ -202,7 +202,7 @@ describe('trug', () => {
                       + 'prefix = "t."\n'
                       + '\n'
                       + '[doc.kind.zombie]\n'
-                      + 'emoji = "x"\n'
+                      + 'icon = "x"\n'
                       + 'color = "#999"\n'
                       + '\n'
                       + '[doc.state.orphan]\n'
@@ -211,9 +211,28 @@ describe('trug', () => {
         assert.strictEqual(config.doc?.kind?.default?.path, '/');
         assert.strictEqual(config.doc?.kind?.default?.color, '#3e5c50');
         assert.strictEqual(config.doc?.kind?.template?.prefix, 't.');
-        assert.strictEqual(config.doc?.kind?.zombie?.emoji, 'x');
+        assert.strictEqual(config.doc?.kind?.zombie?.icon, 'x');
         assert.strictEqual(config.doc?.kind?.zombie?.color, '#999');
         assert.strictEqual(config.doc?.state?.orphan?.color, '');
+      });
+
+      it('accepts legacy "emoji" key as an "icon" alias', () => {
+        const content = '[doc.kind.zombie]\n'
+                      + 'emoji = "🧟"\n'
+                      + '\n'
+                      + '[doc.state.stub]\n'
+                      + 'emoji = "🌰"\n';
+        const config: TrugConfig = loadConfigFromString(content, '.toml');
+        assert.strictEqual(config.doc?.kind?.zombie?.icon, '🧟');
+        assert.strictEqual(config.doc?.state?.stub?.icon, '🌰');
+      });
+
+      it('"icon" wins when both "icon" and legacy "emoji" are present', () => {
+        const content = '[doc.kind.zombie]\n'
+                      + 'icon = "🌱"\n'
+                      + 'emoji = "🧟"\n';
+        const config: TrugConfig = loadConfigFromString(content, '.toml');
+        assert.strictEqual(config.doc?.kind?.zombie?.icon, '🌱');
       });
 
       it('migrates [doc.status] to [doc.state] with deprecation warning', () => {
@@ -394,7 +413,7 @@ describe('trug', () => {
                       + '      path: "/template/"\n'
                       + '      prefix: "t."\n'
                       + '    zombie:\n'
-                      + '      emoji: x\n'
+                      + '      icon: x\n'
                       + '      color: "#999"\n'
                       + '  state:\n'
                       + '    orphan:\n'
@@ -403,7 +422,7 @@ describe('trug', () => {
         assert.strictEqual(config.doc?.kind?.default?.path, '/');
         assert.strictEqual(config.doc?.kind?.default?.color, '#3e5c50');
         assert.strictEqual(config.doc?.kind?.template?.prefix, 't.');
-        assert.strictEqual(config.doc?.kind?.zombie?.emoji, 'x');
+        assert.strictEqual(config.doc?.kind?.zombie?.icon, 'x');
         assert.strictEqual(config.doc?.kind?.zombie?.color, '#999');
         assert.strictEqual(config.doc?.state?.orphan?.color, '');
       });

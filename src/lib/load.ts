@@ -29,6 +29,21 @@ function migrateDeprecated(config: TrugConfig): TrugConfig {
       (config.doc as any).state = (config.doc as any).status;
     }
   }
+
+  // `emoji` → `icon` legacy alias (no warning — silently accepted)
+  // The field holds the kind/state's display symbol; renamed since it will
+  // eventually hold custom svg icons, not just emoji. `icon` wins when both
+  // are present; a lone `emoji` still populates `icon`.
+  for (const section of ['kind', 'state', 'phase', 'status']) {
+    const entries: Record<string, any> | undefined = (config.doc as any)?.[section];
+    if (entries === undefined || entries === null) { continue; }
+    for (const entry of Object.values(entries)) {
+      if (entry && typeof entry === 'object'
+          && entry.emoji !== undefined && entry.icon === undefined) {
+        entry.icon = entry.emoji;
+      }
+    }
+  }
   return config;
 }
 

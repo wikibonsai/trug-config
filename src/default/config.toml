@@ -55,12 +55,12 @@
     [doc.kind.template]
       path   = "/template/"
       prefix = "t." # "+."
-      emoji  = "🧩"
+      icon   = "🧩"
       color  = "#F8F0E3"
     [doc.kind.media]
       path   = "/media/"
       # prefix = ""
-      # emoji  = ""
+      # icon   = ""
       # color  = ""
   [doc.state]
     # ~= doc
@@ -68,7 +68,7 @@
       # path   = "/"
       # color  = "#3e5c50"
     [doc.state.zombie]
-      emoji  = "🧟"
+      icon   = "🧟"
       # color = "#00000000"
       color  = "#959DA5"
   [doc.phase]

@@ -61,11 +61,17 @@ export interface DocKindConfig {
   path?: string;
   prefix?: string;
   color?: string;
+  // the kind's display symbol — an emoji today, eventually custom svg
+  icon?: string;
+  /** @deprecated Use `icon` instead. */
   emoji?: string;
 }
 
 export interface DocStateConfig {
   color?: string;
+  // the state's display symbol — an emoji today, eventually custom svg
+  icon?: string;
+  /** @deprecated Use `icon` instead. */
   emoji?: string;
 }
 
