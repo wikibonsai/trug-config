@@ -30,6 +30,55 @@ describe('trug validate', () => {
       const result: CheckResult = validateDeprecatedKeys(config);
       assert.strictEqual(result.warnings.length, 0);
     });
+
+    // moved-out sections: parsed for compat, but warn with a pointer to the new home
+
+    it('warns when [auth] present (unconsumed — dropped until something reads it)', () => {
+      const config: TrugConfig = { auth: { mode: 'user' } };
+      const result: CheckResult = validateDeprecatedKeys(config);
+      assert.strictEqual(result.warnings.length, 1);
+      assert.strictEqual(result.warnings[0].rule, 'deprecated-auth');
+    });
+
+    it('warns when [rel] present (sync vocab lives on t.attr.toml rows)', () => {
+      const config: TrugConfig = {
+        rel: { kind: { fam: { parent: { sync: 'hypernym' } } } },
+      };
+      const result: CheckResult = validateDeprecatedKeys(config);
+      assert.strictEqual(result.warnings.length, 1);
+      assert.strictEqual(result.warnings[0].rule, 'deprecated-rel');
+      assert.ok(result.warnings[0].message.includes('t.attr.toml'));
+    });
+
+    it('warns when [attr] present (attr behavior declared on t.attr.toml rows)', () => {
+      const config: TrugConfig = { attr: { id: { alphabet: '', size: 21 } } };
+      const result: CheckResult = validateDeprecatedKeys(config);
+      assert.strictEqual(result.warnings.length, 1);
+      assert.strictEqual(result.warnings[0].rule, 'deprecated-attr');
+      assert.ok(result.warnings[0].message.includes('t.attr.toml'));
+    });
+
+    it('warns when [doc.state] / [doc.phase] present (presentation = theming)', () => {
+      const config: TrugConfig = {
+        doc: {
+          state: { zombie: { icon: '🧟' } },
+          phase: { orphan: { color: '' } },
+        },
+      };
+      const result: CheckResult = validateDeprecatedKeys(config);
+      assert.strictEqual(result.warnings.length, 2);
+      const rules: string[] = result.warnings.map((w) => w.rule);
+      assert.ok(rules.includes('deprecated-doc-state'));
+      assert.ok(rules.includes('deprecated-doc-phase'));
+    });
+
+    it('does NOT warn on [doc.kind] (still consumed app-side; repoint pending)', () => {
+      const config: TrugConfig = {
+        doc: { kind: { template: { path: '/template/', prefix: 't.' } } },
+      };
+      const result: CheckResult = validateDeprecatedKeys(config);
+      assert.strictEqual(result.warnings.length, 0);
+    });
   });
 
   describe('validateFormatValues', () => {

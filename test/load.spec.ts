@@ -39,10 +39,15 @@ describe('trug', () => {
 
     it('DEFAULT_CONFIG loaded from config.toml', () => {
       assert.ok(DEFAULT_CONFIG.garden);
+      assert.ok(DEFAULT_CONFIG.semtree);
       assert.ok(DEFAULT_CONFIG.format);
-      assert.ok(DEFAULT_CONFIG.doc);
-      assert.ok(DEFAULT_CONFIG.rel);
-      assert.ok(DEFAULT_CONFIG.attr);
+      // ontology sections no longer planted — doctype/attrtype declarations (incl.
+      // per-attr compute params like the id nanoid opts) live in almanac's
+      // t.doc.toml / t.attr.toml; [auth] ships when something reads it
+      assert.strictEqual(DEFAULT_CONFIG.doc, undefined);
+      assert.strictEqual(DEFAULT_CONFIG.rel, undefined);
+      assert.strictEqual(DEFAULT_CONFIG.attr, undefined);
+      assert.strictEqual(DEFAULT_CONFIG.auth, undefined);
     });
 
     it('DEFAULT_GARDEN', () => {
@@ -59,11 +64,8 @@ describe('trug', () => {
       assert.strictEqual(DEFAULT_CONFIG.semtree?.root, 'i.root');
     });
 
-    it('DEFAULT_AUTH', () => {
-      assert.strictEqual(DEFAULT_AUTH.mode, 'user');
-      assert.strictEqual(DEFAULT_AUTH.owner, '');
-      assert.strictEqual(DEFAULT_AUTH.agent, '');
-      assert.strictEqual(DEFAULT_AUTH.password, false);
+    it('DEFAULT_AUTH is empty (section dropped until something consumes it)', () => {
+      assert.deepStrictEqual(DEFAULT_AUTH, {});
     });
 
     it('DEFAULT_FORMAT', () => {
@@ -77,53 +79,22 @@ describe('trug', () => {
       assert.strictEqual(DEFAULT_FORMAT.caml_space, 'pretty');
     });
 
-    it('DEFAULT_DOC has kind, state, and phase (the state/phase split)', () => {
-      // kind — actual document categories only (zombie is a STATE, not a kind)
-      assert.ok(DEFAULT_DOC.kind);
-      assert.ok(DEFAULT_DOC.kind!.default);
-      assert.strictEqual(DEFAULT_DOC.kind!.default.path, '/');
-      assert.strictEqual(DEFAULT_DOC.kind!.default.color, '#3e5c50');
-      assert.ok(DEFAULT_DOC.kind!.template);
-      assert.strictEqual(DEFAULT_DOC.kind!.template.prefix, 't.');
-      assert.strictEqual(DEFAULT_DOC.kind!.template.icon, '🧩');
-      assert.ok(DEFAULT_DOC.kind!.media);
-      assert.strictEqual(DEFAULT_DOC.kind!.media.path, '/media/');
-      assert.strictEqual((DEFAULT_DOC.kind as Record<string, unknown>).zombie, undefined);
-      // state — docstate (does the document exist?)
-      assert.ok(DEFAULT_DOC.state);
-      assert.ok(DEFAULT_DOC.state!.zombie);
-      assert.strictEqual(DEFAULT_DOC.state!.zombie.icon, '🧟');
-      assert.strictEqual(DEFAULT_DOC.state!.zombie.color, '#959DA5');
-      // phase — graph position
-      assert.ok(DEFAULT_DOC.phase);
-      assert.ok(DEFAULT_DOC.phase!.orphan);
-      assert.ok(DEFAULT_DOC.phase!.isolate);
+    // doctype rows ([doc.kind.default] → [doc] merge, [doc.kind.template] → [template])
+    // moved to almanac t.doc.toml; state/phase presentation is theming, not vault config
+    it('DEFAULT_DOC is empty (ontology rows moved to almanac t.doc.toml)', () => {
+      assert.deepStrictEqual(DEFAULT_DOC, {});
     });
 
-    it('DEFAULT_REL', () => {
-      assert.ok(DEFAULT_REL.kind);
-      assert.ok(DEFAULT_REL.kind!.fam);
-      assert.strictEqual(DEFAULT_REL.kind!.fam!.parent!.sync, 'hypernym');
-      assert.strictEqual(DEFAULT_REL.kind!.fam!.child!.sync, 'hyponym');
-      assert.ok(DEFAULT_REL.kind!.ref);
-      assert.deepStrictEqual(DEFAULT_REL.kind!.ref!.sync, ['synonym', 'antonym']);
+    // sync vocabulary lives on t.attr.toml rows (`sync =`), almanac-validated
+    it('DEFAULT_REL is empty (sync vocab lives on t.attr.toml rows)', () => {
+      assert.deepStrictEqual(DEFAULT_REL, {});
     });
 
-    it('DEFAULT_ATTR', () => {
-      assert.strictEqual(DEFAULT_ATTR.title, 'title');
-      assert.strictEqual(DEFAULT_ATTR.def, 'def');
-      assert.strictEqual(DEFAULT_ATTR.tag, 'tag');
-      assert.strictEqual(DEFAULT_ATTR.open, 'open');
-      assert.ok(DEFAULT_ATTR.id);
-      assert.strictEqual(DEFAULT_ATTR.id!.alphabet, '');
-      assert.strictEqual(DEFAULT_ATTR.id!.size, 21);
-      assert.ok(DEFAULT_ATTR.update);
-      assert.strictEqual(DEFAULT_ATTR.update!.timestamp!.create, 'ctime');
-      assert.strictEqual(DEFAULT_ATTR.update!.timestamp!.modified, 'mtime');
-      assert.strictEqual(DEFAULT_ATTR.update!.timestamp!.viewed, 'vtime');
-      assert.strictEqual(DEFAULT_ATTR.update!.timestamp!.published, 'ptime');
-      assert.strictEqual(DEFAULT_ATTR.update!.date!.create, 'cdate');
-      assert.strictEqual(DEFAULT_ATTR.update!.date!.modified, 'mdate');
+    // attr behavior is declared on t.attr.toml rows (`compute =` + per-attr params
+    // as sibling keys — the id nanoid opts ride the id row like `case` rides title);
+    // the pointer-style bindings here were the same facts in the drift-prone direction
+    it('DEFAULT_ATTR is empty (attr behavior declared on t.attr.toml rows)', () => {
+      assert.deepStrictEqual(DEFAULT_ATTR, {});
     });
 
     it('DEFAULT_LINT is backwards-compat alias for DEFAULT_FORMAT', () => {

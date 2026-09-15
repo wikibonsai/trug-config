@@ -1,3 +1,9 @@
+# engine config — how the garden BEHAVES (membership, tree scope, serialization).
+# WHAT EXISTS (doctypes, attrtypes + their behaviors) is declared in almanac's
+# t.doc.toml / t.attr.toml — incl. per-attr compute params (id nanoid opts ride the
+# id row like `case` does on title). legacy sections ([auth] · [doc] · [rel] · [attr])
+# still parse for old vaults but warn (see validateDeprecatedKeys) and are no longer planted.
+
 [garden]
   title   = "wikibonsai"
   include = []
@@ -19,12 +25,6 @@
   # include = []               # only these index files (empty = all)
   # exclude = []               # e.g. [ 'i.draft', 'i.archive' ]
 
-[auth]
-  mode = "user"              # "user" | "agent"
-  owner = ""                 #                                                           : name of the owner (should be a human)
-  agent = ""                 #                                                           : name of the agent that manages the vault -- either it's user's or its own
-  password = false           # true | false
-
 [format]
   # strict = true
   # col    = 80
@@ -44,85 +44,3 @@
 #   col_width = 80
 #   spell = true             # print spelling warnings
 #   grammar = true           # print grammar warnings
-
-[doc]
-  # 'kind' (implicit because it's here at the config level; 'default' leads to 'types' in `t.doc.toml`)
-  [doc.kind]
-    # doctypes form a subtree from here
-    [doc.kind.default]
-      path   = "/"
-      color  = "#3e5c50"
-    [doc.kind.template]
-      path   = "/template/"
-      prefix = "t." # "+."
-      icon   = "🧩"
-      color  = "#F8F0E3"
-    [doc.kind.media]
-      path   = "/media/"
-      # prefix = ""
-      # icon   = ""
-      # color  = ""
-  [doc.state]
-    # ~= doc
-    # [doc.kind.live]
-      # path   = "/"
-      # color  = "#3e5c50"
-    [doc.state.zombie]
-      icon   = "🧟"
-      # color = "#00000000"
-      color  = "#959DA5"
-  [doc.phase]
-    [doc.phase.orphan]
-      color  = ""
-    [doc.phase.isolate]
-      color  = ""
-
-[rel]
-  # 'kind' (implicit because it's here at the config level; 'default' leads to 'types' in `t.attr.toml`)
-  [rel.kind]
-    # tree
-    [rel.kind.fam]
-      # [rel.kind.fam.ancestry]  # 'context' | 'ancestry'
-      [rel.kind.fam.parent]
-        sync  = "hypernym"       # 'hypernym' | 'parent' | 'broader'
-      [rel.kind.fam.child]
-        sync  = "hyponym"        # 'hyponym' | 'child' | 'narrower'
-      # [rel.kind.fam.descendents] # 'more' | 'descendents'
-    # web
-    [rel.kind.ref]
-      sync = [
-        'synonym',
-        'antonym',
-      ]
-      [rel.kind.ref.attr]
-        # name     = ""
-        # color    = ""
-      [rel.kind.ref.link]
-        # name     = ""
-        # color    = ""
-      [rel.kind.ref.embed]
-        # name    = ""
-        # color   = ""
-
-[attr]
-  title       = "title"        # document title
-  def         = "def"          # document description (often 'tldr')
-  tag         = "tag"          # document tags
-  open        = "open"         # source file location
-  [attr.id]                    # nanoid opts
-    alphabet = ""
-    size     = 21
-  # auto-update
-  [attr.update]
-    # timestamp format
-    [attr.update.timestamp]
-      create    = "ctime"
-      modified  = "mtime"
-      viewed    = "vtime"
-      published = "ptime"
-    # date format
-    [attr.update.date]
-      create    = "cdate"
-      modified  = "mdate"
-      viewed    = "vdate"
-      published = "pdate"

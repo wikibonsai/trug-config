@@ -27,6 +27,8 @@ export interface SemTreeConfig {
 
 // auth
 
+/** @deprecated Unconsumed — dropped from the default config until agent-mode auth
+ *  ships and something actually reads it. Still parsed for old vaults. */
 export interface AuthConfig {
   mode?: 'user' | 'agent';
   owner?: string;
@@ -76,14 +78,19 @@ export interface DocStateConfig {
 }
 
 export interface DocConfig {
+  // NB: the default/template rows moved to almanac t.doc.toml ([doc] merge +
+  // [template]); `kind` is not yet deprecated because the app still reads/writes
+  // it (template path/prefix, settings panel) — deprecate after the app repoints.
   kind?: {
     [key: string]: DocKindConfig;
   };
+  /** @deprecated State presentation is theming (@wikibonsai/styles), not vault
+   *  config — nothing ever consumed this. Still parsed for old vaults. */
   state?: {
     [key: string]: DocStateConfig;
   };
-  // graph position (orphan / isolate) — split from state per the caudex
-  // state/phase vocabulary (state = does the doc exist; phase = where it sits)
+  /** @deprecated Phase presentation is theming (@wikibonsai/styles), not vault
+   *  config — nothing ever consumed this. Still parsed for old vaults. */
   phase?: {
     [key: string]: DocStateConfig;
   };
@@ -94,16 +101,22 @@ export interface DocConfig {
 }
 
 // rel
+// @deprecated section — the sync vocabulary these pointed at is declared (and
+// almanac-validated) on t.attr.toml rows (`sync =`); the fam-binding idea, if ever
+// built, is a row key too (e.g. `hypernym = { ..., fam = "parent" }`). Still parsed.
 
+/** @deprecated See the `rel` section note above. */
 export interface FamRoleConfig {
   sync?: string;
 }
 
+/** @deprecated See the `rel` section note above. */
 export interface FamConfig {
   parent?: FamRoleConfig;
   child?: FamRoleConfig;
 }
 
+/** @deprecated See the `rel` section note above. */
 export interface RefKindConfig {
   attr?: Record<string, any>;
   link?: Record<string, any>;
@@ -111,22 +124,31 @@ export interface RefKindConfig {
   sync?: string[];
 }
 
+/** @deprecated See the `rel` section note above. */
 export interface RelKindConfig {
   fam?: FamConfig;
   ref?: RefKindConfig;
 }
 
+/** @deprecated See the `rel` section note above. */
 export interface RelConfig {
   kind?: RelKindConfig;
 }
 
 // attr
+// @deprecated section — pointer-style bindings ("the attr named X plays role Y" /
+// "compute Z writes to attr X") whose facts are declared on almanac t.attr.toml rows
+// instead (`compute =`, with per-attr params as sibling keys — the id nanoid opts ride
+// the id row exactly like `case` rides title; generateId({alphabet, size}) IS the
+// row-key shape). The row direction can't drift; the pointer direction did. Still parsed.
 
+/** @deprecated See the `attr` section note above. */
 export interface AttrIdConfig {
   alphabet?: string;
   size?: number;
 }
 
+/** @deprecated See the `attr` section note above. */
 export interface AttrTimestampConfig {
   create?: string;
   modified?: string;
@@ -134,11 +156,13 @@ export interface AttrTimestampConfig {
   published?: string;
 }
 
+/** @deprecated See the `attr` section note above. */
 export interface AttrUpdateConfig {
   timestamp?: AttrTimestampConfig;
   date?: AttrTimestampConfig;
 }
 
+/** @deprecated See the `attr` section note above. */
 export interface AttrConfig {
   title?: string;
   def?: string;
@@ -153,10 +177,14 @@ export interface AttrConfig {
 export interface TrugConfig {
   garden?: GardenConfig;
   semtree?: SemTreeConfig;
+  /** @deprecated Unconsumed; no longer planted. */
   auth?: AuthConfig;
   format?: FormatConfig;
+  // `doc.kind` still consumed app-side; `doc.state`/`doc.phase` deprecated (see DocConfig)
   doc?: DocConfig;
+  /** @deprecated Sync vocab lives on t.attr.toml rows; no longer planted. */
   rel?: RelConfig;
+  /** @deprecated Attr behavior lives on t.attr.toml rows; no longer planted. */
   attr?: AttrConfig;
   /** @deprecated Use `format` instead. */
   lint?: FormatConfig;

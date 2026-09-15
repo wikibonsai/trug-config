@@ -38,7 +38,16 @@ const VALID_MKDN_BULLET: string[] = ['dash', 'asterisk', 'plus', 'none'];
 const VALID_ATTRS: string[] = ['caml', 'yaml'];
 
 /**
- * Warn if deprecated `lint` key exists.
+ * Warn on deprecated keys/sections. Moved-out sections still PARSE (old vaults keep
+ * working) but warn with a pointer to the new home:
+ *  - [rel] / [attr] — ontology declarations; their facts live on almanac t.attr.toml
+ *    rows (`sync =`, `compute =` + per-attr params as sibling keys — the id nanoid
+ *    opts ride the id row like `case` rides title), declared where the attrtype is.
+ *  - [doc.state] / [doc.phase] — state/phase presentation is theming
+ *    (@wikibonsai/styles), not vault config; nothing ever consumed these.
+ *  - [auth] — unconsumed; returns if/when agent-mode auth ships.
+ * NB: [doc.kind] is NOT deprecated yet — the app still reads/writes it (template
+ * path/prefix, settings panel); warn only after the app repoints to t.doc.toml.
  */
 export function validateDeprecatedKeys(config: TrugConfig): CheckResult {
   const result: CheckResult = empty();
@@ -46,6 +55,36 @@ export function validateDeprecatedKeys(config: TrugConfig): CheckResult {
     result.warnings.push({
       rule: 'deprecated-lint',
       message: '[lint] is deprecated — rename to [format]',
+    });
+  }
+  if (config.auth !== undefined) {
+    result.warnings.push({
+      rule: 'deprecated-auth',
+      message: '[auth] is deprecated — unconsumed; remove it (returns if/when agent-mode auth ships)',
+    });
+  }
+  if (config.rel !== undefined) {
+    result.warnings.push({
+      rule: 'deprecated-rel',
+      message: '[rel] is deprecated — sync vocabulary is declared on t.attr.toml rows (`sync =`)',
+    });
+  }
+  if (config.attr !== undefined) {
+    result.warnings.push({
+      rule: 'deprecated-attr',
+      message: '[attr] is deprecated — attr behavior is declared on t.attr.toml rows (`compute =` + params as sibling keys, e.g. the id nanoid opts)',
+    });
+  }
+  if (config.doc?.state !== undefined) {
+    result.warnings.push({
+      rule: 'deprecated-doc-state',
+      message: '[doc.state] is deprecated — state presentation is theming (@wikibonsai/styles), not vault config',
+    });
+  }
+  if (config.doc?.phase !== undefined) {
+    result.warnings.push({
+      rule: 'deprecated-doc-phase',
+      message: '[doc.phase] is deprecated — phase presentation is theming (@wikibonsai/styles), not vault config',
     });
   }
   return result;
