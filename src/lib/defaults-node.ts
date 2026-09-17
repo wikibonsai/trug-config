@@ -12,6 +12,7 @@ import type {
   AttrConfig,
 } from './types';
 
+
 function findDefaultFile(filename: string): string {
   const srcPath: string = path.join(__dirname, '..', 'default', filename);
   if (fs.existsSync(srcPath)) return srcPath;

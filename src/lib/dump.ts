@@ -3,6 +3,7 @@ import * as yaml from 'js-yaml';
 
 import type { TrugConfig } from './types';
 
+
 /**
  * Serialize a config object back to a string — the inverse of loadConfigFromString.
  * No filesystem dependency; safe for browser/bundled environments.

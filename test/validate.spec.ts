@@ -10,7 +10,7 @@ import {
 import type { CheckResult, TrugConfig } from '../src/index';
 
 
-describe('trug validate', () => {
+describe('validate', () => {
 
   describe('validateDeprecatedKeys', () => {
 
@@ -79,6 +79,7 @@ describe('trug validate', () => {
       const result: CheckResult = validateDeprecatedKeys(config);
       assert.strictEqual(result.warnings.length, 0);
     });
+
   });
 
   describe('validateFormatValues', () => {
@@ -173,6 +174,7 @@ describe('trug validate', () => {
       const result: CheckResult = validateFormatValues(config);
       assert.strictEqual(result.errors.length, 0);
     });
+
   });
 
   describe('validateStructTargets', () => {
@@ -260,6 +262,7 @@ describe('trug validate', () => {
       const result: CheckResult = validateStructTargets(config);
       assert.strictEqual(result.warnings.length, 0);
     });
+
   });
 
   describe('check (combined)', () => {
@@ -293,5 +296,7 @@ describe('trug validate', () => {
       assert.strictEqual(result.errors.length, 0);
       assert.strictEqual(result.warnings.length, 0);
     });
+
   });
+
 });

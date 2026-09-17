@@ -1,5 +1,6 @@
 import type { TrugConfig, FormatConfig } from './types';
 
+
 export interface CheckMessage {
   rule: string;
   message: string;

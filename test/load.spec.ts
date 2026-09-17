@@ -25,7 +25,7 @@ import {
 import type { TrugConfig } from '../src/index';
 
 
-describe('trug', () => {
+describe('load', () => {
 
   describe('defaults', () => {
 
@@ -108,7 +108,7 @@ describe('trug', () => {
     describe('toml', () => {
 
       it('parses garden section', () => {
-        const content = '[garden]\n'
+        const content: string = '[garden]\n'
                       + 'title = "my-garden"\n'
                       + 'root = "i.bonsai"\n'
                       + 'index = "file"\n'
@@ -123,7 +123,7 @@ describe('trug', () => {
       });
 
       it('parses semtree section (root + tree-scope include/exclude)', () => {
-        const content = '[semtree]\n'
+        const content: string = '[semtree]\n'
                       + "root = 'i.bonsai'\n"
                       + "include = ['i.bonsai']\n"
                       + "exclude = ['i.draft', 'i.archive']\n";
@@ -134,7 +134,7 @@ describe('trug', () => {
       });
 
       it('parses auth section', () => {
-        const content = '[auth]\n'
+        const content: string = '[auth]\n'
                       + 'mode = "agent"\n'
                       + 'owner = "eli"\n'
                       + 'agent = "claude"\n'
@@ -147,7 +147,7 @@ describe('trug', () => {
       });
 
       it('parses format section', () => {
-        const content = '[format]\n'
+        const content: string = '[format]\n'
                       + 'case_title = "lower case"\n'
                       + 'case_file = "snake_case"\n'
                       + 'mkdn_bullet = "asterisk"\n'
@@ -164,7 +164,7 @@ describe('trug', () => {
       });
 
       it('parses doc section with kind and state', () => {
-        const content = '[doc.kind.default]\n'
+        const content: string = '[doc.kind.default]\n'
                       + 'path = "/"\n'
                       + 'color = "#3e5c50"\n'
                       + '\n'
@@ -188,7 +188,7 @@ describe('trug', () => {
       });
 
       it('accepts legacy "emoji" key as an "icon" alias', () => {
-        const content = '[doc.kind.zombie]\n'
+        const content: string = '[doc.kind.zombie]\n'
                       + 'emoji = "🧟"\n'
                       + '\n'
                       + '[doc.state.stub]\n'
@@ -199,7 +199,7 @@ describe('trug', () => {
       });
 
       it('"icon" wins when both "icon" and legacy "emoji" are present', () => {
-        const content = '[doc.kind.zombie]\n'
+        const content: string = '[doc.kind.zombie]\n'
                       + 'icon = "🌱"\n'
                       + 'emoji = "🧟"\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
@@ -207,7 +207,7 @@ describe('trug', () => {
       });
 
       it('migrates [doc.status] to [doc.state]', () => {
-        const content = '[doc.status.orphan]\n'
+        const content: string = '[doc.status.orphan]\n'
                       + 'color = ""\n';
 
         const config: TrugConfig = loadConfigFromString(content, '.toml');
@@ -215,7 +215,7 @@ describe('trug', () => {
       });
 
       it('parses rel section', () => {
-        const content = '[rel.kind.fam.parent]\n'
+        const content: string = '[rel.kind.fam.parent]\n'
                       + 'sync = "hypernym"\n'
                       + '\n'
                       + '[rel.kind.fam.child]\n'
@@ -230,7 +230,7 @@ describe('trug', () => {
       });
 
       it('parses attr section', () => {
-        const content = '[attr]\n'
+        const content: string = '[attr]\n'
                       + 'title = "title"\n'
                       + 'def = "def"\n'
                       + 'tag = "tag"\n'
@@ -254,7 +254,7 @@ describe('trug', () => {
       });
 
       it('migrates [lint] to format', () => {
-        const content = '[lint]\n'
+        const content: string = '[lint]\n'
                       + 'indent_kind = "tab"\n'
                       + 'indent_size = 4\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
@@ -264,7 +264,7 @@ describe('trug', () => {
       });
 
       it('does not migrate [lint] if [format] already exists', () => {
-        const content = '[format]\n'
+        const content: string = '[format]\n'
                       + 'indent_kind = "space"\n'
                       + 'indent_size = 2\n'
                       + '\n'
@@ -278,7 +278,7 @@ describe('trug', () => {
       });
 
       it('parses full config', () => {
-        const content = '[garden]\n'
+        const content: string = '[garden]\n'
                       + 'title = "test-garden"\n'
                       + 'root = "root-node"\n'
                       + '\n'
@@ -318,7 +318,7 @@ describe('trug', () => {
     describe('yaml', () => {
 
       it('parses garden section', () => {
-        const content = 'garden:\n'
+        const content: string = 'garden:\n'
                       + '  title: my-garden\n'
                       + '  root: i.bonsai\n'
                       + '  index: file\n'
@@ -333,7 +333,7 @@ describe('trug', () => {
       });
 
       it('parses auth section', () => {
-        const content = 'auth:\n'
+        const content: string = 'auth:\n'
                       + '  mode: agent\n'
                       + '  owner: eli\n'
                       + '  agent: claude\n'
@@ -346,7 +346,7 @@ describe('trug', () => {
       });
 
       it('parses format section', () => {
-        const content = 'format:\n'
+        const content: string = 'format:\n'
                       + '  case_title: lower case\n'
                       + '  case_file: snake_case\n'
                       + '  mkdn_bullet: asterisk\n'
@@ -363,7 +363,7 @@ describe('trug', () => {
       });
 
       it('parses doc section with kind and state', () => {
-        const content = 'doc:\n'
+        const content: string = 'doc:\n'
                       + '  kind:\n'
                       + '    default:\n'
                       + '      path: "/"\n'
@@ -387,7 +387,7 @@ describe('trug', () => {
       });
 
       it('migrates doc.status to doc.state', () => {
-        const content = 'doc:\n'
+        const content: string = 'doc:\n'
                       + '  status:\n'
                       + '    orphan:\n'
                       + '      color: ""\n';
@@ -396,7 +396,7 @@ describe('trug', () => {
       });
 
       it('parses rel section', () => {
-        const content = 'rel:\n'
+        const content: string = 'rel:\n'
                       + '  kind:\n'
                       + '    fam:\n'
                       + '      parent:\n'
@@ -414,7 +414,7 @@ describe('trug', () => {
       });
 
       it('parses attr section', () => {
-        const content = 'attr:\n'
+        const content: string = 'attr:\n'
                       + '  title: title\n'
                       + '  def: def\n'
                       + '  tag: tag\n'
@@ -437,7 +437,7 @@ describe('trug', () => {
       });
 
       it('migrates lint to format in yaml', () => {
-        const content = 'lint:\n'
+        const content: string = 'lint:\n'
                       + '  indent_kind: tab\n'
                       + '  indent_size: 4\n';
         const config: TrugConfig = loadConfigFromString(content, '.yaml');
@@ -446,7 +446,7 @@ describe('trug', () => {
       });
 
       it('does not migrate lint if format already exists', () => {
-        const content = 'format:\n'
+        const content: string = 'format:\n'
                       + '  indent_kind: space\n'
                       + '  indent_size: 2\n'
                       + 'lint:\n'
@@ -458,7 +458,7 @@ describe('trug', () => {
       });
 
       it('parses full config', () => {
-        const content = 'garden:\n'
+        const content: string = 'garden:\n'
                       + '  title: test-garden\n'
                       + '  root: root-node\n'
                       + 'auth:\n'
@@ -490,7 +490,7 @@ describe('trug', () => {
       });
 
       it('supports .yml extension', () => {
-        const content = 'garden:\n'
+        const content: string = 'garden:\n'
                       + '  title: yml-garden\n';
         const config: TrugConfig = loadConfigFromString(content, '.yml');
         assert.strictEqual(config.garden?.title, 'yml-garden');
@@ -520,7 +520,7 @@ describe('trug', () => {
       // The defaults module used to call fs.readFileSync at the top level,
       // which crashes in browser contexts.  Verify the source no longer
       // imports the fs module.
-      const defaultsSrc = fs.readFileSync(
+      const defaultsSrc: string = fs.readFileSync(
         path.join(__dirname, '..', 'src', 'lib', 'defaults.ts'),
         'utf8',
       );
@@ -537,10 +537,10 @@ describe('trug', () => {
     it('loadConfigFromString works without filesystem access', () => {
       // Stub fs.readFileSync and fs.existsSync to throw — loadConfigFromString
       // must not touch the filesystem at all.
-      const readStub = sinon.stub(fs, 'readFileSync').throws(new Error('fs.readFileSync called'));
-      const existsStub = sinon.stub(fs, 'existsSync').throws(new Error('fs.existsSync called'));
+      const readStub: sinon.SinonStub = sinon.stub(fs, 'readFileSync').throws(new Error('fs.readFileSync called'));
+      const existsStub: sinon.SinonStub = sinon.stub(fs, 'existsSync').throws(new Error('fs.existsSync called'));
       try {
-        const content = '[garden]\ntitle = "browser-safe"\n';
+        const content: string = '[garden]\ntitle = "browser-safe"\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
         assert.strictEqual(config.garden?.title, 'browser-safe');
       } finally {
@@ -564,8 +564,8 @@ describe('trug', () => {
     });
 
     it('loads toml file from path', () => {
-      const filePath = path.join(tmpDir, 'config.toml');
-      const content = '[garden]\n'
+      const filePath: string = path.join(tmpDir, 'config.toml');
+      const content: string = '[garden]\n'
                     + 'title = "file-test"\n'
                     + 'root = "i.bonsai"\n';
       fs.writeFileSync(filePath, content);
@@ -574,8 +574,8 @@ describe('trug', () => {
     });
 
     it('loads yaml file from path', () => {
-      const filePath = path.join(tmpDir, 'config.yaml');
-      const content = 'garden:\n'
+      const filePath: string = path.join(tmpDir, 'config.yaml');
+      const content: string = 'garden:\n'
                     + '  title: yaml-test\n'
                     + '  root: i.bonsai\n';
       fs.writeFileSync(filePath, content);

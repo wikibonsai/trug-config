@@ -5,7 +5,8 @@ import {
   loadConfigFromString,
 } from '../src/index';
 
-describe('trug', () => {
+
+describe('dump', () => {
 
   describe('dumpConfigToString', () => {
 
