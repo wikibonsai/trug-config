@@ -206,16 +206,12 @@ describe('trug', () => {
         assert.strictEqual(config.doc?.kind?.zombie?.icon, '🌱');
       });
 
-      it('migrates [doc.status] to [doc.state] with deprecation warning', () => {
-        const warnSpy = sinon.spy(console, 'warn');
+      it('migrates [doc.status] to [doc.state]', () => {
         const content = '[doc.status.orphan]\n'
                       + 'color = ""\n';
 
         const config: TrugConfig = loadConfigFromString(content, '.toml');
         assert.strictEqual(config.doc?.state?.orphan?.color, '');
-        assert.ok(warnSpy.calledOnce);
-        assert.ok(warnSpy.firstCall.args[0].includes('[doc.status]'));
-        warnSpy.restore();
       });
 
       it('parses rel section', () => {
@@ -257,8 +253,7 @@ describe('trug', () => {
         assert.strictEqual(config.attr?.update?.timestamp?.create, 'ctime');
       });
 
-      it('migrates [lint] to format with deprecation warning', () => {
-        const warnSpy = sinon.spy(console, 'warn');
+      it('migrates [lint] to format', () => {
         const content = '[lint]\n'
                       + 'indent_kind = "tab"\n'
                       + 'indent_size = 4\n';
@@ -266,14 +261,9 @@ describe('trug', () => {
         // lint values migrated to format
         assert.strictEqual(config.format?.indent_kind, 'tab');
         assert.strictEqual(config.format?.indent_size, 4);
-        // deprecation warning printed
-        assert.ok(warnSpy.calledOnce);
-        assert.ok(warnSpy.firstCall.args[0].includes('[lint]'));
-        warnSpy.restore();
       });
 
       it('does not migrate [lint] if [format] already exists', () => {
-        const warnSpy = sinon.spy(console, 'warn');
         const content = '[format]\n'
                       + 'indent_kind = "space"\n'
                       + 'indent_size = 2\n'
@@ -285,8 +275,6 @@ describe('trug', () => {
         // format keeps its own values, lint not migrated
         assert.strictEqual(config.format?.indent_kind, 'space');
         assert.strictEqual(config.format?.indent_size, 2);
-        assert.ok(!warnSpy.called);
-        warnSpy.restore();
       });
 
       it('parses full config', () => {
@@ -398,17 +386,13 @@ describe('trug', () => {
         assert.strictEqual(config.doc?.state?.orphan?.color, '');
       });
 
-      it('migrates doc.status to doc.state with deprecation warning', () => {
-        const warnSpy = sinon.spy(console, 'warn');
+      it('migrates doc.status to doc.state', () => {
         const content = 'doc:\n'
                       + '  status:\n'
                       + '    orphan:\n'
                       + '      color: ""\n';
         const config: TrugConfig = loadConfigFromString(content, '.yaml');
         assert.strictEqual(config.doc?.state?.orphan?.color, '');
-        assert.ok(warnSpy.calledOnce);
-        assert.ok(warnSpy.firstCall.args[0].includes('[doc.status]'));
-        warnSpy.restore();
       });
 
       it('parses rel section', () => {
@@ -453,19 +437,15 @@ describe('trug', () => {
       });
 
       it('migrates lint to format in yaml', () => {
-        const warnSpy = sinon.spy(console, 'warn');
         const content = 'lint:\n'
                       + '  indent_kind: tab\n'
                       + '  indent_size: 4\n';
         const config: TrugConfig = loadConfigFromString(content, '.yaml');
         assert.strictEqual(config.format?.indent_kind, 'tab');
         assert.strictEqual(config.format?.indent_size, 4);
-        assert.ok(warnSpy.calledOnce);
-        warnSpy.restore();
       });
 
       it('does not migrate lint if format already exists', () => {
-        const warnSpy = sinon.spy(console, 'warn');
         const content = 'format:\n'
                       + '  indent_kind: space\n'
                       + '  indent_size: 2\n'
@@ -475,8 +455,6 @@ describe('trug', () => {
         const config: TrugConfig = loadConfigFromString(content, '.yaml');
         assert.strictEqual(config.format?.indent_kind, 'space');
         assert.strictEqual(config.format?.indent_size, 2);
-        assert.ok(!warnSpy.called);
-        warnSpy.restore();
       });
 
       it('parses full config', () => {

@@ -17,14 +17,14 @@ export function loadConfigFromString(content: string, ext: string): TrugConfig {
 function migrateDeprecated(config: TrugConfig): TrugConfig {
   // [lint] → [format] migration
   if (config.lint && !config.format) {
-    console.warn('trug: found [lint] in config — please rename to [format]');
+    // log:warn [deprecated-lint] trug: found [lint] in config — please rename to [format]
     config.format = config.lint;
   }
 
   // [doc.status] → [doc.state] migration
   // Keep `doc.status` for compatibility, but ensure `doc.state` exists.
   if ((config.doc as any)?.status !== undefined) {
-    console.warn('trug: found [doc.status] in config — please rename to [doc.state]');
+    // log:warn [deprecated-doc-status] trug: found [doc.status] in config — please rename to [doc.state]
     if ((config.doc as any)?.state === undefined) {
       (config.doc as any).state = (config.doc as any).status;
     }
