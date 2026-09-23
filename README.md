@@ -29,11 +29,11 @@ import type { TrugConfig } from 'trug';
 
 const config: TrugConfig = loadConfig('./config.toml');
 // config = {
-//   garden: { title: 'wikibonsai', root: 'i.bonsai', index: 'file', ... },
-//   format: { case_title: 'Title Case', indent_size: 2, attrs: 'caml', ... },
-//   doc:    { kind: { default: { path: '/' }, template: { prefix: 't.' }, ... }, ... },
-//   rel:    { kind: { fam: { parent: { sync: 'hypernym' }, ... }, ... } },
-//   attr:   { id: { size: 21 }, update: { open: 'open', ... } },
+//   vault:   { title: 'wikibonsai', index: 'file' },
+//   semtree: { root: 'i.root' },
+//   attr:    { engine: 'caml', caml_prefix: true, caml_space: 'pretty', caml_list: 'mkdn' },
+//   lint:    { case_file: 'kebab-case', indent_size: 2, mkdn_bullet: 'dash', ... },
+//   doc:     { kind: { default: { path: '/' }, template: { prefix: 't.' }, ... } },
 // }
 ```
 
@@ -44,39 +44,37 @@ Parse a config string directly. Pass the file extension (`.toml`, `.yaml`, `.yml
 ```typescript
 import { loadConfigFromString } from 'trug';
 
-const content: string = '[garden]\n'
-                      + 'title = "my-garden"\n'
-                      + 'root = "i.bonsai"\n';
+const content: string = '[vault]\n'
+                      + 'title = "my-vault"\n';
 const config: TrugConfig = loadConfigFromString(content, '.toml');
 // config = {
-//   garden: { title: 'my-garden', root: 'i.bonsai' },
+//   vault: { title: 'my-vault' },
 // }
 ```
+
+The parser is forward-only: it reads exactly the sections below. Unknown sections parse through untouched but are not interpreted.
 
 ### Defaults
 
 Defaults can be read from package constants for testing and validation purposes.
 
 ```typescript
-import { DEFAULT_CONFIG, DEFAULT_GARDEN, DEFAULT_FORMAT, DEFAULT_DOC, DEFAULT_REL, DEFAULT_ATTR } from 'trug';
+import { DEFAULT_CONFIG, DEFAULT_VAULT, DEFAULT_SEMTREE, DEFAULT_ATTR, DEFAULT_LINT, DEFAULT_DOC } from 'trug';
 
 // section defaults (loaded from src/default/config.toml)
-DEFAULT_GARDEN.title;               // 'wikibonsai'
-DEFAULT_FORMAT.indent_size;         // 2
-DEFAULT_DOC.kind?.template?.prefix; // 't.'
-DEFAULT_REL.kind?.fam?.parent?.sync;// 'hypernym'
-DEFAULT_ATTR.id?.size;              // 21
+DEFAULT_VAULT.title;        // 'wikibonsai'
+DEFAULT_SEMTREE.root;       // 'i.root'
+DEFAULT_ATTR.engine;        // 'caml'
+DEFAULT_LINT.indent_size;   // 2
 ```
 
 ### Checks
 
-Validates config values and structure. Returns a `CheckResult` with `errors` (invalid values) and `warnings` (deprecated keys, missing sync targets). Optionally pass `relData` to cross-validate sync targets against known reltype names.
+Validates config values. Returns a `CheckResult` with `errors` (invalid enum values) and `warnings`.
 
 | Skip name | Level | Description |
 |-----------|-------|-------------|
-| `deprecated-keys` | warning | Warns if `[lint]` key exists (renamed to `[format]`) |
-| `format-values` | error | Enum validation for case, indent, bullet, attrs fields |
-| `sync-targets` | warning | Sync target values should reference known reltype names |
+| `format-values` | error | Enum validation for the `[lint]` (case, indent, bullet, col_width) and `[attr]` (engine, caml_space, caml_list) fields |
 
 #### `check()`
 
@@ -86,174 +84,99 @@ import type { CheckResult } from 'trug';
 
 const result: CheckResult = check(config);
 // result = {
-//   errors:   [{ rule: 'format-values', message: 'case_title "INVALID" must be one of: ...' }],
-//   warnings: [{ rule: 'deprecated-keys', message: '[lint] is deprecated — rename to [format]' }],
+//   errors:   [{ rule: 'lint-case-file', message: 'case_file "INVALID" must be one of: ...' }],
+//   warnings: [],
 // }
-
-// or with reltype cross-validation:
-const crossResult: CheckResult = check(config, relData);
-// crossResult.warnings may include sync-target mismatches
 ```
 
 Skip specific validators with the `skip` option:
 
 ```typescript
-const skipped: CheckResult = check(config, relData, { skip: ['deprecated-keys'] });
-// skipped = { errors: [...], warnings: [...] }  // deprecated-keys warnings omitted
+const skipped: CheckResult = check(config, { skip: ['format-values'] });
+// skipped = { errors: [], warnings: [] }
 ```
 
 ## Config Structure
 
-Default config is included:
+The default config is included:
 
 ```toml
-[garden]
+[vault]
   title   = "wikibonsai"
-  root    = "i.bonsai"
-  index   = "file"
-  confirm = true
-  save    = "auto"
 
-[auth]
-  mode     = "user"
-  owner    = ""
-  agent    = ""
-  password = false
-
-[format]
-  case_title  = "Title Case"
-  case_file   = "kabob-case"
-  case_header = "kabob-case"
-  mkdn_bullet = "dash"
-  indent_kind = "space"
-  indent_size = 2
-  attrs       = "caml"
-  caml_prefix = true
-  caml_space = "pretty"
-
-[doc]
-  [doc.kind]
-    [doc.kind.default]
-      path  = "/"
-      color = "#3e5c50"
-    [doc.kind.template]
-      path   = "/template/"
-      prefix = "t."
-      icon   = "🧩"
-      color  = "#F8F0E3"
-    [doc.kind.zombie]
-      icon = "🧟"
-      color = "#959DA5"
-    [doc.kind.media]
-      path = "/media/"
-  [doc.state]
-    [doc.state.orphan]
-      color = ""
-    [doc.state.isolate]
-      color = ""
-
-[rel]
-  [rel.kind.fam]
-    [rel.kind.fam.parent]
-      sync = "hypernym"
-    [rel.kind.fam.child]
-      sync = "hyponym"
-  [rel.kind.ref]
-    sync = ["synonym", "antonym"]
+[semtree]
+  root    = "i.root"
 
 [attr]
-  title       = "title"        # document title
-  def         = "def"          # document description (often 'tldr')
-  tag         = "tag"          # document tags
-  open        = "open"         # source file location
-  [attr.id]
-    alphabet = ""
-    size     = 21
-  [attr.update]
-  [attr.update.timestamp]
-    create    = "ctime"
-    modified  = "mtime"
-    viewed    = "vtime"
-    published = "ptime"
-  [attr.update.date]
-    create    = "cdate"
-    modified  = "mdate"
-    viewed    = "vdate"
-    published = "pdate"
+  engine      = "caml"
+  caml_prefix = true
+  caml_space  = "pretty"
+  caml_list   = "mkdn"
+
+[lint]
+  case_file   = "kebab-case"
+  case_header = "kebab-case"
+  indent_kind = "space"
+  indent_size = 2
+  mkdn_bullet = "dash"
+```
+
+The `[doc.kind.<name>]` section is optional (consumed app-side for template location + colors):
+
+```toml
+[doc.kind.default]
+  path  = "/"
+  color = "#3e5c50"
+[doc.kind.template]
+  path   = "/template/"
+  prefix = "t."
+  icon   = "🧩"
+  color  = "#F8F0E3"
+[doc.kind.zombie]
+  icon  = "🧟"
+  color = "#959DA5"
 ```
 
 ### Sections
 
-#### **`[garden]`**
+The config is organized by function: what the vault is, how it is structured, how its attributes serialize, and what the linter enforces.
 
-Garden identity and behavior.
+#### **`[vault]`**
 
-- **`title`** — garden name. String, defaults to `"wikibonsai"`.
-- **`root`** — root node filename. String, defaults to `"i.bonsai"`.
-- **`index`** — index storage mode. `"file"`, `"cache"`, or `"db"`. Defaults to `"file"`.
-- **`confirm`** — prompt before destructive actions. Boolean, defaults to `true`.
-- **`save`** — save mode. `"auto"` or `"manual"`. Defaults to `"auto"`.
+Vault identity and membership.
 
-#### **`[auth]`**
+- **`title`**: vault name. String, defaults to `"wikibonsai"`.
+- **`include`** / **`exclude`**: file globs deciding vault membership. String arrays.
+- **`index`**: index storage mode. `"file"`, `"cache"`, or `"db"`.
 
-Access control.
+#### **`[semtree]`**
 
-- **`mode`** — who is operating. `"user"` or `"agent"`. Defaults to `"user"`.
-- **`owner`** — owner name. String, defaults to `""`.
-- **`agent`** — agent name. String, defaults to `""`.
-- **`password`** — enable password protection. Boolean, defaults to `false`.
+The semantic-tree hierarchy.
 
-#### **`[format]`**
-
-Formatting preferences.
-
-- **`attrs`** — attribute syntax. `"caml"` or `"yaml"`. Defaults to `"caml"`.
-- **`case_file`** — filename casing. `"Title Case"`, `"lower case"`, `"kabob-case"`, or `"snake_case"`. Defaults to `"kabob-case"`.
-- **`case_title`** — title casing. `"Title Case"`, `"lower case"`, `"kabob-case"`, or `"snake_case"`. Defaults to `"Title Case"`.
-- **`indent_kind`** — indentation character. `"space"` or `"tab"`. Defaults to `"space"`.
-- **`indent_size`** — indentation width. Positive integer, defaults to `2`.
-- **`mkdn_bullet`** — markdown bullet style. `"dash"`, `"asterisk"`, `"plus"`, or `"none"`. Defaults to `"dash"`.
-
-#### **`[doc]`**
-
-Document kinds and states. Each sub-section accepts `path`, `prefix`, `icon`, and `color` fields. (`icon` holds the kind's display symbol — an emoji today, eventually custom svg; the legacy `emoji` key is still accepted as an alias.)
-
-- **`[doc.kind.default]`** — default doc kind. `path = "/"`, `color = "#3e5c50"`.
-- **`[doc.kind.media]`** — media files. `path = "/media/"`.
-- **`[doc.kind.template]`** — template docs. `path = "/template/"`, `prefix = "t."`, `icon = "🧩"`, `color = "#F8F0E3"`.
-- **`[doc.kind.zombie]`** — zombie docs (no backing file). `icon = "🧟"`, `color = "#959DA5"`.
-
-#### **`[rel]`**
-
-Relationship kinds and sync mappings.
-
-- **`[rel.kind.fam.parent]`** — tree parent. `sync = "hypernym"`.
-- **`[rel.kind.fam.child]`** — tree child. `sync = "hyponym"`.
-- **`[rel.kind.ref]`** — ref sync. `sync = ["synonym", "antonym"]`.
+- **`root`**: root index filename. String, defaults to `"i.root"`.
+- **`include`** / **`exclude`**: tree-scope filter, deciding which index files participate in the hierarchy. String arrays.
 
 #### **`[attr]`**
 
-Attribute automation.
+Attribute serialization: how a vault's attributes are written.
 
-- **`[attr.id]`** — ID generation. `alphabet = ""` (empty = default nanoid alphabet), `size = 21`.
-- **`[attr.update]`** — auto-updated attributes. `open = "open"`.
-- **`[attr.update.timestamp]`** — timestamp attribute names. `create = "ctime"`, `modified = "mtime"`, `viewed = "vtime"`, `published = "ptime"`.
-- **`[attr.update.date]`** — date attribute names. `create = "cdate"`, `modified = "mdate"`, `viewed = "vdate"`, `published = "pdate"`.
+- **`engine`**: which serializer is authoritative. `"caml"` or `"yaml"`. Defaults to `"caml"`.
+- **`caml_prefix`**: caml colon prefix (`":type::"` vs `"type::"`). Boolean, defaults to `true`. (caml only)
+- **`caml_space`**: caml whitespace. `"pretty"`, `"pad"`, or `"none"`. Defaults to `"pretty"`. (caml only)
+- **`caml_list`**: caml list rendering. `"mkdn"` (bullet list) or `"comma"` (inline). Defaults to `"mkdn"`. (caml only)
 
-#todo cases
+#### **`[lint]`**
 
-// from: https://stackoverflow.com/questions/17326185/what-are-the-different-kinds-of-cases
+General markdown formatting the linter enforces, plus quality checks. `case_*` and `indent_*` are also consumed at write-time by their owning lib (wikirefs slug resolution; semtree tree-depth parsing).
 
-flatcase
-camelCase
-PascalCase
+- **`case_file`**: filename casing. `"Title Case"`, `"lower case"`, `"kebab-case"`, or `"snake_case"`. Defaults to `"kebab-case"`.
+- **`case_header`**: header-anchor casing. Same options as `case_file`. Defaults to `"kebab-case"`.
+- **`mkdn_bullet`**: markdown bullet style. `"dash"`, `"asterisk"`, `"plus"`, or `"none"`. Defaults to `"dash"`.
+- **`indent_kind`**: indentation character. `"space"` or `"tab"`. Defaults to `"space"`.
+- **`indent_size`**: indentation width. Positive integer, defaults to `2`.
+- **`col_width`**: max line length. Positive integer. (check only)
+- **`strict`** / **`spell`** / **`grammar`**: quality-check toggles. Booleans. (check only)
 
-lower case
-Title Case
-UPPPER CASE
+#### **`[doc.kind.<name>]`**
 
-kabob-case
-Train-Case
-
-snake_case
-Macro_Case
+Doctype presentation consumed app-side. Each accepts `path`, `prefix`, `icon`, and `color`. (The default and template doctype rows themselves live in almanac `t.doc.toml`; title casing lives on the almanac `t.attr.toml` title row.)
