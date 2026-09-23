@@ -22,11 +22,11 @@ describe('failure', () => {
   describe('loadConfigFromString()', () => {
 
     it('malformed toml; parse error propagates (throws; not swallowed)', () => {
-      assert.throws(() => loadConfigFromString('[garden\ntitle=', '.toml'));
+      assert.throws(() => loadConfigFromString('[vault\ntitle=', '.toml'));
     });
 
     it('malformed yaml; parse error propagates (throws; not swallowed)', () => {
-      assert.throws(() => loadConfigFromString('garden:\n  title: "unclosed\n bad', '.yaml'));
+      assert.throws(() => loadConfigFromString('vault:\n  title: "unclosed\n bad', '.yaml'));
     });
 
   });
@@ -45,13 +45,13 @@ describe('failure', () => {
 
     it('readable file; malformed toml; parse error propagates (fs catch does not swallow parse errors)', () => {
       const filePath: string = path.join(tmpDir, 'config.toml');
-      fs.writeFileSync(filePath, '[garden\ntitle=');
+      fs.writeFileSync(filePath, '[vault\ntitle=');
       assert.throws(() => loadConfig(filePath));
     });
 
     it('readable file; malformed yaml; parse error propagates (fs catch does not swallow parse errors)', () => {
       const filePath: string = path.join(tmpDir, 'config.yaml');
-      fs.writeFileSync(filePath, 'garden:\n  title: "unclosed\n bad');
+      fs.writeFileSync(filePath, 'vault:\n  title: "unclosed\n bad');
       assert.throws(() => loadConfig(filePath));
     });
 
@@ -71,40 +71,38 @@ describe('failure', () => {
 
   });
 
-  // gap-fill for validateFormatValues: `header` was the one enum field with no
-  // bad-input test; plus pin that errors accumulate (collected, not first-error)
+  // gap-fill for validateFormatValues: force every enum branch across the new
+  // [lint] + [attr] sections, and pin that errors accumulate (collected, not
+  // first-error).
 
   describe('validateFormatValues() (failure-tier gaps)', () => {
 
-    it('invalid header', () => {
+    it('multiple invalid fields across [lint] + [attr]; every error collected', () => {
       const config: TrugConfig = {
-        format: { header: 'kebab-case' as any },
-      };
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 1);
-      assert.strictEqual(result.errors[0].rule, 'format-header');
-    });
-
-    it('multiple invalid fields; every error collected (not first-error)', () => {
-      const config: TrugConfig = {
-        format: {
-          case_title: 'YELLING CASE' as any,
-          header: 'nope' as any,
+        lint: {
+          case_file: 'YELLING' as any,
+          case_header: 'nope' as any,
           indent_kind: 'emoji' as any,
           indent_size: 0,
           mkdn_bullet: 'arrow' as any,
-          attrs: 'json' as any,
+          col_width: -5,
+        },
+        attr: {
+          engine: 'json' as any,
+          caml_space: 'loose' as any,
         },
       };
       const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 6);
+      assert.strictEqual(result.errors.length, 8);
       const rules: string[] = result.errors.map((e) => e.rule);
-      assert.ok(rules.includes('format-case-title'));
-      assert.ok(rules.includes('format-header'));
-      assert.ok(rules.includes('format-indent-kind'));
-      assert.ok(rules.includes('format-indent-size'));
-      assert.ok(rules.includes('format-mkdn-bullet'));
-      assert.ok(rules.includes('format-attrs'));
+      assert.ok(rules.includes('lint-case-file'));
+      assert.ok(rules.includes('lint-case-header'));
+      assert.ok(rules.includes('lint-indent-kind'));
+      assert.ok(rules.includes('lint-indent-size'));
+      assert.ok(rules.includes('lint-mkdn-bullet'));
+      assert.ok(rules.includes('lint-col-width'));
+      assert.ok(rules.includes('attr-engine'));
+      assert.ok(rules.includes('attr-caml-space'));
     });
 
   });

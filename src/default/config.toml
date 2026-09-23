@@ -1,10 +1,11 @@
-# engine config — how the garden BEHAVES (membership, tree scope, serialization).
+# vault config: PROPERTIES of the vault every tool (app, cli, ...) must agree on to
+# read/write its files identically. membership, tree scope, attr serialization, lint.
 # WHAT EXISTS (doctypes, attrtypes + their behaviors) is declared in almanac's
-# t.doc.toml / t.attr.toml — incl. per-attr compute params (id nanoid opts ride the
-# id row like `case` does on title). legacy sections ([auth] · [doc] · [rel] · [attr])
-# still parse for old vaults but warn (see validateDeprecatedKeys) and are no longer planted.
+# t.doc.toml / t.attr.toml, incl. per-attr compute params (id nanoid opts ride the
+# id row like `case` does on title). legacy sections ([auth] · [doc] · [rel]) still
+# parse for old vaults but warn (see validateDeprecatedKeys) and are no longer planted.
 
-[garden]
+[vault]
   title   = "wikibonsai"
   include = []
   exclude = [
@@ -13,34 +14,29 @@
     't.attr.toml',
   ]
   # index   = "file"           # "file" | "cache" | "db"
-  # confirm = true             # true | false                                              : should confirmation messages always be displaced on graph operations
-  # save    = "auto"           # "auto" | "manual"                                         : should vault be auto-saved after ever graph edit (i.e. `tendr rename concept new-concept --message "ref: 'concept' -> 'new-concept'")?
+
+[attr]
+  engine      = "caml"         # "caml" | "yaml"                                           : how attrs are serialized
+  caml_prefix = true           # true | false                                              : caml colon prefix (":type::" > "type::")
+  caml_space  = "pretty"       # "pretty" | "pad" | "none"                                 : caml whitespace
+  caml_list   = "mkdn"         # "mkdn" | "comma"                                          : caml list rendering
 
 [semtree]
   root    = "i.root"
-  # tree scope -- which index files participate in the hierarchy. mirrors [garden]
+  # tree scope: which index files participate in the hierarchy. mirrors [vault]
   # include/exclude but "soft": an excluded index file's branch drops out of the tree
-  # while its notes stay indexed/linkable/searchable (they surface as orphans). [garden]
+  # while its notes stay indexed/linkable/searchable (they surface as orphans). [vault]
   # decides membership first; [semtree] decides tree participation over what survives.
   # include = []               # only these index files (empty = all)
   # exclude = []               # e.g. [ 'i.draft', 'i.archive' ]
 
-[format]
-  # strict = true
-  # col    = 80
-  case_file   = "kebab-case" # "Title Case" | "lower case" | "kebab-case" | "snake_case"
-                             # todo: or "Title Case" | "kebab-case" (thing is, url/uri is stricter...)
-  case_header = "kebab-case" # "Title Case" | "lower case" | "kebab-case" | "snake_case"
-  header      = "html-id"    # "html-id" | "Markdown Text"                               : how header text should generate for features like tab-completion
-  mkdn_bullet = "dash"       # "dash" (-) | "asterisk" (*) | "plus" (+) | "none"
-  indent_kind = "space"      # "space" | "tab"
-  indent_size = 2            # integer value
-  attrs       = "caml"       # "caml" | "yaml"
-  caml_prefix = true         # true | false                                              : should caml attrs use colon prefix (":type::" > "type::")
-  caml_space = "pretty"      # "pretty" | "pad" | "none"                                 : how caml should format whitespace
-
-# [lint]
-#   strict = true            # error > warning > info
-#   col_width = 80
-#   spell = true             # print spelling warnings
-#   grammar = true           # print grammar warnings
+[lint]
+  case_file   = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
+  case_header = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
+  indent_kind = "space"        # "space" | "tab"
+  indent_size = 2              # integer value
+  mkdn_bullet = "dash"         # "dash" (-) | "asterisk" (*) | "plus" (+) | "none"
+  # col_width = 80             # max line length
+  # strict    = true           # warnings become errors
+  # spell     = true           # print spelling warnings
+  # grammar   = true           # print grammar warnings

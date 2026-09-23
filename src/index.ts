@@ -13,9 +13,7 @@ export {
 
 export {
   check,
-  validateDeprecatedKeys,
   validateFormatValues,
-  validateStructTargets,
 } from './lib/validate';
 
 export type {
@@ -26,22 +24,16 @@ export type {
 
 export type {
   TrugConfig,
-  GardenConfig,
-  AuthConfig,
-  FormatConfig,
+  VaultConfig,
+  SemTreeConfig,
+  AttrConfig,
   AttrEngine,
+  CamlSpace,
+  CamlList,
+  LintConfig,
+  CaseValue,
+  MkdnBullet,
+  IndentKind,
   DocConfig,
   DocKindConfig,
-  DocStateConfig,
-  RelConfig,
-  RelKindConfig,
-  FamConfig,
-  FamRoleConfig,
-  RefKindConfig,
-  AttrConfig,
-  AttrIdConfig,
-  AttrUpdateConfig,
-  AttrTimestampConfig,
-  // backwards compat
-  LintConfig,
 } from './lib/types';

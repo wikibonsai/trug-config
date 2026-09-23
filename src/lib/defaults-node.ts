@@ -4,12 +4,11 @@ import toml from '@iarna/toml';
 
 import type {
   TrugConfig,
-  GardenConfig,
-  AuthConfig,
-  FormatConfig,
-  DocConfig,
-  RelConfig,
+  VaultConfig,
+  SemTreeConfig,
   AttrConfig,
+  LintConfig,
+  DocConfig,
 } from './types';
 
 
@@ -27,17 +26,8 @@ const parsed: TrugConfig = configTomlPath
   : {};
 
 export const DEFAULT_CONFIG: TrugConfig = parsed;
-export const DEFAULT_GARDEN: GardenConfig = parsed.garden ?? {};
-/** @deprecated Empty — [auth] is no longer planted (unconsumed). Kept for import compat. */
-export const DEFAULT_AUTH: AuthConfig = parsed.auth ?? {};
-export const DEFAULT_FORMAT: FormatConfig = parsed.format ?? {};
-/** @deprecated Empty — doctype rows live in almanac t.doc.toml. Kept for import compat. */
-export const DEFAULT_DOC: DocConfig = parsed.doc ?? {};
-/** @deprecated Empty — sync vocab lives on t.attr.toml rows. Kept for import compat. */
-export const DEFAULT_REL: RelConfig = parsed.rel ?? {};
-/** @deprecated Empty — attr behavior lives on t.attr.toml rows. Kept for import compat. */
+export const DEFAULT_VAULT: VaultConfig = parsed.vault ?? {};
+export const DEFAULT_SEMTREE: SemTreeConfig = parsed.semtree ?? {};
 export const DEFAULT_ATTR: AttrConfig = parsed.attr ?? {};
-
-// backwards compat
-/** @deprecated Use `DEFAULT_FORMAT` instead. */
-export const DEFAULT_LINT: FormatConfig = DEFAULT_FORMAT;
+export const DEFAULT_LINT: LintConfig = parsed.lint ?? {};
+export const DEFAULT_DOC: DocConfig = parsed.doc ?? {};

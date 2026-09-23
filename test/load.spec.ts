@@ -13,13 +13,11 @@ import {
 import {
   loadConfig,
   DEFAULT_CONFIG,
-  DEFAULT_GARDEN,
-  DEFAULT_AUTH,
-  DEFAULT_FORMAT,
-  DEFAULT_DOC,
-  DEFAULT_REL,
+  DEFAULT_VAULT,
+  DEFAULT_SEMTREE,
   DEFAULT_ATTR,
   DEFAULT_LINT,
+  DEFAULT_DOC,
 } from '../src/node';
 
 import type { TrugConfig } from '../src/index';
@@ -38,67 +36,39 @@ describe('load', () => {
     });
 
     it('DEFAULT_CONFIG loaded from config.toml', () => {
-      assert.ok(DEFAULT_CONFIG.garden);
+      assert.ok(DEFAULT_CONFIG.vault);
       assert.ok(DEFAULT_CONFIG.semtree);
-      assert.ok(DEFAULT_CONFIG.format);
-      // ontology sections no longer planted — doctype/attrtype declarations (incl.
-      // per-attr compute params like the id nanoid opts) live in almanac's
-      // t.doc.toml / t.attr.toml; [auth] ships when something reads it
+      assert.ok(DEFAULT_CONFIG.attr);
+      assert.ok(DEFAULT_CONFIG.lint);
       assert.strictEqual(DEFAULT_CONFIG.doc, undefined);
-      assert.strictEqual(DEFAULT_CONFIG.rel, undefined);
-      assert.strictEqual(DEFAULT_CONFIG.attr, undefined);
-      assert.strictEqual(DEFAULT_CONFIG.auth, undefined);
     });
 
-    it('DEFAULT_GARDEN', () => {
-      assert.strictEqual(DEFAULT_GARDEN.title, 'wikibonsai');
-      // root moved from [garden] to [semtree] (it's a tree concept)
-      assert.strictEqual(DEFAULT_GARDEN.root, undefined);
-      // index/confirm/save ship commented out (documented, not defaulted)
-      assert.strictEqual(DEFAULT_GARDEN.index, undefined);
-      assert.strictEqual(DEFAULT_GARDEN.confirm, undefined);
-      assert.strictEqual(DEFAULT_GARDEN.save, undefined);
+    it('DEFAULT_VAULT', () => {
+      assert.strictEqual(DEFAULT_VAULT.title, 'wikibonsai');
+      assert.strictEqual(DEFAULT_VAULT.index, undefined);
     });
 
-    it('DEFAULT semtree root (moved from [garden])', () => {
-      assert.strictEqual(DEFAULT_CONFIG.semtree?.root, 'i.root');
+    it('DEFAULT_SEMTREE root', () => {
+      assert.strictEqual(DEFAULT_SEMTREE.root, 'i.root');
     });
 
-    it('DEFAULT_AUTH is empty (section dropped until something consumes it)', () => {
-      assert.deepStrictEqual(DEFAULT_AUTH, {});
+    it('DEFAULT_ATTR (serialization)', () => {
+      assert.strictEqual(DEFAULT_ATTR.engine, 'caml');
+      assert.strictEqual(DEFAULT_ATTR.caml_prefix, true);
+      assert.strictEqual(DEFAULT_ATTR.caml_space, 'pretty');
+      assert.strictEqual(DEFAULT_ATTR.caml_list, 'mkdn');
     });
 
-    it('DEFAULT_FORMAT', () => {
-      assert.strictEqual(DEFAULT_FORMAT.case_file, 'kebab-case');
-      assert.strictEqual(DEFAULT_FORMAT.header, 'html-id');
-      assert.strictEqual(DEFAULT_FORMAT.mkdn_bullet, 'dash');
-      assert.strictEqual(DEFAULT_FORMAT.indent_kind, 'space');
-      assert.strictEqual(DEFAULT_FORMAT.indent_size, 2);
-      assert.strictEqual(DEFAULT_FORMAT.attrs, 'caml');
-      assert.strictEqual(DEFAULT_FORMAT.caml_prefix, true);
-      assert.strictEqual(DEFAULT_FORMAT.caml_space, 'pretty');
+    it('DEFAULT_LINT (formatting + checks)', () => {
+      assert.strictEqual(DEFAULT_LINT.case_file, 'kebab-case');
+      assert.strictEqual(DEFAULT_LINT.case_header, 'kebab-case');
+      assert.strictEqual(DEFAULT_LINT.mkdn_bullet, 'dash');
+      assert.strictEqual(DEFAULT_LINT.indent_kind, 'space');
+      assert.strictEqual(DEFAULT_LINT.indent_size, 2);
     });
 
-    // doctype rows ([doc.kind.default] → [doc] merge, [doc.kind.template] → [template])
-    // moved to almanac t.doc.toml; state/phase presentation is theming, not vault config
-    it('DEFAULT_DOC is empty (ontology rows moved to almanac t.doc.toml)', () => {
+    it('DEFAULT_DOC is empty (doctype rows live in almanac t.doc.toml)', () => {
       assert.deepStrictEqual(DEFAULT_DOC, {});
-    });
-
-    // sync vocabulary lives on t.attr.toml rows (`sync =`), almanac-validated
-    it('DEFAULT_REL is empty (sync vocab lives on t.attr.toml rows)', () => {
-      assert.deepStrictEqual(DEFAULT_REL, {});
-    });
-
-    // attr behavior is declared on t.attr.toml rows (`compute =` + per-attr params
-    // as sibling keys — the id nanoid opts ride the id row like `case` rides title);
-    // the pointer-style bindings here were the same facts in the drift-prone direction
-    it('DEFAULT_ATTR is empty (attr behavior declared on t.attr.toml rows)', () => {
-      assert.deepStrictEqual(DEFAULT_ATTR, {});
-    });
-
-    it('DEFAULT_LINT is backwards-compat alias for DEFAULT_FORMAT', () => {
-      assert.strictEqual(DEFAULT_LINT, DEFAULT_FORMAT);
     });
 
   });
@@ -107,19 +77,17 @@ describe('load', () => {
 
     describe('toml', () => {
 
-      it('parses garden section', () => {
-        const content: string = '[garden]\n'
-                      + 'title = "my-garden"\n'
-                      + 'root = "i.bonsai"\n'
+      it('parses vault section', () => {
+        const content: string = '[vault]\n'
+                      + 'title = "my-vault"\n'
                       + 'index = "file"\n'
-                      + 'confirm = true\n'
-                      + 'save = "auto"\n';
+                      + "include = ['a']\n"
+                      + "exclude = ['config.toml']\n";
         const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.garden?.title, 'my-garden');
-        assert.strictEqual(config.garden?.root, 'i.bonsai');
-        assert.strictEqual(config.garden?.index, 'file');
-        assert.strictEqual(config.garden?.confirm, true);
-        assert.strictEqual(config.garden?.save, 'auto');
+        assert.strictEqual(config.vault?.title, 'my-vault');
+        assert.strictEqual(config.vault?.index, 'file');
+        assert.deepStrictEqual(config.vault?.include, ['a']);
+        assert.deepStrictEqual(config.vault?.exclude, ['config.toml']);
       });
 
       it('parses semtree section (root + tree-scope include/exclude)', () => {
@@ -133,179 +101,72 @@ describe('load', () => {
         assert.deepStrictEqual(config.semtree?.exclude, ['i.draft', 'i.archive']);
       });
 
-      it('parses auth section', () => {
-        const content: string = '[auth]\n'
-                      + 'mode = "agent"\n'
-                      + 'owner = "eli"\n'
-                      + 'agent = "claude"\n'
-                      + 'password = false\n';
+      it('parses attr section (serialization)', () => {
+        const content: string = '[attr]\n'
+                      + 'engine = "yaml"\n'
+                      + 'caml_prefix = false\n'
+                      + 'caml_space = "pad"\n'
+                      + 'caml_list = "comma"\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.auth?.mode, 'agent');
-        assert.strictEqual(config.auth?.owner, 'eli');
-        assert.strictEqual(config.auth?.agent, 'claude');
-        assert.strictEqual(config.auth?.password, false);
+        assert.strictEqual(config.attr?.engine, 'yaml');
+        assert.strictEqual(config.attr?.caml_prefix, false);
+        assert.strictEqual(config.attr?.caml_space, 'pad');
+        assert.strictEqual(config.attr?.caml_list, 'comma');
       });
 
-      it('parses format section', () => {
-        const content: string = '[format]\n'
-                      + 'case_title = "lower case"\n'
+      it('parses lint section', () => {
+        const content: string = '[lint]\n'
                       + 'case_file = "snake_case"\n'
+                      + 'case_header = "lower case"\n'
                       + 'mkdn_bullet = "asterisk"\n'
                       + 'indent_kind = "tab"\n'
                       + 'indent_size = 4\n'
-                      + 'attrs = "yaml"\n';
+                      + 'col_width = 80\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.format?.case_title, 'lower case');
-        assert.strictEqual(config.format?.case_file, 'snake_case');
-        assert.strictEqual(config.format?.mkdn_bullet, 'asterisk');
-        assert.strictEqual(config.format?.indent_kind, 'tab');
-        assert.strictEqual(config.format?.indent_size, 4);
-        assert.strictEqual(config.format?.attrs, 'yaml');
+        assert.strictEqual(config.lint?.case_file, 'snake_case');
+        assert.strictEqual(config.lint?.case_header, 'lower case');
+        assert.strictEqual(config.lint?.mkdn_bullet, 'asterisk');
+        assert.strictEqual(config.lint?.indent_kind, 'tab');
+        assert.strictEqual(config.lint?.indent_size, 4);
+        assert.strictEqual(config.lint?.col_width, 80);
       });
 
-      it('parses doc section with kind and state', () => {
+      it('parses doc.kind section', () => {
         const content: string = '[doc.kind.default]\n'
                       + 'path = "/"\n'
                       + 'color = "#3e5c50"\n'
                       + '\n'
-                      + '[doc.kind.template]\n'
-                      + 'path = "/template/"\n'
-                      + 'prefix = "t."\n'
-                      + '\n'
                       + '[doc.kind.zombie]\n'
                       + 'icon = "x"\n'
-                      + 'color = "#999"\n'
-                      + '\n'
-                      + '[doc.state.orphan]\n'
-                      + 'color = ""\n';
+                      + 'color = "#999"\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
         assert.strictEqual(config.doc?.kind?.default?.path, '/');
         assert.strictEqual(config.doc?.kind?.default?.color, '#3e5c50');
-        assert.strictEqual(config.doc?.kind?.template?.prefix, 't.');
         assert.strictEqual(config.doc?.kind?.zombie?.icon, 'x');
-        assert.strictEqual(config.doc?.kind?.zombie?.color, '#999');
-        assert.strictEqual(config.doc?.state?.orphan?.color, '');
-      });
-
-      it('accepts legacy "emoji" key as an "icon" alias', () => {
-        const content: string = '[doc.kind.zombie]\n'
-                      + 'emoji = "🧟"\n'
-                      + '\n'
-                      + '[doc.state.stub]\n'
-                      + 'emoji = "🌰"\n';
-        const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.doc?.kind?.zombie?.icon, '🧟');
-        assert.strictEqual(config.doc?.state?.stub?.icon, '🌰');
-      });
-
-      it('"icon" wins when both "icon" and legacy "emoji" are present', () => {
-        const content: string = '[doc.kind.zombie]\n'
-                      + 'icon = "🌱"\n'
-                      + 'emoji = "🧟"\n';
-        const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.doc?.kind?.zombie?.icon, '🌱');
-      });
-
-      it('migrates [doc.status] to [doc.state]', () => {
-        const content: string = '[doc.status.orphan]\n'
-                      + 'color = ""\n';
-
-        const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.doc?.state?.orphan?.color, '');
-      });
-
-      it('parses rel section', () => {
-        const content: string = '[rel.kind.fam.parent]\n'
-                      + 'sync = "hypernym"\n'
-                      + '\n'
-                      + '[rel.kind.fam.child]\n'
-                      + 'sync = "hyponym"\n'
-                      + '\n'
-                      + '[rel.kind.ref]\n'
-                      + 'sync = ["synonym", "antonym"]\n';
-        const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.rel?.kind?.fam?.parent?.sync, 'hypernym');
-        assert.strictEqual(config.rel?.kind?.fam?.child?.sync, 'hyponym');
-        assert.deepStrictEqual(config.rel?.kind?.ref?.sync, ['synonym', 'antonym']);
-      });
-
-      it('parses attr section', () => {
-        const content: string = '[attr]\n'
-                      + 'title = "title"\n'
-                      + 'def = "def"\n'
-                      + 'tag = "tag"\n'
-                      + 'open = "open"\n'
-                      + '\n'
-                      + '[attr.id]\n'
-                      + 'alphabet = "abc"\n'
-                      + 'size = 10\n'
-                      + '\n'
-                      + '[attr.update.timestamp]\n'
-                      + 'create = "ctime"\n'
-                      + 'modified = "mtime"\n';
-        const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.attr?.title, 'title');
-        assert.strictEqual(config.attr?.def, 'def');
-        assert.strictEqual(config.attr?.tag, 'tag');
-        assert.strictEqual(config.attr?.open, 'open');
-        assert.strictEqual(config.attr?.id?.alphabet, 'abc');
-        assert.strictEqual(config.attr?.id?.size, 10);
-        assert.strictEqual(config.attr?.update?.timestamp?.create, 'ctime');
-      });
-
-      it('migrates [lint] to format', () => {
-        const content: string = '[lint]\n'
-                      + 'indent_kind = "tab"\n'
-                      + 'indent_size = 4\n';
-        const config: TrugConfig = loadConfigFromString(content, '.toml');
-        // lint values migrated to format
-        assert.strictEqual(config.format?.indent_kind, 'tab');
-        assert.strictEqual(config.format?.indent_size, 4);
-      });
-
-      it('does not migrate [lint] if [format] already exists', () => {
-        const content: string = '[format]\n'
-                      + 'indent_kind = "space"\n'
-                      + 'indent_size = 2\n'
-                      + '\n'
-                      + '[lint]\n'
-                      + 'indent_kind = "tab"\n'
-                      + 'indent_size = 4\n';
-        const config: TrugConfig = loadConfigFromString(content, '.toml');
-        // format keeps its own values, lint not migrated
-        assert.strictEqual(config.format?.indent_kind, 'space');
-        assert.strictEqual(config.format?.indent_size, 2);
       });
 
       it('parses full config', () => {
-        const content: string = '[garden]\n'
-                      + 'title = "test-garden"\n'
+        const content: string = '[vault]\n'
+                      + 'title = "test-vault"\n'
+                      + '\n'
+                      + '[semtree]\n'
                       + 'root = "root-node"\n'
                       + '\n'
-                      + '[auth]\n'
-                      + 'mode = "user"\n'
+                      + '[attr]\n'
+                      + 'engine = "caml"\n'
                       + '\n'
-                      + '[format]\n'
-                      + 'indent_kind = "space"\n'
+                      + '[lint]\n'
                       + 'indent_size = 2\n'
-                      + 'attrs = "caml"\n'
                       + '\n'
                       + '[doc.kind.default]\n'
                       + 'path = "/"\n'
-                      + 'color = "#FF0000"\n'
-                      + '\n'
-                      + '[rel.kind.fam.parent]\n'
-                      + 'sync = "broader"\n'
-                      + '\n'
-                      + '[attr.id]\n'
-                      + 'size = 21\n';
+                      + 'color = "#FF0000"\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.garden?.title, 'test-garden');
-        assert.strictEqual(config.auth?.mode, 'user');
-        assert.strictEqual(config.format?.attrs, 'caml');
+        assert.strictEqual(config.vault?.title, 'test-vault');
+        assert.strictEqual(config.semtree?.root, 'root-node');
+        assert.strictEqual(config.attr?.engine, 'caml');
+        assert.strictEqual(config.lint?.indent_size, 2);
         assert.strictEqual(config.doc?.kind?.default?.color, '#FF0000');
-        assert.strictEqual(config.rel?.kind?.fam?.parent?.sync, 'broader');
-        assert.strictEqual(config.attr?.id?.size, 21);
       });
 
       it('returns empty object for empty string', () => {
@@ -317,183 +178,34 @@ describe('load', () => {
 
     describe('yaml', () => {
 
-      it('parses garden section', () => {
-        const content: string = 'garden:\n'
-                      + '  title: my-garden\n'
-                      + '  root: i.bonsai\n'
-                      + '  index: file\n'
-                      + '  confirm: true\n'
-                      + '  save: auto\n';
+      it('parses vault section', () => {
+        const content: string = 'vault:\n'
+                      + '  title: my-vault\n'
+                      + '  index: file\n';
         const config: TrugConfig = loadConfigFromString(content, '.yaml');
-        assert.strictEqual(config.garden?.title, 'my-garden');
-        assert.strictEqual(config.garden?.root, 'i.bonsai');
-        assert.strictEqual(config.garden?.index, 'file');
-        assert.strictEqual(config.garden?.confirm, true);
-        assert.strictEqual(config.garden?.save, 'auto');
+        assert.strictEqual(config.vault?.title, 'my-vault');
+        assert.strictEqual(config.vault?.index, 'file');
       });
 
-      it('parses auth section', () => {
-        const content: string = 'auth:\n'
-                      + '  mode: agent\n'
-                      + '  owner: eli\n'
-                      + '  agent: claude\n'
-                      + '  password: false\n';
-        const config: TrugConfig = loadConfigFromString(content, '.yaml');
-        assert.strictEqual(config.auth?.mode, 'agent');
-        assert.strictEqual(config.auth?.owner, 'eli');
-        assert.strictEqual(config.auth?.agent, 'claude');
-        assert.strictEqual(config.auth?.password, false);
-      });
-
-      it('parses format section', () => {
-        const content: string = 'format:\n'
-                      + '  case_title: lower case\n'
-                      + '  case_file: snake_case\n'
-                      + '  mkdn_bullet: asterisk\n'
-                      + '  indent_kind: tab\n'
-                      + '  indent_size: 4\n'
-                      + '  attrs: yaml\n';
-        const config: TrugConfig = loadConfigFromString(content, '.yaml');
-        assert.strictEqual(config.format?.case_title, 'lower case');
-        assert.strictEqual(config.format?.case_file, 'snake_case');
-        assert.strictEqual(config.format?.mkdn_bullet, 'asterisk');
-        assert.strictEqual(config.format?.indent_kind, 'tab');
-        assert.strictEqual(config.format?.indent_size, 4);
-        assert.strictEqual(config.format?.attrs, 'yaml');
-      });
-
-      it('parses doc section with kind and state', () => {
-        const content: string = 'doc:\n'
-                      + '  kind:\n'
-                      + '    default:\n'
-                      + '      path: "/"\n'
-                      + '      color: "#3e5c50"\n'
-                      + '    template:\n'
-                      + '      path: "/template/"\n'
-                      + '      prefix: "t."\n'
-                      + '    zombie:\n'
-                      + '      icon: x\n'
-                      + '      color: "#999"\n'
-                      + '  state:\n'
-                      + '    orphan:\n'
-                      + '      color: ""\n';
-        const config: TrugConfig = loadConfigFromString(content, '.yaml');
-        assert.strictEqual(config.doc?.kind?.default?.path, '/');
-        assert.strictEqual(config.doc?.kind?.default?.color, '#3e5c50');
-        assert.strictEqual(config.doc?.kind?.template?.prefix, 't.');
-        assert.strictEqual(config.doc?.kind?.zombie?.icon, 'x');
-        assert.strictEqual(config.doc?.kind?.zombie?.color, '#999');
-        assert.strictEqual(config.doc?.state?.orphan?.color, '');
-      });
-
-      it('migrates doc.status to doc.state', () => {
-        const content: string = 'doc:\n'
-                      + '  status:\n'
-                      + '    orphan:\n'
-                      + '      color: ""\n';
-        const config: TrugConfig = loadConfigFromString(content, '.yaml');
-        assert.strictEqual(config.doc?.state?.orphan?.color, '');
-      });
-
-      it('parses rel section', () => {
-        const content: string = 'rel:\n'
-                      + '  kind:\n'
-                      + '    fam:\n'
-                      + '      parent:\n'
-                      + '        sync: hypernym\n'
-                      + '      child:\n'
-                      + '        sync: hyponym\n'
-                      + '    ref:\n'
-                      + '      sync:\n'
-                      + '        - synonym\n'
-                      + '        - antonym\n';
-        const config: TrugConfig = loadConfigFromString(content, '.yaml');
-        assert.strictEqual(config.rel?.kind?.fam?.parent?.sync, 'hypernym');
-        assert.strictEqual(config.rel?.kind?.fam?.child?.sync, 'hyponym');
-        assert.deepStrictEqual(config.rel?.kind?.ref?.sync, ['synonym', 'antonym']);
-      });
-
-      it('parses attr section', () => {
+      it('parses attr + lint sections', () => {
         const content: string = 'attr:\n'
-                      + '  title: title\n'
-                      + '  def: def\n'
-                      + '  tag: tag\n'
-                      + '  open: open\n'
-                      + '  id:\n'
-                      + '    alphabet: abc\n'
-                      + '    size: 10\n'
-                      + '  update:\n'
-                      + '    timestamp:\n'
-                      + '      create: ctime\n'
-                      + '      modified: mtime\n';
-        const config: TrugConfig = loadConfigFromString(content, '.yaml');
-        assert.strictEqual(config.attr?.title, 'title');
-        assert.strictEqual(config.attr?.def, 'def');
-        assert.strictEqual(config.attr?.tag, 'tag');
-        assert.strictEqual(config.attr?.open, 'open');
-        assert.strictEqual(config.attr?.id?.alphabet, 'abc');
-        assert.strictEqual(config.attr?.id?.size, 10);
-        assert.strictEqual(config.attr?.update?.timestamp?.create, 'ctime');
-      });
-
-      it('migrates lint to format in yaml', () => {
-        const content: string = 'lint:\n'
-                      + '  indent_kind: tab\n'
-                      + '  indent_size: 4\n';
-        const config: TrugConfig = loadConfigFromString(content, '.yaml');
-        assert.strictEqual(config.format?.indent_kind, 'tab');
-        assert.strictEqual(config.format?.indent_size, 4);
-      });
-
-      it('does not migrate lint if format already exists', () => {
-        const content: string = 'format:\n'
-                      + '  indent_kind: space\n'
-                      + '  indent_size: 2\n'
+                      + '  engine: yaml\n'
+                      + '  caml_space: pad\n'
                       + 'lint:\n'
-                      + '  indent_kind: tab\n'
+                      + '  case_file: snake_case\n'
                       + '  indent_size: 4\n';
         const config: TrugConfig = loadConfigFromString(content, '.yaml');
-        assert.strictEqual(config.format?.indent_kind, 'space');
-        assert.strictEqual(config.format?.indent_size, 2);
-      });
-
-      it('parses full config', () => {
-        const content: string = 'garden:\n'
-                      + '  title: test-garden\n'
-                      + '  root: root-node\n'
-                      + 'auth:\n'
-                      + '  mode: user\n'
-                      + 'format:\n'
-                      + '  indent_kind: space\n'
-                      + '  indent_size: 2\n'
-                      + '  attrs: caml\n'
-                      + 'doc:\n'
-                      + '  kind:\n'
-                      + '    default:\n'
-                      + '      path: "/"\n'
-                      + '      color: "#FF0000"\n'
-                      + 'rel:\n'
-                      + '  kind:\n'
-                      + '    fam:\n'
-                      + '      parent:\n'
-                      + '        sync: broader\n'
-                      + 'attr:\n'
-                      + '  id:\n'
-                      + '    size: 21\n';
-        const config: TrugConfig = loadConfigFromString(content, '.yaml');
-        assert.strictEqual(config.garden?.title, 'test-garden');
-        assert.strictEqual(config.auth?.mode, 'user');
-        assert.strictEqual(config.format?.attrs, 'caml');
-        assert.strictEqual(config.doc?.kind?.default?.color, '#FF0000');
-        assert.strictEqual(config.rel?.kind?.fam?.parent?.sync, 'broader');
-        assert.strictEqual(config.attr?.id?.size, 21);
+        assert.strictEqual(config.attr?.engine, 'yaml');
+        assert.strictEqual(config.attr?.caml_space, 'pad');
+        assert.strictEqual(config.lint?.case_file, 'snake_case');
+        assert.strictEqual(config.lint?.indent_size, 4);
       });
 
       it('supports .yml extension', () => {
-        const content: string = 'garden:\n'
-                      + '  title: yml-garden\n';
+        const content: string = 'vault:\n'
+                      + '  title: yml-vault\n';
         const config: TrugConfig = loadConfigFromString(content, '.yml');
-        assert.strictEqual(config.garden?.title, 'yml-garden');
+        assert.strictEqual(config.vault?.title, 'yml-vault');
       });
 
       it('returns empty object for empty string', () => {
@@ -517,32 +229,21 @@ describe('load', () => {
   describe('no filesystem dependency', () => {
 
     it('defaults module does not import fs', () => {
-      // The defaults module used to call fs.readFileSync at the top level,
-      // which crashes in browser contexts.  Verify the source no longer
-      // imports the fs module.
       const defaultsSrc: string = fs.readFileSync(
         path.join(__dirname, '..', 'src', 'lib', 'defaults.ts'),
         'utf8',
       );
-      assert.ok(
-        !defaultsSrc.includes("import fs"),
-        'defaults.ts should not import fs',
-      );
-      assert.ok(
-        !defaultsSrc.includes("require('fs')"),
-        'defaults.ts should not require fs',
-      );
+      assert.ok(!defaultsSrc.includes('import fs'), 'defaults.ts should not import fs');
+      assert.ok(!defaultsSrc.includes("require('fs')"), 'defaults.ts should not require fs');
     });
 
     it('loadConfigFromString works without filesystem access', () => {
-      // Stub fs.readFileSync and fs.existsSync to throw — loadConfigFromString
-      // must not touch the filesystem at all.
       const readStub: sinon.SinonStub = sinon.stub(fs, 'readFileSync').throws(new Error('fs.readFileSync called'));
       const existsStub: sinon.SinonStub = sinon.stub(fs, 'existsSync').throws(new Error('fs.existsSync called'));
       try {
-        const content: string = '[garden]\ntitle = "browser-safe"\n';
+        const content: string = '[vault]\ntitle = "browser-safe"\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.garden?.title, 'browser-safe');
+        assert.strictEqual(config.vault?.title, 'browser-safe');
       } finally {
         readStub.restore();
         existsStub.restore();
@@ -565,22 +266,16 @@ describe('load', () => {
 
     it('loads toml file from path', () => {
       const filePath: string = path.join(tmpDir, 'config.toml');
-      const content: string = '[garden]\n'
-                    + 'title = "file-test"\n'
-                    + 'root = "i.bonsai"\n';
-      fs.writeFileSync(filePath, content);
+      fs.writeFileSync(filePath, '[vault]\ntitle = "file-test"\n');
       const config: TrugConfig = loadConfig(filePath);
-      assert.strictEqual(config.garden?.title, 'file-test');
+      assert.strictEqual(config.vault?.title, 'file-test');
     });
 
     it('loads yaml file from path', () => {
       const filePath: string = path.join(tmpDir, 'config.yaml');
-      const content: string = 'garden:\n'
-                    + '  title: yaml-test\n'
-                    + '  root: i.bonsai\n';
-      fs.writeFileSync(filePath, content);
+      fs.writeFileSync(filePath, 'vault:\n  title: yaml-test\n');
       const config: TrugConfig = loadConfig(filePath);
-      assert.strictEqual(config.garden?.title, 'yaml-test');
+      assert.strictEqual(config.vault?.title, 'yaml-test');
     });
 
     it('returns empty object for nonexistent file', () => {
@@ -605,12 +300,6 @@ describe('load', () => {
         path.join(__dirname, '..', 'src', 'index.ts'), 'utf8'
       );
       assert.ok(!indexSrc.includes('defaults-node'), 'index.ts should not reference defaults-node');
-    });
-
-    it('loadConfigFromString works without filesystem access', () => {
-      const tomlStr: string = '[garden]\nroot = "i.test"\n';
-      const config: TrugConfig = loadConfigFromString(tomlStr, '.toml');
-      assert.strictEqual(config.garden?.root, 'i.test');
     });
 
   });

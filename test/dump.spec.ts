@@ -11,21 +11,20 @@ describe('dump', () => {
   describe('dumpConfigToString', () => {
 
     it('defaults to toml and round-trips via loadConfigFromString', () => {
-      const s: string = dumpConfigToString({ format: { attrs: 'caml', indent_size: 2 } });
-      assert.deepStrictEqual(
-        loadConfigFromString(s, '.toml'),
-        { format: { attrs: 'caml', indent_size: 2 } },
-      );
+      // new-format sections round-trip cleanly (they are not migrated)
+      const config = { attr: { engine: 'caml' as const }, lint: { indent_size: 2 } };
+      const s: string = dumpConfigToString(config);
+      assert.deepStrictEqual(loadConfigFromString(s, '.toml'), config);
     });
 
     it('dumps yaml when the ext asks for it', () => {
-      const s: string = dumpConfigToString({ garden: { title: 'T' } }, 'yaml');
-      assert.deepStrictEqual(loadConfigFromString(s, '.yaml'), { garden: { title: 'T' } });
+      const s: string = dumpConfigToString({ vault: { title: 'T' } }, 'yaml');
+      assert.deepStrictEqual(loadConfigFromString(s, '.yaml'), { vault: { title: 'T' } });
     });
 
     it('tolerates a leading dot in ext', () => {
-      const s: string = dumpConfigToString({ garden: { title: 'T' } }, '.yaml');
-      assert.deepStrictEqual(loadConfigFromString(s, '.yaml'), { garden: { title: 'T' } });
+      const s: string = dumpConfigToString({ vault: { title: 'T' } }, '.yaml');
+      assert.deepStrictEqual(loadConfigFromString(s, '.yaml'), { vault: { title: 'T' } });
     });
 
   });

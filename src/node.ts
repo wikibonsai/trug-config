@@ -10,11 +10,9 @@ export { loadConfig } from './lib/load-fs';
 // fs-dependent: parsed default config values (read from src/default/*.toml)
 export {
   DEFAULT_CONFIG,
-  DEFAULT_GARDEN,
-  DEFAULT_AUTH,
-  DEFAULT_FORMAT,
-  DEFAULT_DOC,
-  DEFAULT_REL,
+  DEFAULT_VAULT,
+  DEFAULT_SEMTREE,
   DEFAULT_ATTR,
   DEFAULT_LINT,
+  DEFAULT_DOC,
 } from './lib/defaults-node';
