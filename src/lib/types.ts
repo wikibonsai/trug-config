@@ -76,24 +76,6 @@ export interface LintConfig {
   grammar?: boolean;
 }
 
-// doc
-
-export interface DocKindConfig {
-  path?: string;
-  prefix?: string;
-  color?: string;
-  // the kind's display symbol — an emoji today, eventually custom svg
-  icon?: string;
-}
-
-export interface DocConfig {
-  // doc.kind is consumed app-side (template path/prefix, settings panel, colors); the
-  // default/template doctype rows live in almanac t.doc.toml.
-  kind?: {
-    [key: string]: DocKindConfig;
-  };
-}
-
 // root
 
 export interface TrugConfig {
@@ -101,6 +83,5 @@ export interface TrugConfig {
   semtree?: SemTreeConfig;
   attr?: AttrConfig;
   lint?: LintConfig;
-  doc?: DocConfig;
   [key: string]: any;
 }

@@ -42,21 +42,7 @@ The default config is included:
   mkdn_bullet = "dash"
 ```
 
-The `[doc.kind.<name>]` section is optional (consumed app-side for template location + colors):
-
-```toml
-[doc.kind.default]
-  path  = "/"
-  color = "#3e5c50"
-[doc.kind.template]
-  path   = "/template/"
-  prefix = "t."
-  icon   = "🧩"
-  color  = "#F8F0E3"
-[doc.kind.zombie]
-  icon  = "🧟"
-  color = "#959DA5"
-```
+Doctypes (their placement, colors, template location) live in almanac's `t.doc.toml`, not here.
 
 #### Sections
 
@@ -98,10 +84,6 @@ General markdown formatting the linter enforces, plus quality checks. `case_*` a
 - **`col_width`**: max line length. Positive integer. (check only)
 - **`strict`** / **`spell`** / **`grammar`**: quality-check toggles. Booleans. (check only)
 
-##### **`[doc.kind.<name>]`**
-
-Doctype presentation consumed app-side. Each accepts `path`, `prefix`, `icon`, and `color`. (The default and template doctype rows themselves live in almanac `t.doc.toml`; title casing lives on the almanac `t.attr.toml` title row.)
-
 ### Load
 
 Load configs from TOML or YAML files. Returns an empty object if the file doesn't exist.
@@ -118,7 +100,6 @@ const config: TrugConfig = loadConfig('./config.toml');
 //   semtree: { root: 'i.root' },
 //   attr:    { engine: 'caml', caml_prefix: true, caml_space: 'pretty', caml_list: 'mkdn' },
 //   lint:    { case_file: 'kebab-case', indent_size: 2, mkdn_bullet: 'dash', ... },
-//   doc:     { kind: { default: { path: '/' }, template: { prefix: 't.' }, ... } },
 // }
 ```
 

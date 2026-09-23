@@ -14,5 +14,4 @@ export {
   DEFAULT_SEMTREE,
   DEFAULT_ATTR,
   DEFAULT_LINT,
-  DEFAULT_DOC,
 } from './lib/defaults-node';

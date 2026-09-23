@@ -17,7 +17,6 @@ import {
   DEFAULT_SEMTREE,
   DEFAULT_ATTR,
   DEFAULT_LINT,
-  DEFAULT_DOC,
 } from '../src/node';
 
 import type { TrugConfig } from '../src/index';
@@ -40,7 +39,6 @@ describe('load', () => {
       assert.ok(DEFAULT_CONFIG.semtree);
       assert.ok(DEFAULT_CONFIG.attr);
       assert.ok(DEFAULT_CONFIG.lint);
-      assert.strictEqual(DEFAULT_CONFIG.doc, undefined);
     });
 
     it('DEFAULT_VAULT', () => {
@@ -65,10 +63,6 @@ describe('load', () => {
       assert.strictEqual(DEFAULT_LINT.mkdn_bullet, 'dash');
       assert.strictEqual(DEFAULT_LINT.indent_kind, 'space');
       assert.strictEqual(DEFAULT_LINT.indent_size, 2);
-    });
-
-    it('DEFAULT_DOC is empty (doctype rows live in almanac t.doc.toml)', () => {
-      assert.deepStrictEqual(DEFAULT_DOC, {});
     });
 
   });
@@ -131,20 +125,6 @@ describe('load', () => {
         assert.strictEqual(config.lint?.col_width, 80);
       });
 
-      it('parses doc.kind section', () => {
-        const content: string = '[doc.kind.default]\n'
-                      + 'path = "/"\n'
-                      + 'color = "#3e5c50"\n'
-                      + '\n'
-                      + '[doc.kind.zombie]\n'
-                      + 'icon = "x"\n'
-                      + 'color = "#999"\n';
-        const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.doc?.kind?.default?.path, '/');
-        assert.strictEqual(config.doc?.kind?.default?.color, '#3e5c50');
-        assert.strictEqual(config.doc?.kind?.zombie?.icon, 'x');
-      });
-
       it('parses full config', () => {
         const content: string = '[vault]\n'
                       + 'title = "test-vault"\n'
@@ -156,17 +136,12 @@ describe('load', () => {
                       + 'engine = "caml"\n'
                       + '\n'
                       + '[lint]\n'
-                      + 'indent_size = 2\n'
-                      + '\n'
-                      + '[doc.kind.default]\n'
-                      + 'path = "/"\n'
-                      + 'color = "#FF0000"\n';
+                      + 'indent_size = 2\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
         assert.strictEqual(config.vault?.title, 'test-vault');
         assert.strictEqual(config.semtree?.root, 'root-node');
         assert.strictEqual(config.attr?.engine, 'caml');
         assert.strictEqual(config.lint?.indent_size, 2);
-        assert.strictEqual(config.doc?.kind?.default?.color, '#FF0000');
       });
 
       it('returns empty object for empty string', () => {

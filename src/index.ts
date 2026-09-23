@@ -34,6 +34,4 @@ export type {
   CaseValue,
   MkdnBullet,
   IndentKind,
-  DocConfig,
-  DocKindConfig,
 } from './lib/types';

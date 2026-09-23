@@ -8,7 +8,6 @@ import type {
   SemTreeConfig,
   AttrConfig,
   LintConfig,
-  DocConfig,
 } from './types';
 
 
@@ -30,4 +29,3 @@ export const DEFAULT_VAULT: VaultConfig = parsed.vault ?? {};
 export const DEFAULT_SEMTREE: SemTreeConfig = parsed.semtree ?? {};
 export const DEFAULT_ATTR: AttrConfig = parsed.attr ?? {};
 export const DEFAULT_LINT: LintConfig = parsed.lint ?? {};
-export const DEFAULT_DOC: DocConfig = parsed.doc ?? {};
