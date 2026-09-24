@@ -63,3 +63,7 @@ export type {
   MkdnBullet,
   IndentKind,
 } from './lib/types';
+
+// starter-registry parsing (tendr init / garden-init) — fs-free, browser-safe
+export { parseRegistry } from './lib/init';
+export type { RegistryEntry } from './lib/init';
