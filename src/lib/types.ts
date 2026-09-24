@@ -27,14 +27,21 @@ export interface SemTreeConfig {
 
 // attr (serialization)
 
+// The enum option lists are the single source of truth: the union types below are
+// DERIVED from them, validate.ts checks against them, and consumers (settings UIs)
+// import them for their dropdowns. Add a value once, here.
+
 /** Which engine (CAML or YAML frontmatter) is authoritative for a vault's attrs. */
-export type AttrEngine = 'caml' | 'yaml';
+export const ENGINES = ['caml', 'yaml'] as const;
+export type AttrEngine = typeof ENGINES[number];
 
 /** CAML whitespace style. */
-export type CamlSpace = 'pretty' | 'pad' | 'none';
+export const CAML_SPACES = ['pretty', 'pad', 'none'] as const;
+export type CamlSpace = typeof CAML_SPACES[number];
 
 /** CAML list rendering style — markdown bullet list vs inline comma-separated. */
-export type CamlList = 'mkdn' | 'comma';
+export const CAML_LISTS = ['mkdn', 'comma'] as const;
+export type CamlList = typeof CAML_LISTS[number];
 
 /**
  * Attribute serialization — config `[attr]`. How a vault's attributes are written:
@@ -53,8 +60,12 @@ export interface AttrConfig {
 
 // 'kabob-case' is an accepted alias of 'kebab-case'
 export type CaseValue = 'Title Case' | 'lower case' | 'kebab-case' | 'kabob-case' | 'snake_case';
-export type MkdnBullet = 'dash' | 'asterisk' | 'plus' | 'none';
-export type IndentKind = 'space' | 'tab';
+
+export const MKDN_BULLETS = ['dash', 'asterisk', 'plus', 'none'] as const;
+export type MkdnBullet = typeof MKDN_BULLETS[number];
+
+export const INDENT_KINDS = ['space', 'tab'] as const;
+export type IndentKind = typeof INDENT_KINDS[number];
 
 /**
  * Lint rules — config `[lint]`. General markdown formatting the linter enforces

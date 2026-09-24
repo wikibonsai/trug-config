@@ -1,4 +1,5 @@
 import type { TrugConfig, LintConfig, AttrConfig } from './types';
+import { ENGINES, CAML_SPACES, CAML_LISTS, MKDN_BULLETS, INDENT_KINDS } from './types';
 
 
 export interface CheckMessage {
@@ -26,13 +27,14 @@ function merge(...results: CheckResult[]): CheckResult {
   };
 }
 
-// 'kabob-case' = accepted alias of 'kebab-case'
+// the enum lists are trug's single source (see types.ts); alias to readonly string[]
+// for the .includes() checks. 'kabob-case' = accepted alias of 'kebab-case'.
 const VALID_CASE: string[] = ['Title Case', 'lower case', 'kebab-case', 'kabob-case', 'snake_case'];
-const VALID_INDENT_KIND: string[] = ['space', 'tab'];
-const VALID_MKDN_BULLET: string[] = ['dash', 'asterisk', 'plus', 'none'];
-const VALID_ENGINE: string[] = ['caml', 'yaml'];
-const VALID_CAML_SPACE: string[] = ['pretty', 'pad', 'none'];
-const VALID_CAML_LIST: string[] = ['mkdn', 'comma'];
+const VALID_INDENT_KIND: readonly string[] = INDENT_KINDS;
+const VALID_MKDN_BULLET: readonly string[] = MKDN_BULLETS;
+const VALID_ENGINE: readonly string[] = ENGINES;
+const VALID_CAML_SPACE: readonly string[] = CAML_SPACES;
+const VALID_CAML_LIST: readonly string[] = CAML_LISTS;
 
 /**
  * Validate [lint] + [attr] values are within allowed enums.

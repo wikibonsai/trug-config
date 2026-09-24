@@ -16,6 +16,34 @@ export {
   validateFormatValues,
 } from './lib/validate';
 
+export {
+  getAttrEngine,
+  getCamlFormat,
+  getSemtreeRoot,
+  getSemtreeScope,
+  getHeaderFormat,
+  readField,
+  setField,
+  readFieldBool,
+  setFieldBool,
+  readFieldNumber,
+  setFieldNumber,
+} from './lib/accessors';
+
+export type {
+  CamlFormat,
+  ConfigObj,
+} from './lib/accessors';
+
+// schema enum option lists — the single source (union types derive from these)
+export {
+  ENGINES,
+  CAML_SPACES,
+  CAML_LISTS,
+  MKDN_BULLETS,
+  INDENT_KINDS,
+} from './lib/types';
+
 export type {
   CheckResult,
   CheckMessage,

@@ -1,0 +1,97 @@
+import type { TrugConfig, AttrEngine, CamlSpace, CamlList } from './types';
+
+// Typed accessors — interpret a parsed TrugConfig's sections into the semantic values
+// consumers actually use (enum-guarded, with the schema's defaults). The schema knowledge
+// lives here, in trug, so consumers (app / cli) don't each re-implement it.
+
+/** `[attr].engine` — the authoritative serializer. Defaults to `caml`. */
+export function getAttrEngine(config: TrugConfig): AttrEngine {
+  return config.attr?.engine === 'yaml' ? 'yaml' : 'caml';
+}
+
+/** How generated CAML attr lines are shaped (from `[attr]`), enum-guarded + defaulted. */
+export interface CamlFormat {
+  space: CamlSpace;
+  prefix: boolean;
+  list: CamlList;
+}
+
+/** `[attr].caml_space` / `caml_prefix` / `caml_list` → the CAML write shape. */
+export function getCamlFormat(config: TrugConfig): CamlFormat {
+  const attr: TrugConfig['attr'] = config.attr;
+  const space: unknown = attr?.caml_space;
+  return {
+    space: (space === 'pretty' || space === 'pad' || space === 'none') ? space : 'pretty',
+    prefix: attr?.caml_prefix !== false,
+    list: attr?.caml_list === 'comma' ? 'comma' : 'mkdn',
+  };
+}
+
+/** `[semtree].root` — the root index filename. Defaults to `i.root`. */
+export function getSemtreeRoot(config: TrugConfig): string {
+  return config.semtree?.root || 'i.root';
+}
+
+/** `[semtree].include` / `exclude` — the tree-scope filter, coerced to string arrays. */
+export function getSemtreeScope(config: TrugConfig): { include: string[]; exclude: string[] } {
+  const asStrings = (v: unknown): string[] =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  return { include: asStrings(config.semtree?.include), exclude: asStrings(config.semtree?.exclude) };
+}
+
+/** `[lint].case_header` → what a header completion INSERTS: the html-id slug, or the
+ *  Markdown header text verbatim. `Title Case` preserves the text; any slug case (kebab /
+ *  lower / snake) inserts the html id. */
+export function getHeaderFormat(config: TrugConfig): 'html-id' | 'Markdown Text' {
+  return config.lint?.case_header === 'Title Case' ? 'Markdown Text' : 'html-id';
+}
+
+// Generic section-field editors — read/write a `[section].key` on a config object, pruning
+// a key when set to '' so the serialized config stays clean. Used by config-editor UIs.
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type ConfigObj = Record<string, any>;
+
+function ensureSection(config: ConfigObj, section: string): ConfigObj {
+  if (!config[section] || typeof config[section] !== 'object') config[section] = {};
+  return config[section] as ConfigObj;
+}
+
+/** Read a section field as a string ('' when absent); scalars are coerced. */
+export function readField(config: ConfigObj, section: string, key: string): string {
+  const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
+  const v: unknown = s ? s[key] : undefined;
+  return v === undefined || v === null ? '' : String(v);
+}
+
+/** Set a section field; an empty value removes the key so the config stays clean. */
+export function setField(config: ConfigObj, section: string, key: string, value: string): void {
+  const s: ConfigObj = ensureSection(config, section);
+  if (value === '') delete s[key];
+  else s[key] = value;
+}
+
+/** Read a boolean section field, falling back when absent (real booleans — a string
+ *  read/set would silently retype them). */
+export function readFieldBool(config: ConfigObj, section: string, key: string, fallback: boolean): boolean {
+  const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
+  const v: unknown = s ? s[key] : undefined;
+  return typeof v === 'boolean' ? v : fallback;
+}
+
+/** Set a boolean section field. */
+export function setFieldBool(config: ConfigObj, section: string, key: string, value: boolean): void {
+  ensureSection(config, section)[key] = value;
+}
+
+/** Read a numeric section field, falling back when absent or non-numeric. */
+export function readFieldNumber(config: ConfigObj, section: string, key: string, fallback: number): number {
+  const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
+  const v: unknown = s ? s[key] : undefined;
+  return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+}
+
+/** Set a numeric section field. */
+export function setFieldNumber(config: ConfigObj, section: string, key: string, value: number): void {
+  ensureSection(config, section)[key] = value;
+}

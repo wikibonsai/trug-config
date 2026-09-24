@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict';
+
+import {
+  getAttrEngine,
+  getCamlFormat,
+  getSemtreeRoot,
+  getSemtreeScope,
+  getHeaderFormat,
+  readField,
+  setField,
+  readFieldBool,
+  setFieldBool,
+  readFieldNumber,
+  setFieldNumber,
+  ENGINES,
+  CAML_SPACES,
+  CAML_LISTS,
+  MKDN_BULLETS,
+  INDENT_KINDS,
+} from '../src/index';
+
+import type { TrugConfig, ConfigObj } from '../src/index';
+
+
+describe('schema enum lists (single source; union types derive from these)', () => {
+  it('expose the canonical option values', () => {
+    assert.deepStrictEqual([...ENGINES], ['caml', 'yaml']);
+    assert.deepStrictEqual([...CAML_SPACES], ['pretty', 'pad', 'none']);
+    assert.deepStrictEqual([...CAML_LISTS], ['mkdn', 'comma']);
+    assert.deepStrictEqual([...MKDN_BULLETS], ['dash', 'asterisk', 'plus', 'none']);
+    assert.deepStrictEqual([...INDENT_KINDS], ['space', 'tab']);
+  });
+});
+
+
+describe('accessors', () => {
+
+  describe('getAttrEngine', () => {
+    it('defaults to caml (absent / unknown)', () => {
+      assert.strictEqual(getAttrEngine({}), 'caml');
+      assert.strictEqual(getAttrEngine({ attr: { engine: 'json' as any } }), 'caml');
+    });
+    it('reads yaml when set', () => {
+      assert.strictEqual(getAttrEngine({ attr: { engine: 'yaml' } }), 'yaml');
+    });
+  });
+
+  describe('getCamlFormat', () => {
+    it('defaults (pretty / prefix true / mkdn)', () => {
+      assert.deepStrictEqual(getCamlFormat({}), { space: 'pretty', prefix: true, list: 'mkdn' });
+    });
+    it('reads set values', () => {
+      const config: TrugConfig = { attr: { caml_space: 'pad', caml_prefix: false, caml_list: 'comma' } };
+      assert.deepStrictEqual(getCamlFormat(config), { space: 'pad', prefix: false, list: 'comma' });
+    });
+    it('enum-guards an invalid space back to pretty', () => {
+      assert.strictEqual(getCamlFormat({ attr: { caml_space: 'loose' as any } }).space, 'pretty');
+    });
+  });
+
+  describe('getSemtreeRoot', () => {
+    it('defaults to i.root', () => {
+      assert.strictEqual(getSemtreeRoot({}), 'i.root');
+    });
+    it('reads the configured root', () => {
+      assert.strictEqual(getSemtreeRoot({ semtree: { root: 'i.bonsai' } }), 'i.bonsai');
+    });
+  });
+
+  describe('getSemtreeScope', () => {
+    it('defaults to empty arrays', () => {
+      assert.deepStrictEqual(getSemtreeScope({}), { include: [], exclude: [] });
+    });
+    it('reads arrays + drops non-string entries', () => {
+      const config: TrugConfig = { semtree: { include: ['a', 'b'], exclude: ['x', 2 as any] } };
+      assert.deepStrictEqual(getSemtreeScope(config), { include: ['a', 'b'], exclude: ['x'] });
+    });
+  });
+
+  describe('getHeaderFormat', () => {
+    it('defaults to html-id', () => {
+      assert.strictEqual(getHeaderFormat({}), 'html-id');
+      assert.strictEqual(getHeaderFormat({ lint: { case_header: 'kebab-case' } }), 'html-id');
+    });
+    it('Title Case header preserves the markdown text', () => {
+      assert.strictEqual(getHeaderFormat({ lint: { case_header: 'Title Case' } }), 'Markdown Text');
+    });
+  });
+
+  describe('section field editors', () => {
+    it('readField returns the value or empty string, coercing scalars', () => {
+      assert.strictEqual(readField({ vault: { title: 'T' } }, 'vault', 'title'), 'T');
+      assert.strictEqual(readField({ semtree: { root: 2 } }, 'semtree', 'root'), '2');
+      assert.strictEqual(readField({}, 'vault', 'title'), '');
+    });
+    it('setField creates the section; empty prunes and leaves siblings', () => {
+      const config: ConfigObj = {};
+      setField(config, 'lint', 'mkdn_bullet', 'asterisk');
+      assert.strictEqual(config.lint.mkdn_bullet, 'asterisk');
+      const config2: ConfigObj = { attr: { engine: 'caml', caml_space: 'pretty' } };
+      setField(config2, 'attr', 'engine', '');
+      assert.strictEqual('engine' in config2.attr, false);
+      assert.strictEqual(config2.attr.caml_space, 'pretty');
+    });
+    it('readFieldBool / setFieldBool preserve real booleans', () => {
+      assert.strictEqual(readFieldBool({ attr: { caml_prefix: false } }, 'attr', 'caml_prefix', true), false);
+      assert.strictEqual(readFieldBool({ attr: {} }, 'attr', 'caml_prefix', true), true);
+      const config: ConfigObj = {};
+      setFieldBool(config, 'attr', 'caml_prefix', false);
+      assert.strictEqual(config.attr.caml_prefix, false);
+    });
+    it('readFieldNumber / setFieldNumber preserve numbers, fall back on non-numeric', () => {
+      assert.strictEqual(readFieldNumber({ lint: { indent_size: 4 } }, 'lint', 'indent_size', 2), 4);
+      assert.strictEqual(readFieldNumber({ lint: { indent_size: 'x' } }, 'lint', 'indent_size', 2), 2);
+      const config: ConfigObj = {};
+      setFieldNumber(config, 'lint', 'indent_size', 3);
+      assert.strictEqual(config.lint.indent_size, 3);
+    });
+  });
+
+});
