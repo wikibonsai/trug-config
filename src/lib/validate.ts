@@ -1,5 +1,6 @@
 import type { TrugConfig, LintConfig, AttrConfig } from './types';
 import { ENGINES, CAML_SPACES, CAML_LISTS, MKDN_BULLETS, INDENT_KINDS } from './types';
+import { CASES } from '@wikibonsai/twine-utils';
 
 
 export interface CheckMessage {
@@ -27,9 +28,9 @@ function merge(...results: CheckResult[]): CheckResult {
   };
 }
 
-// the enum lists are trug's single source (see types.ts); alias to readonly string[]
-// for the .includes() checks. 'kabob-case' = accepted alias of 'kebab-case'.
-const VALID_CASE: string[] = ['Title Case', 'lower case', 'kebab-case', 'kabob-case', 'snake_case'];
+// the canonical Case set lives in @wikibonsai/twine-utils (CASES = display list, no alias);
+// config additionally accepts the 'kabob-case' alias on input.
+const VALID_CASE: string[] = [...CASES, 'kabob-case'];
 const VALID_INDENT_KIND: readonly string[] = INDENT_KINDS;
 const VALID_MKDN_BULLET: readonly string[] = MKDN_BULLETS;
 const VALID_ENGINE: readonly string[] = ENGINES;

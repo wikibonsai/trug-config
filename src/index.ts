@@ -56,10 +56,11 @@ export type {
   SemTreeConfig,
   AttrConfig,
   AttrEngine,
+  ParseOpts,
   CamlSpace,
   CamlList,
   LintConfig,
-  CaseValue,
+  Case,
   MkdnBullet,
   IndentKind,
 } from './lib/types';

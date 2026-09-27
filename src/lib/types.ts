@@ -1,3 +1,5 @@
+import type { Case } from '@wikibonsai/twine-utils';
+
 // vault
 
 /** Vault identity + membership. */
@@ -56,10 +58,22 @@ export interface AttrConfig {
   caml_list?: CamlList;
 }
 
+/**
+ * The parse-relevant slice of config a parser needs — currently just which attr
+ * engine is authoritative. A projection of AttrConfig for consumers that parse
+ * (thresh-scan / a ParseBackend port): trug owns the attr-engine concept, so the
+ * parse options that carry it live here rather than in each consumer. The VALUE
+ * comes from getAttrEngine(config); absent, parsers default to 'caml'.
+ */
+export interface ParseOpts {
+  attrEngine?: AttrEngine;  // default: 'caml'
+}
+
 // lint
 
-// 'kabob-case' is an accepted alias of 'kebab-case'
-export type CaseValue = 'Title Case' | 'lower case' | 'kebab-case' | 'kabob-case' | 'snake_case';
+// the one canonical Case union lives in @wikibonsai/twine-utils; config's case_* fields
+// reference the full inclusive set (incl the 'kabob-case' alias).
+export type { Case };
 
 export const MKDN_BULLETS = ['dash', 'asterisk', 'plus', 'none'] as const;
 export type MkdnBullet = typeof MKDN_BULLETS[number];
@@ -76,8 +90,8 @@ export type IndentKind = typeof INDENT_KINDS[number];
  * routes them to the owning lib.
  */
 export interface LintConfig {
-  case_file?: CaseValue;
-  case_header?: CaseValue;
+  case_file?: Case;
+  case_header?: Case;
   mkdn_bullet?: MkdnBullet;
   indent_kind?: IndentKind;
   indent_size?: number;

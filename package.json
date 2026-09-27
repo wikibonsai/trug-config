@@ -39,7 +39,8 @@
   },
   "dependencies": {
     "@iarna/toml": "^2.2.5",
-    "js-yaml": "^4.1.0"
+    "js-yaml": "^4.1.0",
+    "@wikibonsai/twine-utils": "^0.0.0"
   },
   "devDependencies": {
     "@babel/core": "^7.20.2",
