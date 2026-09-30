@@ -1,3 +1,5 @@
+/** Config validation: enum-guarded checks over [lint]/[attr] + the check() aggregate. */
+
 import type { TrugConfig, LintConfig, AttrConfig } from './types';
 import { ENGINES, CAML_SPACES, CAML_LISTS, MKDN_BULLETS, INDENT_KINDS } from './types';
 import { CASES } from '@wikibonsai/twine-utils';

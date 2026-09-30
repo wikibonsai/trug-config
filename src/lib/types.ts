@@ -1,3 +1,5 @@
+/** Config schema types + the enum option lists (the single source the unions derive from). */
+
 // grammar consts are `as const` literals, which type them precisely; the typedef
 // variableDeclaration check is redundant here (kept for params/fields elsewhere).
 /* eslint @typescript-eslint/typedef: ["error", { "parameter": true, "propertyDeclaration": true, "memberVariableDeclaration": true }] */
@@ -78,9 +80,11 @@ export interface ParseOpts {
 // reference the full inclusive set (incl the 'kabob-case' alias).
 export type { Case };
 
+/** Markdown bullet flavor expected in index files ('none' = bare entries). */
 export const MKDN_BULLETS = ['dash', 'asterisk', 'plus', 'none'] as const;
 export type MkdnBullet = typeof MKDN_BULLETS[number];
 
+/** Indentation whitespace kind for index-file outlines. */
 export const INDENT_KINDS = ['space', 'tab'] as const;
 export type IndentKind = typeof INDENT_KINDS[number];
 

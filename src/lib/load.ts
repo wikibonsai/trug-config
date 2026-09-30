@@ -1,3 +1,5 @@
+/** Parse config strings (TOML or YAML) into TrugConfig, fs-free. */
+
 import toml from '@iarna/toml';
 import * as yaml from 'js-yaml';
 

@@ -1,3 +1,5 @@
+/** Browser-safe public surface: parse/serialize/validate/edit configs, fs-free. */
+
 export {
   loadConfigFromString,
 } from './lib/load';
