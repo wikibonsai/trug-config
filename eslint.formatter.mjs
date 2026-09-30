@@ -13,6 +13,8 @@ export default function summary(results) {
     }
   }
   const mark = (errors > 0) ? '✗' : (warnings > 0) ? '⚠' : '✨';
-  out += `${mark} ${results.length} files linted · ${errors} errors · ${warnings} warnings\n`;
+  // the format gate runs this same formatter; it sets WB_ESLINT_VERB=formatted
+  const verb = globalThis.process?.env?.WB_ESLINT_VERB || 'linted';
+  out += `${mark} ${results.length} files ${verb} · ${errors} errors · ${warnings} warnings\n`;
   return out;
 }
