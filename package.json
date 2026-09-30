@@ -37,8 +37,7 @@
     "format": "eslint --config eslint.config.stylistic.mjs -f ./eslint.formatter.mjs ./src ./test",
     "format:fix": "eslint --config eslint.config.stylistic.mjs ./src ./test --fix",
     "ci": "yarn test && yarn lint && yarn format",
-    "test": "nyc mocha",
-    "pretest": "yarn rebuild"
+    "test": "yarn clean && yarn build && nyc mocha"
   },
   "dependencies": {
     "@iarna/toml": "^2.2.5",
@@ -77,5 +76,6 @@
     "toml",
     "yaml",
     "wikibonsai"
-  ]
+  ],
+  "packageManager": "yarn@4.18.1"
 }

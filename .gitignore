@@ -1,5 +1,10 @@
 # Dependency directories
 node_modules/
+
+# Yarn (Berry): provisioned by Corepack from packageManager; nothing under .yarn
+# is committed (no binary blob, no cache, no state).
+.yarn/*
+.pnp.*
 jspm_packages/
 
 # Distribution
