@@ -6,7 +6,7 @@ import type { TrugConfig } from './types';
 
 /**
  * Parse a config string directly (for consumers who already have the content).
- * No filesystem dependency — safe for browser/bundled environments.
+ * No filesystem dependency; safe for browser/bundled environments.
  * @param content - raw file content
  * @param ext - file extension (e.g. '.toml', '.yaml', '.yml')
  */

@@ -1,5 +1,5 @@
 /**
- * Node.js entry point — re-exports everything from main plus fs-dependent APIs.
+ * Node.js entry point: re-exports everything from main plus fs-dependent APIs.
  * Import from '@wikibonsai/trug-config/node' for the full API.
  */
 export * from './index';

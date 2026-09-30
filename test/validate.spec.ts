@@ -12,7 +12,7 @@ describe('validate', () => {
 
   describe('validateFormatValues ([lint] + [attr])', () => {
 
-    it('valid values — no errors', () => {
+    it('valid values; no errors', () => {
       const config: TrugConfig = {
         lint: {
           case_file: 'kebab-case',
@@ -109,7 +109,7 @@ describe('validate', () => {
       assert.strictEqual(result.errors.length, 0);
     });
 
-    it('no lint/attr section — no errors', () => {
+    it('no lint/attr section; no errors', () => {
       const config: TrugConfig = {};
       const result: CheckResult = validateFormatValues(config);
       assert.strictEqual(result.errors.length, 0);
@@ -138,7 +138,7 @@ describe('validate', () => {
       assert.strictEqual(result.errors.length, 0);
     });
 
-    it('empty config — no issues', () => {
+    it('empty config; no issues', () => {
       const result: CheckResult = check({});
       assert.strictEqual(result.errors.length, 0);
       assert.strictEqual(result.warnings.length, 0);

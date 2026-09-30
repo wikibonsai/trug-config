@@ -16,7 +16,7 @@ export interface VaultConfig {
  * The semtree hierarchy's config: its `root` index file, plus a tree-scope filter
  * (include/exclude, mirroring VaultConfig but for the hierarchy rather than vault
  * membership). Consumer-applied: the semtree lib is content-in/tree-out and never
- * sees this — tendr picks the root + filters which index files it feeds to
+ * sees this; tendr picks the root + filters which index files it feeds to
  * semtree.create(). Indentation (how the index list encodes depth) is a linted
  * property in [lint]; the consumer routes it into semtree.create() opts.
  * See _roadmap/design--semtree-scope.md.
@@ -41,12 +41,12 @@ export type AttrEngine = typeof ENGINES[number];
 export const CAML_SPACES = ['pretty', 'pad', 'none'] as const;
 export type CamlSpace = typeof CAML_SPACES[number];
 
-/** CAML list rendering style — markdown bullet list vs inline comma-separated. */
+/** CAML list rendering style: markdown bullet list vs inline comma-separated. */
 export const CAML_LISTS = ['mkdn', 'comma'] as const;
 export type CamlList = typeof CAML_LISTS[number];
 
 /**
- * Attribute serialization — config `[attr]`. How a vault's attributes are written:
+ * Attribute serialization, config `[attr]`. How a vault's attributes are written:
  * which engine, and (caml-only) the colon prefix + whitespace + list style.
  * caml_prefix/caml_space/caml_list are engine-specific style, kept with `engine`
  * since they are meaningless under yaml.
@@ -59,7 +59,7 @@ export interface AttrConfig {
 }
 
 /**
- * The parse-relevant slice of config a parser needs — currently just which attr
+ * The parse-relevant slice of config a parser needs: currently just which attr
  * engine is authoritative. A projection of AttrConfig for consumers that parse
  * (thresh-scan / a ParseBackend port): trug-config owns the attr-engine concept, so the
  * parse options that carry it live here rather than in each consumer. The VALUE
@@ -82,10 +82,10 @@ export const INDENT_KINDS = ['space', 'tab'] as const;
 export type IndentKind = typeof INDENT_KINDS[number];
 
 /**
- * Lint rules — config `[lint]`. General markdown formatting the linter enforces
+ * Lint rules, config `[lint]`. General markdown formatting the linter enforces
  * (and that no single domain lib owns), plus pure quality checks. `case_*` and
  * `indent_*` are ALSO consumed at write-time by their domain (wikirefs slug
- * resolution; semtree tree-depth parsing) — the linter is a cross-section reader,
+ * resolution; semtree tree-depth parsing); the linter is a cross-section reader,
  * so these live where the user reasons about them ("what I lint") and the consumer
  * routes them to the owning lib.
  */

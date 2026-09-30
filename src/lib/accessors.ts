@@ -1,10 +1,10 @@
 import type { TrugConfig, AttrEngine, CamlSpace, CamlList } from './types';
 
-// Typed accessors — interpret a parsed TrugConfig's sections into the semantic values
+// Typed accessors: interpret a parsed TrugConfig's sections into the semantic values
 // consumers actually use (enum-guarded, with the schema's defaults). The schema knowledge
 // lives here, in trug-config, so consumers (app / cli) don't each re-implement it.
 
-/** `[attr].engine` — the authoritative serializer. Defaults to `caml`. */
+/** `[attr].engine`: the authoritative serializer. Defaults to `caml`. */
 export function getAttrEngine(config: TrugConfig): AttrEngine {
   return config.attr?.engine === 'yaml' ? 'yaml' : 'caml';
 }
@@ -27,12 +27,12 @@ export function getCamlFormat(config: TrugConfig): CamlFormat {
   };
 }
 
-/** `[semtree].root` — the root index filename. Defaults to `i.root`. */
+/** `[semtree].root`: the root index filename. Defaults to `i.root`. */
 export function getSemtreeRoot(config: TrugConfig): string {
   return config.semtree?.root || 'i.root';
 }
 
-/** `[semtree].include` / `exclude` — the tree-scope filter, coerced to string arrays. */
+/** `[semtree].include` / `exclude`: the tree-scope filter, coerced to string arrays. */
 export function getSemtreeScope(config: TrugConfig): { include: string[]; exclude: string[] } {
   const asStrings = (v: unknown): string[] =>
     Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
@@ -46,7 +46,7 @@ export function getHeaderFormat(config: TrugConfig): 'html-id' | 'Markdown Text'
   return config.lint?.case_header === 'Title Case' ? 'Markdown Text' : 'html-id';
 }
 
-// Generic section-field editors — read/write a `[section].key` on a config object, pruning
+// Generic section-field editors: read/write a `[section].key` on a config object, pruning
 // a key when set to '' so the serialized config stays clean. Used by config-editor UIs.
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -71,7 +71,7 @@ export function setField(config: ConfigObj, section: string, key: string, value:
   else s[key] = value;
 }
 
-/** Read a boolean section field, falling back when absent (real booleans — a string
+/** Read a boolean section field, falling back when absent (real booleans; a string
  *  read/set would silently retype them). */
 export function readFieldBool(config: ConfigObj, section: string, key: string, fallback: boolean): boolean {
   const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;

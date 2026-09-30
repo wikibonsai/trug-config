@@ -8,7 +8,7 @@ import { loadConfigFromString } from './load';
  * Supports TOML (.toml) and YAML (.yaml, .yml).
  * Returns a parsed TrugConfig object, or an empty object on failure.
  *
- * Requires Node.js fs — not available in browser environments.
+ * Requires Node.js fs; not available in browser environments.
  * Use loadConfigFromString() for browser/bundled contexts.
  */
 export function loadConfig(uri?: string): TrugConfig {

@@ -10,7 +10,7 @@ import type { CheckResult, TrugConfig } from '../src/index';
 
 
 // failure tier: every error branch gets a test that forces it.
-// evidence: _roadmap/audit--error-masking-2026-09.md ## base libs — load-fs.ts
+// evidence: _roadmap/audit--error-masking-2026-09.md ## base libs: load-fs.ts
 // swallows fs read failures ({}), init.ts swallows registry-toml parse
 // failures ([]); error detail dropped either way. the fix (errors-as-data,
 // CheckMessage shape) is deferred to release-pass § 4; the pending specs below
@@ -55,7 +55,7 @@ describe('failure', () => {
       assert.throws(() => loadConfig(filePath));
     });
 
-    // masked site: load-fs.ts ~23 — readFileSync catch → `{}`;
+    // masked site: load-fs.ts ~23, readFileSync catch → `{}`;
     // an unreadable config is indistinguishable from an empty one.
     // desired shape (release-pass § 4): `{ data, errors: CheckMessage[] }`.
     it('load-fs; loadConfig; unreadable file; returns errors[] with fs error detail (not bare {})');
@@ -64,7 +64,7 @@ describe('failure', () => {
 
   describe('init', () => {
 
-    // masked site: init.ts ~24 — toml.parse catch → `[]`;
+    // masked site: init.ts ~24, toml.parse catch → `[]`;
     // a malformed registry is indistinguishable from an empty one.
     // desired shape (release-pass § 4): `{ data, errors: CheckMessage[] }`.
     it('init; parseRegistry; malformed registry toml; returns errors[] with parse error detail (not bare [])');

@@ -35,7 +35,7 @@ export type {
   ConfigObj,
 } from './lib/accessors';
 
-// schema enum option lists — the single source (union types derive from these)
+// schema enum option lists: the single source (union types derive from these)
 export {
   ENGINES,
   CAML_SPACES,
@@ -65,6 +65,6 @@ export type {
   IndentKind,
 } from './lib/types';
 
-// starter-registry parsing (tendr init / garden-init) — fs-free, browser-safe
+// starter-registry parsing (tendr init / garden-init): fs-free, browser-safe
 export { parseRegistry } from './lib/init';
 export type { RegistryEntry } from './lib/init';
