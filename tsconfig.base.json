@@ -1,0 +1,15 @@
+{
+  "//": "@wikibonsai shared tsconfig base — Node / CommonJS libraries. SYNCED from soil-deps/config by _scripts/sync-config.mjs; do NOT edit in place. A repo's own tsconfig.json extends this and adds only include/exclude/paths.",
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "declaration": true,
+    "sourceMap": true,
+    "outDir": "./dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  }
+}
