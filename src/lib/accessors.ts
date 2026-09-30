@@ -2,7 +2,7 @@ import type { TrugConfig, AttrEngine, CamlSpace, CamlList } from './types';
 
 // Typed accessors — interpret a parsed TrugConfig's sections into the semantic values
 // consumers actually use (enum-guarded, with the schema's defaults). The schema knowledge
-// lives here, in trug, so consumers (app / cli) don't each re-implement it.
+// lives here, in trug-config, so consumers (app / cli) don't each re-implement it.
 
 /** `[attr].engine` — the authoritative serializer. Defaults to `caml`. */
 export function getAttrEngine(config: TrugConfig): AttrEngine {

@@ -1,18 +1,18 @@
-# trug
+# trug-config
 
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
-[![NPM package](https://img.shields.io/npm/v/@wikibonsai/trug)](https://npmjs.org/package/@wikibonsai/trug)
+[![NPM package](https://img.shields.io/npm/v/@wikibonsai/trug-config)](https://npmjs.org/package/@wikibonsai/trug-config)
 
 Config handler that reads configs (`config.toml`) and returns a typed settings hash.
 
 Supports both TOML and YAML formats.
 
-🧰 Config the rig of your [🎋 WikiBonsai](https://github.com/wikibonsai/wikibonsai) digital garden.
+🧰 Config the rig of your [🎋 WikiBonsai](https://github.com/wikibonsai/wikibonsai) knowledge layer.
 
 ## Install
 
 ```bash
-$ npm install @wikibonsai/trug
+$ npm install @wikibonsai/trug-config
 ```
 
 ## Use
@@ -91,8 +91,8 @@ Load configs from TOML or YAML files. Returns an empty object if the file doesn'
 #### `loadConfig()`
 
 ```typescript
-import { loadConfig } from 'trug';
-import type { TrugConfig } from 'trug';
+import { loadConfig } from '@wikibonsai/trug-config/node';
+import type { TrugConfig } from '@wikibonsai/trug-config';
 
 const config: TrugConfig = loadConfig('./config.toml');
 // config = {
@@ -108,7 +108,7 @@ const config: TrugConfig = loadConfig('./config.toml');
 Parse a config string directly. Pass the file extension (`.toml`, `.yaml`, `.yml`) to select the parser.
 
 ```typescript
-import { loadConfigFromString } from 'trug';
+import { loadConfigFromString } from '@wikibonsai/trug-config';
 
 const content: string = '[vault]\n'
                       + 'title = "my-vault"\n';
@@ -125,7 +125,7 @@ The parser is forward-only: it reads exactly the sections below. Unknown section
 Defaults can be read from package constants for testing and validation purposes.
 
 ```typescript
-import { DEFAULT_CONFIG, DEFAULT_VAULT, DEFAULT_SEMTREE, DEFAULT_ATTR, DEFAULT_LINT, DEFAULT_DOC } from 'trug';
+import { DEFAULT_CONFIG, DEFAULT_VAULT, DEFAULT_SEMTREE, DEFAULT_ATTR, DEFAULT_LINT } from '@wikibonsai/trug-config/node';
 
 // section defaults (loaded from src/default/config.toml)
 DEFAULT_VAULT.title;        // 'wikibonsai'
@@ -145,8 +145,8 @@ Validates config values. Returns a `CheckResult` with `errors` (invalid enum val
 #### `check()`
 
 ```typescript
-import { check } from 'trug';
-import type { CheckResult } from 'trug';
+import { check } from '@wikibonsai/trug-config';
+import type { CheckResult } from '@wikibonsai/trug-config';
 
 const result: CheckResult = check(config);
 // result = {

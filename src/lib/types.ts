@@ -61,7 +61,7 @@ export interface AttrConfig {
 /**
  * The parse-relevant slice of config a parser needs — currently just which attr
  * engine is authoritative. A projection of AttrConfig for consumers that parse
- * (thresh-scan / a ParseBackend port): trug owns the attr-engine concept, so the
+ * (thresh-scan / a ParseBackend port): trug-config owns the attr-engine concept, so the
  * parse options that carry it live here rather than in each consumer. The VALUE
  * comes from getAttrEngine(config); absent, parsers default to 'caml'.
  */
