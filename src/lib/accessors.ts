@@ -34,8 +34,9 @@ export function getSemtreeRoot(config: TrugConfig): string {
 
 /** `[semtree].include` / `exclude`: the tree-scope filter, coerced to string arrays. */
 export function getSemtreeScope(config: TrugConfig): { include: string[]; exclude: string[] } {
-  const asStrings = (v: unknown): string[] =>
-    Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  function asStrings(v: unknown): string[] {
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  }
   return { include: asStrings(config.semtree?.include), exclude: asStrings(config.semtree?.exclude) };
 }
 
@@ -49,7 +50,6 @@ export function getHeaderFormat(config: TrugConfig): 'html-id' | 'Markdown Text'
 // Generic section-field editors: read/write a `[section].key` on a config object, pruning
 // a key when set to '' so the serialized config stays clean. Used by config-editor UIs.
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ConfigObj = Record<string, any>;
 
 function ensureSection(config: ConfigObj, section: string): ConfigObj {

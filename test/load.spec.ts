@@ -264,7 +264,7 @@ describe('load', () => {
 
     it('main entry source does not import fs', () => {
       const indexSrc: string = fs.readFileSync(
-        path.join(__dirname, '..', 'src', 'index.ts'), 'utf8'
+        path.join(__dirname, '..', 'src', 'index.ts'), 'utf8',
       );
       assert.ok(!indexSrc.includes("from 'fs'"), 'index.ts should not import fs');
       assert.ok(!indexSrc.includes("require('fs')"), 'index.ts should not require fs');
@@ -272,7 +272,7 @@ describe('load', () => {
 
     it('main entry source does not import defaults-node', () => {
       const indexSrc: string = fs.readFileSync(
-        path.join(__dirname, '..', 'src', 'index.ts'), 'utf8'
+        path.join(__dirname, '..', 'src', 'index.ts'), 'utf8',
       );
       assert.ok(!indexSrc.includes('defaults-node'), 'index.ts should not reference defaults-node');
     });

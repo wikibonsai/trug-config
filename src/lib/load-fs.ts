@@ -13,14 +13,17 @@ import { loadConfigFromString } from './load';
  */
 export function loadConfig(uri?: string): TrugConfig {
   // dynamic require to prevent bundlers from hoisting fs into the module scope
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  /* eslint-disable @typescript-eslint/no-require-imports */
   const fs: typeof import('fs') = require('fs');
   const path: typeof import('path') = require('path');
+  /* eslint-enable @typescript-eslint/no-require-imports */
   const useUri: string = uri || DEFAULT_CONFIG_PATH;
   let content: string;
   try {
     content = fs.readFileSync(useUri, 'utf8');
-  } catch (e: any) {
+  } catch {
+    // swallows fs read detail (unreadable config = {}); errors-as-data fix is
+    // pinned by test/failure.spec.ts's pending specs (release pass § 4)
     return {};
   }
   return loadConfigFromString(content, path.extname(useUri));

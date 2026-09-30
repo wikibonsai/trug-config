@@ -1,3 +1,6 @@
+// grammar consts are `as const` literals, which type them precisely; the typedef
+// variableDeclaration check is redundant here (kept for params/fields elsewhere).
+/* eslint @typescript-eslint/typedef: ["error", { "parameter": true, "propertyDeclaration": true, "memberVariableDeclaration": true }] */
 import type { Case } from '@wikibonsai/twine-utils';
 
 // vault

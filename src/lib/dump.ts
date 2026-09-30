@@ -16,6 +16,5 @@ export function dumpConfigToString(config: TrugConfig, ext: string = 'toml'): st
   if (e.includes('yaml') || e.includes('yml')) {
     return yaml.dump(config);
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return toml.stringify(config as any);
 }
