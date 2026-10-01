@@ -14,9 +14,9 @@
   "files": [
     "dist/**/*"
   ],
-  "types": "./dist/index.d.ts",
   "main": "./dist/index.cjs.js",
   "module": "./dist/index.esm.mjs",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -36,6 +36,7 @@
     "gen:defaults": "ts-node src/default/generate.ts",
     "verify:defaults": "yarn gen:defaults && git diff --exit-code src/default/defaults.ts"
   },
+  "packageManager": "yarn@4.18.1",
   "dependencies": {
     "@iarna/toml": "^2.2.5",
     "@wikibonsai/twine-utils": "^0.0.0",
@@ -67,6 +68,5 @@
     "toml",
     "yaml",
     "wikibonsai"
-  ],
-  "packageManager": "yarn@4.18.1"
+  ]
 }
