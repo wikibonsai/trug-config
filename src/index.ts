@@ -9,6 +9,7 @@ export { loadConfig } from './lib/load-fs';
 
 // default VALUES: generated from default/config.toml at build time (no runtime fs)
 export {
+  DEFAULT_CONFIG_TOML,
   DEFAULT_CONFIG,
   DEFAULT_VAULT,
   DEFAULT_SEMTREE,

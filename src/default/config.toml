@@ -1,9 +1,6 @@
-# vault config: PROPERTIES of the vault every tool (app, cli, ...) must agree on to
-# read/write its files identically. membership, tree scope, attr serialization, lint.
-# WHAT EXISTS (doctypes, attrtypes + their behaviors) is declared in almanac's
-# t.doc.toml / t.attr.toml, incl. per-attr compute params (id nanoid opts ride the
-# id row like `case` does on title). legacy sections ([auth] · [doc] · [rel]) still
-# parse for old vaults but warn (see validateDeprecatedKeys) and are no longer planted.
+#
+# config
+#
 
 [vault]
   title   = "wikibonsai"
@@ -13,7 +10,6 @@
     't.doc.toml',
     't.attr.toml',
   ]
-  # index   = "file"           # "file" | "cache" | "db"
 
 [attr]
   engine      = "caml"         # "caml" | "yaml"                                           : how attrs are serialized
@@ -23,10 +19,6 @@
 
 [semtree]
   root    = "i.root"
-  # tree scope: which index files participate in the hierarchy. mirrors [vault]
-  # include/exclude but "soft": an excluded index file's branch drops out of the tree
-  # while its notes stay indexed/linkable/searchable (they surface as orphans). [vault]
-  # decides membership first; [semtree] decides tree participation over what survives.
   # include = []               # only these index files (empty = all)
   # exclude = []               # e.g. [ 'i.draft', 'i.archive' ]
 
@@ -36,7 +28,7 @@
   indent_kind = "space"        # "space" | "tab"
   indent_size = 2              # integer value
   mkdn_bullet = "dash"         # "dash" (-) | "asterisk" (*) | "plus" (+) | "none"
-  # col_width = 80             # max line length
-  # strict    = true           # warnings become errors
-  # spell     = true           # print spelling warnings
-  # grammar   = true           # print grammar warnings
+  # [TODO] col_width = 80             # max line length
+  # [TODO] strict    = true           # warnings become errors
+  # [TODO] spell     = true           # print spelling warnings
+  # [TODO] grammar   = true           # print grammar warnings

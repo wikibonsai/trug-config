@@ -9,6 +9,7 @@ import {
   loadConfig,
   DEFAULT_CONFIG_PATH,
   DEFAULT_DOCTYPE_PATH,
+  DEFAULT_CONFIG_TOML,
   DEFAULT_CONFIG,
   DEFAULT_VAULT,
   DEFAULT_SEMTREE,
@@ -29,6 +30,14 @@ describe('load', () => {
 
     it('DEFAULT_DOCTYPE_PATH', () => {
       assert.strictEqual(DEFAULT_DOCTYPE_PATH, './t.doc.toml');
+    });
+
+    it('DEFAULT_CONFIG_TOML is the commented template and round-trips to DEFAULT_CONFIG', () => {
+      // the raw text keeps the user-facing comments (option lists + explanations)
+      assert.match(DEFAULT_CONFIG_TOML, /\[attr\]/);
+      assert.match(DEFAULT_CONFIG_TOML, /# "caml" \| "yaml"/);
+      // the two generated artifacts can never skew: text parses to the values
+      assert.deepStrictEqual(loadConfigFromString(DEFAULT_CONFIG_TOML, '.toml'), DEFAULT_CONFIG);
     });
 
     it('DEFAULT_CONFIG loaded from config.toml', () => {

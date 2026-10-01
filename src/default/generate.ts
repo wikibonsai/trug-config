@@ -38,6 +38,15 @@ function tsLiteral(value: unknown, indent: string): string {
   throw new Error(`generate-defaults: unsupported toml value: ${String(value)}`);
 }
 
+/** Escape raw file text for embedding in a TS template literal. */
+function templateLiteral(text: string): string {
+  const escaped: string = text
+    .replace(/\\/g, '\\\\')
+    .replace(/`/g, '\\`')
+    .replace(/\$\{/g, '\\${');
+  return '`' + escaped + '`';
+}
+
 /** One exported section constant: `DEFAULT_<SECTION>` over `DEFAULT_CONFIG.<section>`. */
 function sectionConst(name: string, type: string, section: string, present: boolean): string {
   const value: string = present ? `DEFAULT_CONFIG.${section} ?? {}` : '{}';
@@ -47,7 +56,8 @@ function sectionConst(name: string, type: string, section: string, present: bool
 function main(): void {
   const tomlPath: string = path.join(__dirname, 'config.toml');
   const outPath: string = path.join(__dirname, 'defaults.ts');
-  const parsed: TrugConfig = toml.parse(fs.readFileSync(tomlPath, 'utf8')) as unknown as TrugConfig;
+  const raw: string = fs.readFileSync(tomlPath, 'utf8');
+  const parsed: TrugConfig = toml.parse(raw) as unknown as TrugConfig;
 
   const out: string = [
     '/** GENERATED from default/config.toml by generate.ts; do not edit. Regen: `yarn gen:defaults` (drift gate: `yarn verify:defaults`). */',
@@ -59,6 +69,9 @@ function main(): void {
     '  AttrConfig,',
     '  LintConfig,',
     '} from \'../lib/types\';',
+    '',
+    '/** Raw text of the default config.toml, embedded at build time: the COMMENTED template (option lists + explanations) for planting a fresh user config. */',
+    `export const DEFAULT_CONFIG_TOML: string = ${templateLiteral(raw)};`,
     '',
     '/** The full default config, parsed from default/config.toml at BUILD time (no runtime fs). */',
     `export const DEFAULT_CONFIG: TrugConfig = ${tsLiteral(parsed, '')};`,

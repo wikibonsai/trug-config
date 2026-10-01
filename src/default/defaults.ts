@@ -8,6 +8,43 @@ import type {
   LintConfig,
 } from '../lib/types';
 
+/** Raw text of the default config.toml, embedded at build time: the COMMENTED template (option lists + explanations) for planting a fresh user config. */
+export const DEFAULT_CONFIG_TOML: string = `#
+# config
+#
+
+[vault]
+  title   = "wikibonsai"
+  include = []
+  exclude = [
+    'config.toml',
+    't.doc.toml',
+    't.attr.toml',
+  ]
+
+[attr]
+  engine      = "caml"         # "caml" | "yaml"                                           : how attrs are serialized
+  caml_prefix = true           # true | false                                              : caml colon prefix (":type::" > "type::")
+  caml_space  = "pretty"       # "pretty" | "pad" | "none"                                 : caml whitespace
+  caml_list   = "mkdn"         # "mkdn" | "comma"                                          : caml list rendering
+
+[semtree]
+  root    = "i.root"
+  # include = []               # only these index files (empty = all)
+  # exclude = []               # e.g. [ 'i.draft', 'i.archive' ]
+
+[lint]
+  case_file   = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
+  case_header = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
+  indent_kind = "space"        # "space" | "tab"
+  indent_size = 2              # integer value
+  mkdn_bullet = "dash"         # "dash" (-) | "asterisk" (*) | "plus" (+) | "none"
+  # [TODO] col_width = 80             # max line length
+  # [TODO] strict    = true           # warnings become errors
+  # [TODO] spell     = true           # print spelling warnings
+  # [TODO] grammar   = true           # print grammar warnings
+`;
+
 /** The full default config, parsed from default/config.toml at BUILD time (no runtime fs). */
 export const DEFAULT_CONFIG: TrugConfig = {
   vault: {
