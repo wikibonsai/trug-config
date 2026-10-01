@@ -1,0 +1,76 @@
+/**
+ * Pre-compile step: parse default/config.toml ONCE, at build time, and emit
+ * defaults.ts as plain typed constants. Runtime code never touches the
+ * filesystem for default values (the old defaults-node.ts read the toml at
+ * import, which forced the fs-quarantined /node entry). Run via
+ * `yarn gen:defaults`; `yarn verify:defaults` regenerates and fails on drift.
+ */
+
+import fs from 'fs';
+import path from 'path';
+import toml from '@iarna/toml';
+
+import type { TrugConfig } from '../lib/types';
+
+/** Serialize a parsed toml value as stylistic-conformant TS source. */
+function tsLiteral(value: unknown, indent: string): string {
+  if (typeof value === 'string') {
+    return `'${value.replace(/\\/g, '\\\\').replace(/'/g, '\\\'')}'`;
+  }
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return String(value);
+  }
+  if (Array.isArray(value)) {
+    if (value.length === 0) { return '[]'; }
+    const inner: string = indent + '  ';
+    return '[\n' + value.map((v: unknown): string => `${inner}${tsLiteral(v, inner)},`).join('\n') + `\n${indent}]`;
+  }
+  if (value !== null && typeof value === 'object') {
+    const entries: [string, unknown][] = Object.entries(value);
+    if (entries.length === 0) { return '{}'; }
+    const inner: string = indent + '  ';
+    const body: string = entries.map(([k, v]: [string, unknown]): string => {
+      const key: string = /^[A-Za-z_$][\w$]*$/.test(k) ? k : `'${k}'`;
+      return `${inner}${key}: ${tsLiteral(v, inner)},`;
+    }).join('\n');
+    return '{\n' + body + `\n${indent}}`;
+  }
+  throw new Error(`generate-defaults: unsupported toml value: ${String(value)}`);
+}
+
+/** One exported section constant: `DEFAULT_<SECTION>` over `DEFAULT_CONFIG.<section>`. */
+function sectionConst(name: string, type: string, section: string, present: boolean): string {
+  const value: string = present ? `DEFAULT_CONFIG.${section} ?? {}` : '{}';
+  return `/** Default \`[${section}]\` section values. */\nexport const ${name}: ${type} = ${value};\n`;
+}
+
+function main(): void {
+  const tomlPath: string = path.join(__dirname, 'config.toml');
+  const outPath: string = path.join(__dirname, 'defaults.ts');
+  const parsed: TrugConfig = toml.parse(fs.readFileSync(tomlPath, 'utf8')) as unknown as TrugConfig;
+
+  const out: string = [
+    '/** GENERATED from default/config.toml by generate.ts; do not edit. Regen: `yarn gen:defaults` (drift gate: `yarn verify:defaults`). */',
+    '',
+    'import type {',
+    '  TrugConfig,',
+    '  VaultConfig,',
+    '  SemTreeConfig,',
+    '  AttrConfig,',
+    '  LintConfig,',
+    '} from \'../lib/types\';',
+    '',
+    '/** The full default config, parsed from default/config.toml at BUILD time (no runtime fs). */',
+    `export const DEFAULT_CONFIG: TrugConfig = ${tsLiteral(parsed, '')};`,
+    '',
+    sectionConst('DEFAULT_VAULT', 'VaultConfig', 'vault', parsed.vault !== undefined),
+    sectionConst('DEFAULT_SEMTREE', 'SemTreeConfig', 'semtree', parsed.semtree !== undefined),
+    sectionConst('DEFAULT_ATTR', 'AttrConfig', 'attr', parsed.attr !== undefined),
+    sectionConst('DEFAULT_LINT', 'LintConfig', 'lint', parsed.lint !== undefined),
+  ].join('\n');
+
+  fs.writeFileSync(outPath, out);
+  console.log(`generated ${path.relative(process.cwd(), outPath)} from config.toml`);
+}
+
+main();

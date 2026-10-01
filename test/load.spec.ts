@@ -6,18 +6,15 @@ import os from 'os';
 
 import {
   loadConfigFromString,
+  loadConfig,
   DEFAULT_CONFIG_PATH,
   DEFAULT_DOCTYPE_PATH,
-} from '../src/index';
-
-import {
-  loadConfig,
   DEFAULT_CONFIG,
   DEFAULT_VAULT,
   DEFAULT_SEMTREE,
   DEFAULT_ATTR,
   DEFAULT_LINT,
-} from '../src/node';
+} from '../src/index';
 
 import type { TrugConfig } from '../src/index';
 

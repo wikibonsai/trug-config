@@ -4,7 +4,7 @@ import path from 'path';
 import os from 'os';
 
 import { loadConfigFromString, validateFormatValues } from '../src/index';
-import { loadConfig } from '../src/node';
+import { loadConfig } from '../src/index';
 
 import type { CheckResult, TrugConfig } from '../src/index';
 

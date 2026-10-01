@@ -1,8 +1,20 @@
-/** Browser-safe public surface: parse/serialize/validate/edit configs, fs-free. */
+/** Public surface: parse/serialize/validate/edit configs. Fs-free at import; only loadConfig() touches disk, at call time. */
 
 export {
   loadConfigFromString,
 } from './lib/load';
+
+// fs at CALL time only (deferred require): reads the user's config file
+export { loadConfig } from './lib/load-fs';
+
+// default VALUES: generated from default/config.toml at build time (no runtime fs)
+export {
+  DEFAULT_CONFIG,
+  DEFAULT_VAULT,
+  DEFAULT_SEMTREE,
+  DEFAULT_ATTR,
+  DEFAULT_LINT,
+} from './default/defaults';
 
 export {
   dumpConfigToString,

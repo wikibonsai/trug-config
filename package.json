@@ -22,22 +22,19 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.esm.mjs",
       "require": "./dist/index.cjs.js"
-    },
-    "./node": {
-      "types": "./dist/node.d.ts",
-      "import": "./dist/node.esm.mjs",
-      "require": "./dist/node.cjs.js"
     }
   },
   "scripts": {
-    "build": "rollup -c && tsc -p tsconfig.build.json && cp -r src/default dist/",
+    "build": "yarn gen:defaults && rollup -c && tsc -p tsconfig.build.json",
     "clean": "npx del dist",
     "rebuild": "yarn clean && yarn build",
     "lint": "eslint . -f ./eslint.formatter.mjs",
     "format": "WB_ESLINT_VERB=formatted eslint --config eslint.config.stylistic.mjs -f ./eslint.formatter.mjs ./src ./test",
     "format:fix": "eslint --config eslint.config.stylistic.mjs ./src ./test --fix",
-    "ci": "yarn test && yarn lint && yarn format",
-    "test": "yarn clean && yarn build && nyc mocha"
+    "ci": "yarn verify:defaults && yarn test && yarn lint && yarn format",
+    "test": "yarn clean && yarn build && nyc mocha",
+    "gen:defaults": "ts-node src/default/generate.ts",
+    "verify:defaults": "yarn gen:defaults && git diff --exit-code src/default/defaults.ts"
   },
   "dependencies": {
     "@iarna/toml": "^2.2.5",

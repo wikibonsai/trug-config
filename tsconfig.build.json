@@ -7,6 +7,14 @@
     "declarationMap": false,
     "outDir": "./dist"
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist", "test", "spec"]
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "test",
+    "spec",
+    "src/default/generate.ts"
+  ]
 }

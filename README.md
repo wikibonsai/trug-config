@@ -88,7 +88,7 @@ General markdown formatting the linter enforces, plus quality checks. `case_*` a
 
 ```mermaid
 %% wb:diagram
-%% wb:pkg twine = twine-utils
+%% wb:unbound pkgs
 flowchart TB
     config["⚙️ config.toml / .yaml"]
 
@@ -96,14 +96,11 @@ flowchart TB
     dump["dump.ts<br/><b>dumpConfigToString()</b> · serialize"]
     validate["validate.ts<br/><b>check()</b> · enum-guarded validation"]
     access["accessors.ts<br/>typed reads (getAttrEngine …) + field editors (readField/setField …)"]
-    schema["types.ts · default/config.toml<br/>(the schema: types, enum lists, default values)"]
+    schema["types.ts · default/<br/>(the schema: types, enum lists, defaults<br/>generated from config.toml at build time)"]
     init["init.ts<br/><b>parseRegistry()</b> · starter registry"]
 
     subgraph deps["deps"]
-        direction LR
-        twine["twine-utils"]
-        toml["@iarna/toml"]
-        yaml["js-yaml"]
+        pkgs["twine-utils · @iarna/toml · js-yaml"]
     end
 
     config --> load
@@ -112,15 +109,14 @@ flowchart TB
     load --> schema
     validate --> schema
     access --> schema
-    load --> toml
-    load --> yaml
-    init --> toml
-    validate --> twine
+    load -.-> pkgs
+    init -.-> pkgs
+    validate -.-> pkgs
 ```
 
 ## API
 
-The root entry is browser-safe (fs-free). The `/node` entry re-exports everything and adds the fs-dependent pieces: [`loadConfig()`](#loadconfig) and the parsed default values ([constants](#constants)).
+One entry, fs-free at import: default values are constants generated from `default/config.toml` at build time, and only [`loadConfig()`](#loadconfig) touches the filesystem, at call time (browser/bundled consumers simply never call it).
 
 ### `loadConfig()`
 
@@ -128,13 +124,13 @@ The root entry is browser-safe (fs-free). The `/node` entry re-exports everythin
 loadConfig(uri?: string): TrugConfig
 ```
 
-Load a config file from the given path. Requires Node.js fs; import from the `/node` entry.
+Load a config file from the given path. Requires Node.js fs at call time (the require is deferred, so importing it is safe anywhere).
 
 - `uri`: the config file path (`.toml`, `.yaml`, `.yml`); defaults to `DEFAULT_CONFIG_PATH`.
 - returns: the parsed `TrugConfig`, or an empty object when the file is unreadable.
 
 ```typescript
-import { loadConfig } from '@wikibonsai/trug-config/node';
+import { loadConfig } from '@wikibonsai/trug-config';
 import type { TrugConfig } from '@wikibonsai/trug-config';
 
 const config: TrugConfig = loadConfig('./config.toml');
@@ -387,10 +383,10 @@ Default paths (fs-free, root entry):
 - `DEFAULT_CONFIG_PATH`: `'./config.toml'`, where `loadConfig()` looks when no uri is given.
 - `DEFAULT_DOCTYPE_PATH`: `'./t.doc.toml'`, the doctype-schema file's conventional location.
 
-Default values (fs-dependent, `/node` entry; parsed from the shipped `default/config.toml`):
+Default values (plain constants, generated from `default/config.toml` at build time; `yarn verify:defaults` gates drift):
 
 ```typescript
-import { DEFAULT_CONFIG, DEFAULT_VAULT, DEFAULT_SEMTREE, DEFAULT_ATTR, DEFAULT_LINT } from '@wikibonsai/trug-config/node';
+import { DEFAULT_CONFIG, DEFAULT_VAULT, DEFAULT_SEMTREE, DEFAULT_ATTR, DEFAULT_LINT } from '@wikibonsai/trug-config';
 
 DEFAULT_VAULT.title;        // 'wikibonsai'
 DEFAULT_SEMTREE.root;       // 'i.root'
