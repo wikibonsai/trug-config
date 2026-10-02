@@ -3,7 +3,7 @@
 // grammar consts are `as const` literals, which type them precisely; the typedef
 // variableDeclaration check is redundant here (kept for params/fields elsewhere).
 /* eslint @typescript-eslint/typedef: ["error", { "parameter": true, "propertyDeclaration": true, "memberVariableDeclaration": true }] */
-import type { Case } from '@wikibonsai/twine-utils';
+import type * as twine from '@wikibonsai/twine-utils';
 
 // vault
 
@@ -78,7 +78,6 @@ export interface ParseOpts {
 
 // the one canonical Case union lives in @wikibonsai/twine-utils; config's case_* fields
 // reference the full inclusive set (incl the 'kabob-case' alias).
-export type { Case };
 
 /** Markdown bullet flavor expected in index files ('none' = bare entries). */
 export const MKDN_BULLETS = ['dash', 'asterisk', 'plus', 'none'] as const;
@@ -97,8 +96,8 @@ export type IndentKind = typeof INDENT_KINDS[number];
  * routes them to the owning lib.
  */
 export interface LintConfig {
-  case_file?: Case;
-  case_header?: Case;
+  case_file?: twine.Case;
+  case_header?: twine.Case;
   mkdn_bullet?: MkdnBullet;
   indent_kind?: IndentKind;
   indent_size?: number;

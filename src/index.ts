@@ -75,7 +75,6 @@ export type {
   CamlSpace,
   CamlList,
   LintConfig,
-  Case,
   MkdnBullet,
   IndentKind,
 } from './lib/types';

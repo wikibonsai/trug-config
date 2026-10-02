@@ -1,8 +1,9 @@
 /** Config validation: enum-guarded checks over [lint]/[attr] + the check() aggregate. */
 
+import * as twine from '@wikibonsai/twine-utils';
+
 import type { TrugConfig, LintConfig, AttrConfig } from './types';
 import { ENGINES, CAML_SPACES, CAML_LISTS, MKDN_BULLETS, INDENT_KINDS } from './types';
-import { CASES } from '@wikibonsai/twine-utils';
 
 
 export interface CheckMessage {
@@ -32,7 +33,7 @@ function merge(...results: CheckResult[]): CheckResult {
 
 // the canonical Case set lives in @wikibonsai/twine-utils (CASES = display list, no alias);
 // config additionally accepts the 'kabob-case' alias on input.
-const VALID_CASE: string[] = [...CASES, 'kabob-case'];
+const VALID_CASE: string[] = [...twine.CASES, 'kabob-case'];
 const VALID_INDENT_KIND: readonly string[] = INDENT_KINDS;
 const VALID_MKDN_BULLET: readonly string[] = MKDN_BULLETS;
 const VALID_ENGINE: readonly string[] = ENGINES;
