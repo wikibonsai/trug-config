@@ -56,7 +56,12 @@ function sectionConst(name: string, type: string, section: string, present: bool
 function main(): void {
   const tomlPath: string = path.join(__dirname, 'config.toml');
   const outPath: string = path.join(__dirname, 'defaults.ts');
-  const raw: string = fs.readFileSync(tomlPath, 'utf8');
+  const source: string = fs.readFileSync(tomlPath, 'utf8');
+  // `[TODO]` lines are a work-in-progress scratchpad: kept in the source config.toml, but
+  // dropped from BOTH generated artifacts (the parsed defaults AND the planting template) so
+  // they never reach a released/exported config. Filter the raw text once, before both uses,
+  // so the two can't skew (the round-trip spec in load.spec stays true).
+  const raw: string = source.split('\n').filter((line: string): boolean => !line.includes('[TODO]')).join('\n');
   const parsed: TrugConfig = toml.parse(raw) as unknown as TrugConfig;
 
   const out: string = [

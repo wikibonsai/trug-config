@@ -33,16 +33,16 @@ export const DEFAULT_CONFIG_TOML: string = `#
   # include = []               # only these index files (empty = all)
   # exclude = []               # e.g. [ 'i.draft', 'i.archive' ]
 
+[semtree.roles]
+  branch = "index"
+  leaf   = "entry"
+
 [lint]
   case_file   = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
   case_header = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
   indent_kind = "space"        # "space" | "tab"
   indent_size = 2              # integer value
   mkdn_bullet = "dash"         # "dash" (-) | "asterisk" (*) | "plus" (+) | "none"
-  # [TODO] col_width = 80             # max line length
-  # [TODO] strict    = true           # warnings become errors
-  # [TODO] spell     = true           # print spelling warnings
-  # [TODO] grammar   = true           # print grammar warnings
 `;
 
 /** The full default config, parsed from default/config.toml at BUILD time (no runtime fs). */
@@ -64,6 +64,10 @@ export const DEFAULT_CONFIG: TrugConfig = {
   },
   semtree: {
     root: 'i.root',
+    roles: {
+      branch: 'index',
+      leaf: 'entry',
+    },
   },
   lint: {
     case_file: 'kebab-case',

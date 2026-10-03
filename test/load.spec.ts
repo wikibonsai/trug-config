@@ -40,6 +40,17 @@ describe('load', () => {
       assert.deepStrictEqual(loadConfigFromString(DEFAULT_CONFIG_TOML, '.toml'), DEFAULT_CONFIG);
     });
 
+    it('[TODO] scratchpad lines stay in the source but are stripped from both artifacts', () => {
+      // the source config.toml keeps the work-in-progress lines (a local scratchpad)...
+      const sourcePath: string = path.join(__dirname, '../src/default/config.toml');
+      assert.match(fs.readFileSync(sourcePath, 'utf8'), /\[TODO\]/);
+      // ...but neither generated artifact carries them: not the planting template...
+      assert.doesNotMatch(DEFAULT_CONFIG_TOML, /\[TODO\]/);
+      // ...and not the parsed values (the WIP lint keys never populate).
+      assert.strictEqual(DEFAULT_CONFIG.lint?.col_width, undefined);
+      assert.strictEqual(DEFAULT_CONFIG.lint?.strict, undefined);
+    });
+
     it('DEFAULT_CONFIG loaded from config.toml', () => {
       assert.ok(DEFAULT_CONFIG.vault);
       assert.ok(DEFAULT_CONFIG.semtree);
