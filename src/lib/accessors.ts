@@ -42,6 +42,15 @@ export function getSemtreeScope(config: TrugConfig): { include: string[]; exclud
   return { include: asStrings(config.semtree?.include), exclude: asStrings(config.semtree?.exclude) };
 }
 
+/** `[semtree.roles]`: which doctype NAME plays each tree role — `branch` (index files that seed
+ *  the tree) / `leaf` (terminal entries). Defaults: branch 'index', leaf 'entry'. */
+export function getSemtreeRoles(config: TrugConfig): { branch: string; leaf: string } {
+  return {
+    branch: config.semtree?.roles?.branch || 'index',
+    leaf: config.semtree?.roles?.leaf || 'entry',
+  };
+}
+
 /** `[lint].case_header` → what a header completion INSERTS: the html-id slug, or the
  *  Markdown header text verbatim. `Title Case` preserves the text; any slug case (kebab /
  *  lower / snake) inserts the html id. */

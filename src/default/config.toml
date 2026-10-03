@@ -22,6 +22,10 @@
   # include = []               # only these index files (empty = all)
   # exclude = []               # e.g. [ 'i.draft', 'i.archive' ]
 
+[semtree.roles]
+  branch = "index"
+  leaf   = "entry"
+
 [lint]
   case_file   = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
   case_header = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"

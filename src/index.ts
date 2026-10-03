@@ -36,6 +36,7 @@ export {
   getCamlFormat,
   getSemtreeRoot,
   getSemtreeScope,
+  getSemtreeRoles,
   getHeaderFormat,
   readField,
   setField,

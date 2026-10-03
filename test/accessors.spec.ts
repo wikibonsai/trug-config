@@ -5,6 +5,7 @@ import {
   getCamlFormat,
   getSemtreeRoot,
   getSemtreeScope,
+  getSemtreeRoles,
   getHeaderFormat,
   readField,
   setField,
@@ -75,6 +76,23 @@ describe('accessors', () => {
       const config: TrugConfig = { semtree: { include: ['a', 'b'], exclude: ['x', 2 as any] } };
       assert.deepStrictEqual(getSemtreeScope(config), { include: ['a', 'b'], exclude: ['x'] });
     });
+  });
+
+  describe('getSemtreeRoles', () => {
+
+    it('defaults to index/entry', () => {
+      assert.deepStrictEqual(getSemtreeRoles({}), { branch: 'index', leaf: 'entry' });
+    });
+
+    it('reads configured doctype names', () => {
+      const config: TrugConfig = { semtree: { roles: { branch: 'map', leaf: 'card' } } };
+      assert.deepStrictEqual(getSemtreeRoles(config), { branch: 'map', leaf: 'card' });
+    });
+
+    it('falls back per-role when one side is omitted', () => {
+      assert.deepStrictEqual(getSemtreeRoles({ semtree: { roles: { branch: 'map' } } }), { branch: 'map', leaf: 'entry' });
+    });
+
   });
 
   describe('getHeaderFormat', () => {

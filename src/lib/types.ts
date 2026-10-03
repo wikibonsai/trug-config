@@ -30,6 +30,9 @@ export interface SemTreeConfig {
   root?: string;
   include?: string[];
   exclude?: string[];
+  // `[semtree.roles]`: which doctype plays each tree role — branch (the index files that
+  // seed the tree) and leaf (terminal entries). Values are doctype NAMES; defaults index/entry.
+  roles?: { branch?: string; leaf?: string };
 }
 
 // attr (serialization)
