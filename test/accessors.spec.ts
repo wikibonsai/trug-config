@@ -6,9 +6,13 @@ import {
   getSemtreeRoot,
   getSemtreeScope,
   getSemtreeRoles,
+  getBulletChar,
+  getJotFormat,
   getHeaderFormat,
   readField,
   setField,
+  readSubField,
+  setSubField,
   readFieldBool,
   setFieldBool,
   readFieldNumber,
@@ -95,6 +99,30 @@ describe('accessors', () => {
 
   });
 
+  describe('getBulletChar', () => {
+    it('maps the lint bullet name to its char; defaults to dash', () => {
+      assert.strictEqual(getBulletChar({}), '-');
+      assert.strictEqual(getBulletChar({ lint: { mkdn_bullet: 'dash' } }), '-');
+      assert.strictEqual(getBulletChar({ lint: { mkdn_bullet: 'asterisk' } }), '*');
+      assert.strictEqual(getBulletChar({ lint: { mkdn_bullet: 'plus' } }), '+');
+      assert.strictEqual(getBulletChar({ lint: { mkdn_bullet: 'none' } }), '');
+    });
+  });
+
+  describe('getJotFormat', () => {
+    it('defaults: inbox _jot, no prefix, bullet from lint (dash), pad on', () => {
+      assert.deepStrictEqual(getJotFormat({}), { inbox: '_jot', prefix: '', bullet: '-', pad: true });
+    });
+    it('reads configured inbox + prefix; bullet=false drops the bullet; pad=false respected', () => {
+      const config: TrugConfig = { jot: { inbox: 'scratch', prefix: 'jot:', bullet: false, pad: false } };
+      assert.deepStrictEqual(getJotFormat(config), { inbox: 'scratch', prefix: 'jot:', bullet: '', pad: false });
+    });
+    it('bullet=true uses the vault lint bullet; pad defaults on', () => {
+      const config: TrugConfig = { jot: { prefix: '#jot', bullet: true }, lint: { mkdn_bullet: 'asterisk' } };
+      assert.deepStrictEqual(getJotFormat(config), { inbox: '_jot', prefix: '#jot', bullet: '*', pad: true });
+    });
+  });
+
   describe('getHeaderFormat', () => {
     it('defaults to html-id', () => {
       assert.strictEqual(getHeaderFormat({}), 'html-id');
@@ -119,6 +147,28 @@ describe('accessors', () => {
       setField(config2, 'attr', 'engine', '');
       assert.strictEqual('engine' in config2.attr, false);
       assert.strictEqual(config2.attr.caml_space, 'pretty');
+    });
+    it('readSubField reads a nested [section.sub].key, coercing scalars, else empty string', () => {
+      assert.strictEqual(readSubField({ semtree: { roles: { branch: 'map' } } }, 'semtree', 'roles', 'branch'), 'map');
+      assert.strictEqual(readSubField({ semtree: { roles: { branch: 2 } } }, 'semtree', 'roles', 'branch'), '2');
+      assert.strictEqual(readSubField({ semtree: { roles: {} } }, 'semtree', 'roles', 'branch'), '');
+      assert.strictEqual(readSubField({ semtree: {} }, 'semtree', 'roles', 'branch'), '');
+      assert.strictEqual(readSubField({}, 'semtree', 'roles', 'branch'), '');
+    });
+    it('setSubField creates the nested section; empty prunes the key, prunes an emptied sub-table, leaves siblings', () => {
+      const config: ConfigObj = {};
+      setSubField(config, 'semtree', 'roles', 'branch', 'map');
+      assert.strictEqual(config.semtree.roles.branch, 'map');
+      // a sibling key in the same sub-table survives a prune of its neighbor
+      setSubField(config, 'semtree', 'roles', 'leaf', 'card');
+      setSubField(config, 'semtree', 'roles', 'branch', '');
+      assert.strictEqual('branch' in config.semtree.roles, false);
+      assert.strictEqual(config.semtree.roles.leaf, 'card');
+      // emptying the last key prunes the sub-table, but leaves the section (e.g. semtree.root)
+      const config2: ConfigObj = { semtree: { root: 'i.root', roles: { branch: 'index' } } };
+      setSubField(config2, 'semtree', 'roles', 'branch', '');
+      assert.strictEqual('roles' in config2.semtree, false);
+      assert.strictEqual(config2.semtree.root, 'i.root');
     });
     it('readFieldBool / setFieldBool preserve real booleans', () => {
       assert.strictEqual(readFieldBool({ attr: { caml_prefix: false } }, 'attr', 'caml_prefix', true), false);

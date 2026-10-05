@@ -37,9 +37,13 @@ export {
   getSemtreeRoot,
   getSemtreeScope,
   getSemtreeRoles,
+  getBulletChar,
+  getJotFormat,
   getHeaderFormat,
   readField,
   setField,
+  readSubField,
+  setSubField,
   readFieldBool,
   setFieldBool,
   readFieldNumber,
@@ -48,6 +52,7 @@ export {
 
 export type {
   CamlFormat,
+  JotFormat,
   ConfigObj,
 } from './lib/accessors';
 

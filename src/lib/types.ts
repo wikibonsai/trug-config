@@ -15,6 +15,21 @@ export interface VaultConfig {
   index?: 'file' | 'cache' | 'db';
 }
 
+// jot
+
+/**
+ * Quick-capture, config `[jot]`. A jot appends one line to a target note; `jot <text>` (or
+ * `jot <name> <text>` where `<name>` doesn't resolve) lands in the `inbox` catch-all note.
+ * Each line is composed `<bullet> <prefix> <text>`: `bullet` opts the `[lint].mkdn_bullet`
+ * char in/out; `prefix` is a literal marker for findability (e.g. `jot:` or the tag `#jot`).
+ */
+export interface JotConfig {
+  inbox?: string;    // catch-all landing note base-name; default '_jot'
+  prefix?: string;   // marker prepended after the bullet; default '' (none)
+  bullet?: boolean;  // lead with the [lint].mkdn_bullet char; default true
+  pad?: boolean;     // pad a blank line above the jotted line; default true
+}
+
 // semtree
 
 /**
@@ -117,5 +132,6 @@ export interface TrugConfig {
   semtree?: SemTreeConfig;
   attr?: AttrConfig;
   lint?: LintConfig;
+  jot?: JotConfig;
   [key: string]: any;
 }

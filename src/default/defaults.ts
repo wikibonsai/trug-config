@@ -22,6 +22,13 @@ export const DEFAULT_CONFIG_TOML: string = `#
     't.attr.toml',
   ]
 
+[lint]
+  case_file   = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
+  case_header = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
+  indent_kind = "space"        # "space" | "tab"
+  indent_size = 2              # integer value
+  mkdn_bullet = "dash"         # "dash" (-) | "asterisk" (*) | "plus" (+) | "none"
+
 [attr]
   engine      = "caml"         # "caml" | "yaml"                                           : how attrs are serialized
   caml_prefix = true           # true | false                                              : caml colon prefix (":type::" > "type::")
@@ -37,12 +44,11 @@ export const DEFAULT_CONFIG_TOML: string = `#
   branch = "index"
   leaf   = "entry"
 
-[lint]
-  case_file   = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
-  case_header = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
-  indent_kind = "space"        # "space" | "tab"
-  indent_size = 2              # integer value
-  mkdn_bullet = "dash"         # "dash" (-) | "asterisk" (*) | "plus" (+) | "none"
+[jot]
+  inbox  = "_jot"   # catch-all landing note for untargeted jots
+  prefix = "jot:"   # marker prepended after the bullet (try "#jot" for Tags-view filtering)
+  bullet = true     # prefix jots with the [lint].mkdn_bullet char
+  pad    = true     # pad with a blank line above the jotted line
 `;
 
 /** The full default config, parsed from default/config.toml at BUILD time (no runtime fs). */
@@ -55,6 +61,13 @@ export const DEFAULT_CONFIG: TrugConfig = {
       't.doc.toml',
       't.attr.toml',
     ],
+  },
+  lint: {
+    case_file: 'kebab-case',
+    case_header: 'kebab-case',
+    indent_kind: 'space',
+    indent_size: 2,
+    mkdn_bullet: 'dash',
   },
   attr: {
     engine: 'caml',
@@ -69,12 +82,11 @@ export const DEFAULT_CONFIG: TrugConfig = {
       leaf: 'entry',
     },
   },
-  lint: {
-    case_file: 'kebab-case',
-    case_header: 'kebab-case',
-    indent_kind: 'space',
-    indent_size: 2,
-    mkdn_bullet: 'dash',
+  jot: {
+    inbox: '_jot',
+    prefix: 'jot:',
+    bullet: true,
+    pad: true,
   },
 };
 

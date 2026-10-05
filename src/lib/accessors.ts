@@ -51,6 +51,36 @@ export function getSemtreeRoles(config: TrugConfig): { branch: string; leaf: str
   };
 }
 
+/** `[lint].mkdn_bullet` as the actual bullet CHARACTER ('' when 'none'); defaults to '-'. */
+export function getBulletChar(config: TrugConfig): string {
+  switch (config.lint?.mkdn_bullet) {
+    case 'asterisk': return '*';
+    case 'plus':     return '+';
+    case 'none':     return '';
+    default:         return '-';   // 'dash' + absent
+  }
+}
+
+/** How a jot line is composed (from `[jot]`), defaulted. `bullet` is the EFFECTIVE leading
+ *  bullet (the `[lint].mkdn_bullet` char, or '' when disabled / 'none'); consumers compose
+ *  `[bullet, prefix, text]` space-joined and append the line to `inbox` (catch-all) or the
+ *  resolved target. */
+export interface JotFormat {
+  inbox: string;
+  prefix: string;
+  bullet: string;
+  pad: boolean;
+}
+export function getJotFormat(config: TrugConfig): JotFormat {
+  const useBullet: boolean = config.jot?.bullet ?? true;
+  return {
+    inbox: config.jot?.inbox || '_jot',
+    prefix: config.jot?.prefix ?? '',
+    bullet: useBullet ? getBulletChar(config) : '',
+    pad: config.jot?.pad ?? true,
+  };
+}
+
 /** `[lint].case_header` → what a header completion INSERTS: the html-id slug, or the
  *  Markdown header text verbatim. `Title Case` preserves the text; any slug case (kebab /
  *  lower / snake) inserts the html id. */
@@ -80,6 +110,35 @@ export function setField(config: ConfigObj, section: string, key: string, value:
   const s: ConfigObj = ensureSection(config, section);
   if (value === '') delete s[key];
   else s[key] = value;
+}
+
+function ensureSubSection(config: ConfigObj, section: string, sub: string): ConfigObj {
+  const s: ConfigObj = ensureSection(config, section);
+  if (!s[sub] || typeof s[sub] !== 'object') s[sub] = {};
+  return s[sub] as ConfigObj;
+}
+
+/** Read a nested `[section.sub].key` field as a string ('' when absent); scalars are coerced. */
+export function readSubField(config: ConfigObj, section: string, sub: string, key: string): string {
+  const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
+  const ss: ConfigObj | undefined = s ? (s[sub] as ConfigObj | undefined) : undefined;
+  const v: unknown = ss ? ss[key] : undefined;
+  return v === undefined || v === null ? '' : String(v);
+}
+
+/** Set a nested `[section.sub].key`; an empty value removes the key, and an emptied
+ *  sub-table is removed too (but the section is left for its other keys) so the config stays clean. */
+export function setSubField(config: ConfigObj, section: string, sub: string, key: string, value: string): void {
+  if (value === '') {
+    const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
+    const ss: ConfigObj | undefined = s ? (s[sub] as ConfigObj | undefined) : undefined;
+    if (ss) {
+      delete ss[key];
+      if (Object.keys(ss).length === 0) delete (s as ConfigObj)[sub];
+    }
+    return;
+  }
+  ensureSubSection(config, section, sub)[key] = value;
 }
 
 /** Read a boolean section field, falling back when absent (real booleans; a string
