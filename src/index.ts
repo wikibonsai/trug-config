@@ -22,6 +22,10 @@ export {
 } from './lib/dump';
 
 export {
+  patchConfigString,
+} from './lib/patch';
+
+export {
   DEFAULT_CONFIG_PATH,
   DEFAULT_DOCTYPE_PATH,
 } from './lib/defaults';
