@@ -14,47 +14,48 @@ export const DEFAULT_CONFIG_TOML: string = `#
 #
 
 [vault]
-  title   = "wikibonsai"
-  include = []
-  exclude = [
-    'config.toml',
-    't.doc.toml',
-    't.attr.toml',
-  ]
+name    = "wikibonsai"
+include = []
+exclude = [
+  'config.toml',
+  't.doc.toml',
+  't.attr.toml',
+]
 
 [lint]
-  case_file   = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
-  case_header = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
-  indent_kind = "space"        # "space" | "tab"
-  indent_size = 2              # integer value
-  mkdn_bullet = "dash"         # "dash" (-) | "asterisk" (*) | "plus" (+) | "none"
+case_file   = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
+case_header = "kebab-case"   # "Title Case" | "lower case" | "kebab-case" | "snake_case"
+indent_kind = "space"        # "space" | "tab"
+indent_size = 2              # integer value
+mkdn_bullet = "dash"         # "dash" (-) | "asterisk" (*) | "plus" (+) | "none"
 
 [attr]
-  engine      = "caml"         # "caml" | "yaml"                                           : how attrs are serialized
-  caml_prefix = true           # true | false                                              : caml colon prefix (":type::" > "type::")
-  caml_space  = "pretty"       # "pretty" | "pad" | "none"                                 : caml whitespace
-  caml_list   = "mkdn"         # "mkdn" | "comma"                                          : caml list rendering
+engine      = "caml"         # "caml" | "yaml"                                           : how attrs are serialized
+caml_prefix = true           # true | false                                              : caml colon prefix (":type::" > "type::")
+caml_space  = "pretty"       # "pretty" | "pad" | "none"                                 : caml whitespace
+caml_list   = "mkdn"         # "mkdn" | "comma"                                          : caml list rendering
 
 [semtree]
-  root    = "i.root"
-  # include = []               # only these index files (empty = all)
-  # exclude = []               # e.g. [ 'i.draft', 'i.archive' ]
+root    = "i.root"
+# include = []               # only these index files (empty = all)
+# exclude = []               # e.g. [ 'i.draft', 'i.archive' ]
 
 [semtree.roles]
-  branch = "index"
-  leaf   = "entry"
+branch = "index"
+leaf   = "entry"
 
 [jot]
-  inbox  = "_jot"   # catch-all landing note for untargeted jots
-  prefix = "jot:"   # marker prepended after the bullet (try "#jot" for Tags-view filtering)
-  bullet = true     # prefix jots with the [lint].mkdn_bullet char
-  pad    = true     # pad with a blank line above the jotted line
+target = "inbox"  # "inbox" | "daily-note"
+inbox  = "_jot"   # catch-all landing note for untargeted jots
+prefix = "jot:"   # marker prepended after the bullet (try "#jot" for Tags-view filtering)
+bullet = true     # prefix jots with the [lint].mkdn_bullet char
+pad    = true     # pad with a blank line above the jotted line
 `;
 
 /** The full default config, parsed from default/config.toml at BUILD time (no runtime fs). */
 export const DEFAULT_CONFIG: TrugConfig = {
   vault: {
-    title: 'wikibonsai',
+    name: 'wikibonsai',
     include: [],
     exclude: [
       'config.toml',
@@ -83,6 +84,7 @@ export const DEFAULT_CONFIG: TrugConfig = {
     },
   },
   jot: {
+    target: 'inbox',
     inbox: '_jot',
     prefix: 'jot:',
     bullet: true,

@@ -7,9 +7,11 @@ import type * as twine from '@wikibonsai/twine-utils';
 
 // vault
 
-/** Vault identity + membership. */
+/** Vault identity + membership. `include`/`exclude` filter which files enter processing
+ *  (caudex ingestion etc.) — Jekyll-style: glob or exact, and `include` re-admits a file an
+ *  `exclude` (or a default rule) would otherwise drop. */
 export interface VaultConfig {
-  title?: string;
+  name?: string;
   include?: string[];
   exclude?: string[];
   index?: 'file' | 'cache' | 'db';

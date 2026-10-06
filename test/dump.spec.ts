@@ -18,13 +18,13 @@ describe('dump', () => {
     });
 
     it('dumps yaml when the ext asks for it', () => {
-      const s: string = dumpConfigToString({ vault: { title: 'T' } }, 'yaml');
-      assert.deepStrictEqual(loadConfigFromString(s, '.yaml'), { vault: { title: 'T' } });
+      const s: string = dumpConfigToString({ vault: { name: 'T' } }, 'yaml');
+      assert.deepStrictEqual(loadConfigFromString(s, '.yaml'), { vault: { name: 'T' } });
     });
 
     it('tolerates a leading dot in ext', () => {
-      const s: string = dumpConfigToString({ vault: { title: 'T' } }, '.yaml');
-      assert.deepStrictEqual(loadConfigFromString(s, '.yaml'), { vault: { title: 'T' } });
+      const s: string = dumpConfigToString({ vault: { name: 'T' } }, '.yaml');
+      assert.deepStrictEqual(loadConfigFromString(s, '.yaml'), { vault: { name: 'T' } });
     });
 
   });

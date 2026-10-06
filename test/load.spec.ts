@@ -59,7 +59,7 @@ describe('load', () => {
     });
 
     it('DEFAULT_VAULT', () => {
-      assert.strictEqual(DEFAULT_VAULT.title, 'wikibonsai');
+      assert.strictEqual(DEFAULT_VAULT.name, 'wikibonsai');
       assert.strictEqual(DEFAULT_VAULT.index, undefined);
     });
 
@@ -90,12 +90,12 @@ describe('load', () => {
 
       it('parses vault section', () => {
         const content: string = '[vault]\n'
-                      + 'title = "my-vault"\n'
+                      + 'name = "my-vault"\n'
                       + 'index = "file"\n'
                       + "include = ['a']\n"
                       + "exclude = ['config.toml']\n";
         const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.vault?.title, 'my-vault');
+        assert.strictEqual(config.vault?.name, 'my-vault');
         assert.strictEqual(config.vault?.index, 'file');
         assert.deepStrictEqual(config.vault?.include, ['a']);
         assert.deepStrictEqual(config.vault?.exclude, ['config.toml']);
@@ -144,7 +144,7 @@ describe('load', () => {
 
       it('parses full config', () => {
         const content: string = '[vault]\n'
-                      + 'title = "test-vault"\n'
+                      + 'name = "test-vault"\n'
                       + '\n'
                       + '[semtree]\n'
                       + 'root = "root-node"\n'
@@ -155,7 +155,7 @@ describe('load', () => {
                       + '[lint]\n'
                       + 'indent_size = 2\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.vault?.title, 'test-vault');
+        assert.strictEqual(config.vault?.name, 'test-vault');
         assert.strictEqual(config.semtree?.root, 'root-node');
         assert.strictEqual(config.attr?.engine, 'caml');
         assert.strictEqual(config.lint?.indent_size, 2);
@@ -172,10 +172,10 @@ describe('load', () => {
 
       it('parses vault section', () => {
         const content: string = 'vault:\n'
-                      + '  title: my-vault\n'
+                      + '  name: my-vault\n'
                       + '  index: file\n';
         const config: TrugConfig = loadConfigFromString(content, '.yaml');
-        assert.strictEqual(config.vault?.title, 'my-vault');
+        assert.strictEqual(config.vault?.name, 'my-vault');
         assert.strictEqual(config.vault?.index, 'file');
       });
 
@@ -195,9 +195,9 @@ describe('load', () => {
 
       it('supports .yml extension', () => {
         const content: string = 'vault:\n'
-                      + '  title: yml-vault\n';
+                      + '  name: yml-vault\n';
         const config: TrugConfig = loadConfigFromString(content, '.yml');
-        assert.strictEqual(config.vault?.title, 'yml-vault');
+        assert.strictEqual(config.vault?.name, 'yml-vault');
       });
 
       it('returns empty object for empty string', () => {
@@ -233,9 +233,9 @@ describe('load', () => {
       const readStub: sinon.SinonStub = sinon.stub(fs, 'readFileSync').throws(new Error('fs.readFileSync called'));
       const existsStub: sinon.SinonStub = sinon.stub(fs, 'existsSync').throws(new Error('fs.existsSync called'));
       try {
-        const content: string = '[vault]\ntitle = "browser-safe"\n';
+        const content: string = '[vault]\nname = "browser-safe"\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.vault?.title, 'browser-safe');
+        assert.strictEqual(config.vault?.name, 'browser-safe');
       } finally {
         readStub.restore();
         existsStub.restore();
@@ -258,16 +258,16 @@ describe('load', () => {
 
     it('loads toml file from path', () => {
       const filePath: string = path.join(tmpDir, 'config.toml');
-      fs.writeFileSync(filePath, '[vault]\ntitle = "file-test"\n');
+      fs.writeFileSync(filePath, '[vault]\nname = "file-test"\n');
       const config: TrugConfig = loadConfig(filePath);
-      assert.strictEqual(config.vault?.title, 'file-test');
+      assert.strictEqual(config.vault?.name, 'file-test');
     });
 
     it('loads yaml file from path', () => {
       const filePath: string = path.join(tmpDir, 'config.yaml');
-      fs.writeFileSync(filePath, 'vault:\n  title: yaml-test\n');
+      fs.writeFileSync(filePath, 'vault:\n  name: yaml-test\n');
       const config: TrugConfig = loadConfig(filePath);
-      assert.strictEqual(config.vault?.title, 'yaml-test');
+      assert.strictEqual(config.vault?.name, 'yaml-test');
     });
 
     it('returns empty object for nonexistent file', () => {
