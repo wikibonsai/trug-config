@@ -63,6 +63,7 @@ export {
   CAML_LISTS,
   MKDN_BULLETS,
   INDENT_KINDS,
+  JOT_TARGETS,
 } from './lib/types';
 
 export type {
@@ -83,6 +84,8 @@ export type {
   LintConfig,
   MkdnBullet,
   IndentKind,
+  JotConfig,
+  JotTarget,
 } from './lib/types';
 
 // starter-registry parsing (tendr init / garden-init): fs-free, browser-safe

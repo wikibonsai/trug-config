@@ -2,8 +2,8 @@
 
 import * as twine from '@wikibonsai/twine-utils';
 
-import type { TrugConfig, LintConfig, AttrConfig } from './types';
-import { ENGINES, CAML_SPACES, CAML_LISTS, MKDN_BULLETS, INDENT_KINDS } from './types';
+import type { TrugConfig, LintConfig, AttrConfig, JotConfig } from './types';
+import { ENGINES, CAML_SPACES, CAML_LISTS, MKDN_BULLETS, INDENT_KINDS, JOT_TARGETS } from './types';
 
 
 export interface CheckMessage {
@@ -39,6 +39,7 @@ const VALID_MKDN_BULLET: readonly string[] = MKDN_BULLETS;
 const VALID_ENGINE: readonly string[] = ENGINES;
 const VALID_CAML_SPACE: readonly string[] = CAML_SPACES;
 const VALID_CAML_LIST: readonly string[] = CAML_LISTS;
+const VALID_JOT_TARGET: readonly string[] = JOT_TARGETS;
 
 /**
  * Validate [lint] + [attr] values are within allowed enums.
@@ -105,6 +106,16 @@ export function validateFormatValues(config: TrugConfig): CheckResult {
       result.errors.push({
         rule: 'attr-caml-list',
         message: `caml_list "${attr.caml_list}" must be one of: ${VALID_CAML_LIST.join(', ')}`,
+      });
+    }
+  }
+
+  const jot: JotConfig | undefined = config.jot;
+  if (jot) {
+    if (jot.target !== undefined && !VALID_JOT_TARGET.includes(jot.target)) {
+      result.errors.push({
+        rule: 'jot-target',
+        message: `target "${jot.target}" must be one of: ${VALID_JOT_TARGET.join(', ')}`,
       });
     }
   }

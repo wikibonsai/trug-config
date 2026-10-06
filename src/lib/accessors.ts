@@ -4,7 +4,7 @@
  * lives here, in trug-config, so consumers (app / cli) don't each re-implement it.
  */
 
-import type { TrugConfig, AttrEngine, CamlSpace, CamlList } from './types';
+import type { TrugConfig, AttrEngine, CamlSpace, CamlList, JotTarget } from './types';
 
 /** `[attr].engine`: the authoritative serializer. Defaults to `caml`. */
 export function getAttrEngine(config: TrugConfig): AttrEngine {
@@ -66,6 +66,7 @@ export function getBulletChar(config: TrugConfig): string {
  *  `[bullet, prefix, text]` space-joined and append the line to `inbox` (catch-all) or the
  *  resolved target. */
 export interface JotFormat {
+  target: JotTarget;
   inbox: string;
   prefix: string;
   bullet: string;
@@ -74,6 +75,7 @@ export interface JotFormat {
 export function getJotFormat(config: TrugConfig): JotFormat {
   const useBullet: boolean = config.jot?.bullet ?? true;
   return {
+    target: config.jot?.target === 'daily-note' ? 'daily-note' : 'inbox',
     inbox: config.jot?.inbox || '_jot',
     prefix: config.jot?.prefix ?? '',
     bullet: useBullet ? getBulletChar(config) : '',

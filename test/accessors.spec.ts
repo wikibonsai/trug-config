@@ -110,16 +110,20 @@ describe('accessors', () => {
   });
 
   describe('getJotFormat', () => {
-    it('defaults: inbox _jot, no prefix, bullet from lint (dash), pad on', () => {
-      assert.deepStrictEqual(getJotFormat({}), { inbox: '_jot', prefix: '', bullet: '-', pad: true });
+    it('defaults: target inbox, inbox _jot, no prefix, bullet from lint (dash), pad on', () => {
+      assert.deepStrictEqual(getJotFormat({}), { target: 'inbox', inbox: '_jot', prefix: '', bullet: '-', pad: true });
     });
     it('reads configured inbox + prefix; bullet=false drops the bullet; pad=false respected', () => {
       const config: TrugConfig = { jot: { inbox: 'scratch', prefix: 'jot:', bullet: false, pad: false } };
-      assert.deepStrictEqual(getJotFormat(config), { inbox: 'scratch', prefix: 'jot:', bullet: '', pad: false });
+      assert.deepStrictEqual(getJotFormat(config), { target: 'inbox', inbox: 'scratch', prefix: 'jot:', bullet: '', pad: false });
     });
     it('bullet=true uses the vault lint bullet; pad defaults on', () => {
       const config: TrugConfig = { jot: { prefix: '#jot', bullet: true }, lint: { mkdn_bullet: 'asterisk' } };
-      assert.deepStrictEqual(getJotFormat(config), { inbox: '_jot', prefix: '#jot', bullet: '*', pad: true });
+      assert.deepStrictEqual(getJotFormat(config), { target: 'inbox', inbox: '_jot', prefix: '#jot', bullet: '*', pad: true });
+    });
+    it('target daily-note is read (else defaults to inbox)', () => {
+      assert.strictEqual(getJotFormat({ jot: { target: 'daily-note' } }).target, 'daily-note');
+      assert.strictEqual(getJotFormat({ jot: { target: 'bogus' as never } }).target, 'inbox');
     });
   });
 
