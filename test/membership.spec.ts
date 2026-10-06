@@ -1,0 +1,120 @@
+/**
+ * Vault-membership filter tests: Jekyll-style include/exclude over paths relative to
+ * the vault root. Covers the happy path (default-in), edges (glob / globstar / dir
+ * prefix / normalization), and the precedence rule (include re-admits an exclude).
+ */
+import assert from 'node:assert/strict';
+
+import { isVaultMember, filterVaultMembers } from '../src/index';
+import type { VaultScope } from '../src/index';
+
+const EMPTY: VaultScope = { include: [], exclude: [] };
+
+describe('isVaultMember', () => {
+
+  // happy path
+
+  it('keeps every file when no scope is configured', () => {
+    assert.equal(isVaultMember('notes/a.md', EMPTY), true);
+    assert.equal(isVaultMember('b.md', EMPTY), true);
+  });
+
+  // exclude
+
+  it('drops a file matched by an exact exclude', () => {
+    const scope: VaultScope = { include: [], exclude: ['drafts/secret.md'] };
+    assert.equal(isVaultMember('drafts/secret.md', scope), false);
+    assert.equal(isVaultMember('drafts/other.md', scope), true);
+  });
+
+  it('drops everything under an excluded directory (prefix match)', () => {
+    const scope: VaultScope = { include: [], exclude: ['drafts'] };
+    assert.equal(isVaultMember('drafts/a.md', scope), false);
+    assert.equal(isVaultMember('drafts/deep/b.md', scope), false);
+    assert.equal(isVaultMember('notes/a.md', scope), true);
+  });
+
+  it('treats a trailing-slash exclude as a directory', () => {
+    const scope: VaultScope = { include: [], exclude: ['drafts/'] };
+    assert.equal(isVaultMember('drafts/a.md', scope), false);
+    assert.equal(isVaultMember('draftsy/a.md', scope), true);   // not a false prefix
+  });
+
+  it('drops files matched by a `*` glob (one segment only)', () => {
+    const scope: VaultScope = { include: [], exclude: ['*.tmp.md'] };
+    assert.equal(isVaultMember('a.tmp.md', scope), false);
+    assert.equal(isVaultMember('notes/a.tmp.md', scope), true); // `*` does not cross `/`
+    assert.equal(isVaultMember('a.md', scope), true);
+  });
+
+  it('drops files matched by a `**` globstar (crosses directories)', () => {
+    const scope: VaultScope = { include: [], exclude: ['**/*.tmp.md'] };
+    assert.equal(isVaultMember('a.tmp.md', scope), false);
+    assert.equal(isVaultMember('notes/deep/a.tmp.md', scope), false);
+    assert.equal(isVaultMember('notes/a.md', scope), true);
+  });
+
+  it('matches a single char with `?`', () => {
+    const scope: VaultScope = { include: [], exclude: ['note?.md'] };
+    assert.equal(isVaultMember('note1.md', scope), false);
+    assert.equal(isVaultMember('note12.md', scope), true);
+  });
+
+  // include overrides exclude (Jekyll precedence)
+
+  it('re-admits an excluded file when include matches (include wins)', () => {
+    const scope: VaultScope = { include: ['drafts/keep.md'], exclude: ['drafts'] };
+    assert.equal(isVaultMember('drafts/keep.md', scope), true);
+    assert.equal(isVaultMember('drafts/drop.md', scope), false);
+  });
+
+  it('include alone does not drop the files it does not name', () => {
+    const scope: VaultScope = { include: ['pinned.md'], exclude: [] };
+    assert.equal(isVaultMember('pinned.md', scope), true);
+    assert.equal(isVaultMember('other.md', scope), true);   // default-in still holds
+  });
+
+  // normalization
+
+  it('normalizes backslashes and a leading ./ before matching', () => {
+    const scope: VaultScope = { include: [], exclude: ['drafts'] };
+    assert.equal(isVaultMember('drafts\\a.md', scope), false);
+    assert.equal(isVaultMember('./drafts/a.md', scope), false);
+  });
+
+});
+
+describe('filterVaultMembers', () => {
+
+  const ROOT: string = '/vault';
+  const FILES: Record<string, string> = {
+    '/vault/a.md': 'A',
+    '/vault/drafts/b.md': 'B',
+    '/vault/drafts/keep.md': 'K',
+  };
+
+  it('returns the same map object when the scope is empty (no-op fast path)', () => {
+    const out: Record<string, string> = filterVaultMembers(FILES, ROOT, EMPTY);
+    assert.equal(out, FILES);   // identity: unconfigured vaults pay nothing
+  });
+
+  it('relativizes absolute keys against the root for matching, keeps keys unchanged', () => {
+    const scope: VaultScope = { include: [], exclude: ['drafts'] };
+    const out: Record<string, string> = filterVaultMembers(FILES, ROOT, scope);
+    assert.deepEqual(Object.keys(out), ['/vault/a.md']);
+    assert.equal(out['/vault/a.md'], 'A');
+  });
+
+  it('honors include precedence over exclude on relativized keys', () => {
+    const scope: VaultScope = { include: ['drafts/keep.md'], exclude: ['drafts'] };
+    const out: Record<string, string> = filterVaultMembers(FILES, ROOT, scope);
+    assert.deepEqual(Object.keys(out).sort(), ['/vault/a.md', '/vault/drafts/keep.md']);
+  });
+
+  it('tolerates a trailing slash on the root', () => {
+    const scope: VaultScope = { include: [], exclude: ['drafts'] };
+    const out: Record<string, string> = filterVaultMembers(FILES, '/vault/', scope);
+    assert.deepEqual(Object.keys(out), ['/vault/a.md']);
+  });
+
+});

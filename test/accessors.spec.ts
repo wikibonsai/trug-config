@@ -4,6 +4,7 @@ import {
   getAttrEngine,
   getCamlFormat,
   getSemtreeRoot,
+  getVaultScope,
   getSemtreeScope,
   getSemtreeRoles,
   getBulletChar,
@@ -17,6 +18,8 @@ import {
   setFieldBool,
   readFieldNumber,
   setFieldNumber,
+  readFieldList,
+  setFieldList,
   ENGINES,
   CAML_SPACES,
   CAML_LISTS,
@@ -69,6 +72,16 @@ describe('accessors', () => {
     });
     it('reads the configured root', () => {
       assert.strictEqual(getSemtreeRoot({ semtree: { root: 'i.bonsai' } }), 'i.bonsai');
+    });
+  });
+
+  describe('getVaultScope', () => {
+    it('defaults to empty arrays', () => {
+      assert.deepStrictEqual(getVaultScope({}), { include: [], exclude: [] });
+    });
+    it('reads arrays + drops non-string entries', () => {
+      const config: TrugConfig = { vault: { include: ['keep.md'], exclude: ['drafts', 2 as any] } };
+      assert.deepStrictEqual(getVaultScope(config), { include: ['keep.md'], exclude: ['drafts'] });
     });
   });
 
@@ -187,6 +200,22 @@ describe('accessors', () => {
       const config: ConfigObj = {};
       setFieldNumber(config, 'lint', 'indent_size', 3);
       assert.strictEqual(config.lint.indent_size, 3);
+    });
+    it('readFieldList reads string arrays, [] when absent, drops non-strings', () => {
+      assert.deepStrictEqual(readFieldList({ vault: { exclude: ['a', 'b'] } }, 'vault', 'exclude'), ['a', 'b']);
+      assert.deepStrictEqual(readFieldList({}, 'vault', 'exclude'), []);
+      assert.deepStrictEqual(readFieldList({ vault: { exclude: ['a', 3 as any] } }, 'vault', 'exclude'), ['a']);
+    });
+    it('setFieldList writes a trimmed array, dropping blanks', () => {
+      const config: ConfigObj = {};
+      setFieldList(config, 'vault', 'exclude', [' drafts ', '', 'secret.md']);
+      assert.deepStrictEqual(config.vault.exclude, ['drafts', 'secret.md']);
+    });
+    it('setFieldList with an all-blank/empty list prunes the key (clean config)', () => {
+      const config: ConfigObj = { vault: { exclude: ['x'], name: 'v' } };
+      setFieldList(config, 'vault', 'exclude', ['  ', '']);
+      assert.strictEqual('exclude' in config.vault, false);
+      assert.strictEqual(config.vault.name, 'v');   // sibling keys untouched
     });
   });
 

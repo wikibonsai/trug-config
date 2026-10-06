@@ -39,6 +39,7 @@ export {
   getAttrEngine,
   getCamlFormat,
   getSemtreeRoot,
+  getVaultScope,
   getSemtreeScope,
   getSemtreeRoles,
   getBulletChar,
@@ -52,6 +53,8 @@ export {
   setFieldBool,
   readFieldNumber,
   setFieldNumber,
+  readFieldList,
+  setFieldList,
 } from './lib/accessors';
 
 export type {
@@ -91,6 +94,10 @@ export type {
   JotConfig,
   JotTarget,
 } from './lib/types';
+
+// vault membership: which files enter processing (Jekyll-style include/exclude)
+export { isVaultMember, filterVaultMembers } from './lib/membership';
+export type { VaultScope } from './lib/membership';
 
 // starter-registry parsing (tendr init / garden-init): fs-free, browser-safe
 export { parseRegistry } from './lib/init';

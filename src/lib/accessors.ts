@@ -34,11 +34,19 @@ export function getSemtreeRoot(config: TrugConfig): string {
   return config.semtree?.root || 'i.root';
 }
 
+/** Coerce an unknown config value to a string array (drops non-strings). */
+function asStrings(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((x: unknown): x is string => typeof x === 'string') : [];
+}
+
+/** `[vault].include` / `exclude`: the vault-membership filter, coerced to string arrays.
+ *  Feed the result to isVaultMember / filterVaultMembers (see ./membership). */
+export function getVaultScope(config: TrugConfig): { include: string[]; exclude: string[] } {
+  return { include: asStrings(config.vault?.include), exclude: asStrings(config.vault?.exclude) };
+}
+
 /** `[semtree].include` / `exclude`: the tree-scope filter, coerced to string arrays. */
 export function getSemtreeScope(config: TrugConfig): { include: string[]; exclude: string[] } {
-  function asStrings(v: unknown): string[] {
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
-  }
   return { include: asStrings(config.semtree?.include), exclude: asStrings(config.semtree?.exclude) };
 }
 
@@ -166,4 +174,20 @@ export function readFieldNumber(config: ConfigObj, section: string, key: string,
 /** Set a numeric section field. */
 export function setFieldNumber(config: ConfigObj, section: string, key: string, value: number): void {
   ensureSection(config, section)[key] = value;
+}
+
+/** Read a section field as a string array (non-strings dropped; [] when absent). */
+export function readFieldList(config: ConfigObj, section: string, key: string): string[] {
+  const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
+  const v: unknown = s ? s[key] : undefined;
+  return Array.isArray(v) ? v.filter((x: unknown): x is string => typeof x === 'string') : [];
+}
+
+/** Set a section field to a string array, dropping blank entries; an empty list removes
+ *  the key so the serialized config stays clean (matches setField's prune-on-empty). */
+export function setFieldList(config: ConfigObj, section: string, key: string, values: string[]): void {
+  const clean: string[] = values.map((v: string): string => v.trim()).filter((v: string): boolean => v !== '');
+  const s: ConfigObj = ensureSection(config, section);
+  if (clean.length === 0) delete s[key];
+  else s[key] = clean;
 }
