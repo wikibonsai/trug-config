@@ -1,6 +1,6 @@
 {
   "//": "Declaration-only build: rollup-plugin-ts no longer emits .d.ts (it called TS factory APIs deprecated in 4.8 / removed in 5.0). tsc owns declarations and is TS 5+ safe.",
-  "extends": "./tsconfig.base.json",
+  "extends": "@wikibonsai/soil-kit/config/tsconfig.base.json",
   "compilerOptions": {
     "emitDeclarationOnly": true,
     "declaration": true,

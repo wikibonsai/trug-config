@@ -1,4 +1,4 @@
-import base from './eslint.config.base.mjs';
+import base from '@wikibonsai/soil-kit/eslint';
 
 export default [
   ...base,

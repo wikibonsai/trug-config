@@ -26,7 +26,7 @@
   },
   "scripts": {
     "build": "yarn gen:defaults && rollup -c && tsc -p tsconfig.build.json",
-    "clean": "npx del dist",
+    "clean": "del dist",
     "rebuild": "yarn clean && yarn build",
     "lint": "eslint . -f ./eslint.formatter.mjs",
     "format": "eslint --config eslint.config.stylistic.mjs -f ./eslint.format.formatter.mjs ./src ./test",
@@ -42,25 +42,15 @@
     "@wikibonsai/twine-utils": "^0.0.0",
     "js-yaml": "^4.1.0"
   },
+  "resolutions": {
+    "@wikibonsai/twine-utils": "portal:../twine-utils"
+  },
   "devDependencies": {
-    "@eslint/js": "^9.15.0",
     "@rollup/plugin-commonjs": "^28.0.0",
     "@rollup/plugin-typescript": "^12.1.0",
-    "@stylistic/eslint-plugin": "^2.11.0",
     "@types/js-yaml": "^4.0.5",
-    "@types/mocha": "^10.0.0",
-    "@types/node": "^18.11.0",
-    "@types/sinon": "^17.0.3",
-    "del-cli": "^5.0.0",
-    "eslint": "^9.15.0",
-    "mocha": "^10.1.0",
-    "nyc": "^15.1.0",
-    "rollup": "^4.0.0",
-    "sinon": "^18.0.0",
-    "ts-node": "^10.9.1",
-    "tslib": "^2.6.0",
-    "typescript": "^5.0.0",
-    "typescript-eslint": "^8.15.0"
+    "@wikibonsai/soil-kit": "portal:../soil-kit",
+    "sinon": "^18.0.0"
   },
   "keywords": [
     "config",

@@ -1,4 +1,2 @@
-// the format gate's formatter: the shared summary, labeled for the format run.
-import { summaryWith } from './eslint.formatter.mjs';
-
-export default summaryWith('formatted');
+// the format gate's formatter entry, imported from soil-kit.
+export { default } from '@wikibonsai/soil-kit/formatter/format';

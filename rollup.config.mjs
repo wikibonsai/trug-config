@@ -13,7 +13,7 @@ const external = [
   ...Object.keys(pkg.dependencies || {}),
   ...Object.keys(pkg.peerDependencies || {}),
   ...Object.keys(pkg.devDependencies || {}),
-  'fs', 'path', 'url',
+  'fs', 'path',
 ];
 
 const banner = `// ${pkg.name} v${pkg.version} - ${pkg.repository.url}`;
