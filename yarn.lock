@@ -1148,9 +1148,11 @@ __metadata:
     typescript-eslint: "npm:^8.15.0"
   bin:
     del: ./bin/del.mjs
+    doc-check: ./checks/doc-check.mjs
     eslint: ./bin/eslint.mjs
     mocha: ./bin/mocha.mjs
     nyc: ./bin/nyc.mjs
+    readme-check: ./checks/readme-check.mjs
     rollup: ./bin/rollup.mjs
     ts-node: ./bin/ts-node.mjs
     tsc: ./bin/tsc.mjs

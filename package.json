@@ -33,6 +33,7 @@
     "format:fix": "eslint --config eslint.config.stylistic.mjs -f ./eslint.format.formatter.mjs ./src ./test --fix",
     "ci": "yarn verify:defaults && yarn test && yarn lint && yarn format",
     "test": "yarn clean && yarn build && nyc mocha",
+    "docs": "doc-check && readme-check",
     "gen:defaults": "ts-node src/default/generate.ts",
     "verify:defaults": "yarn gen:defaults && git diff --exit-code src/default/defaults.ts"
   },
