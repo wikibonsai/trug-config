@@ -130,10 +130,9 @@ Load a config file from the given path. Requires Node.js fs at call time (the re
 - returns: the parsed `TrugConfig`, or an empty object when the file is unreadable.
 
 ```typescript
-import { loadConfig } from '@wikibonsai/trug-config';
-import type { TrugConfig } from '@wikibonsai/trug-config';
+import * as trug from '@wikibonsai/trug-config';
 
-const config: TrugConfig = loadConfig('./config.toml');
+const config: trug.TrugConfig = trug.loadConfig('./config.toml');
 // config = {
 //   vault:   { title: 'wikibonsai', index: 'file' },
 //   semtree: { root: 'i.root' },
@@ -155,11 +154,11 @@ Parse a config string directly (fs-free; safe in browser/bundled contexts).
 - returns: the parsed `TrugConfig`. Malformed content throws; a parse error is not an empty config.
 
 ```typescript
-import { loadConfigFromString } from '@wikibonsai/trug-config';
+import * as trug from '@wikibonsai/trug-config';
 
 const content: string = '[vault]\n'
                       + 'title = "my-vault"\n';
-const config: TrugConfig = loadConfigFromString(content, '.toml');
+const config: trug.TrugConfig = trug.loadConfigFromString(content, '.toml');
 // config = {
 //   vault: { title: 'my-vault' },
 // }
@@ -196,16 +195,15 @@ Validate config values.
 | `format-values` | error | Enum validation for the `[lint]` (case, indent, bullet, col_width) and `[attr]` (engine, caml_space, caml_list) fields |
 
 ```typescript
-import { check } from '@wikibonsai/trug-config';
-import type { CheckResult } from '@wikibonsai/trug-config';
+import * as trug from '@wikibonsai/trug-config';
 
-const result: CheckResult = check(config);
+const result: trug.CheckResult = trug.check(config);
 // result = {
 //   errors:   [{ rule: 'lint-case-file', message: 'case_file "INVALID" must be one of: ...' }],
 //   warnings: [],
 // }
 
-const skipped: CheckResult = check(config, { skip: ['format-values'] });
+const skipped: trug.CheckResult = trug.check(config, { skip: ['format-values'] });
 // skipped = { errors: [], warnings: [] }
 ```
 
@@ -386,10 +384,10 @@ Default paths (fs-free, root entry):
 Default values (plain constants, generated from `default/config.toml` at build time; `yarn verify:defaults` gates drift). `DEFAULT_CONFIG_TOML` is the raw COMMENTED template text (option lists + explanations preserved) for planting a fresh user config; the parsed constants are its values, and a spec pins that the two can never skew:
 
 ```typescript
-import { DEFAULT_CONFIG_TOML, DEFAULT_CONFIG, DEFAULT_VAULT, DEFAULT_SEMTREE, DEFAULT_ATTR, DEFAULT_LINT } from '@wikibonsai/trug-config';
+import * as trug from '@wikibonsai/trug-config';
 
-DEFAULT_VAULT.title;        // 'wikibonsai'
-DEFAULT_SEMTREE.root;       // 'i.root'
-DEFAULT_ATTR.engine;        // 'caml'
-DEFAULT_LINT.indent_size;   // 2
+trug.DEFAULT_VAULT.title;        // 'wikibonsai'
+trug.DEFAULT_SEMTREE.root;       // 'i.root'
+trug.DEFAULT_ATTR.engine;        // 'caml'
+trug.DEFAULT_LINT.indent_size;   // 2
 ```
