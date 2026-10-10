@@ -1147,15 +1147,19 @@ __metadata:
     typescript: "npm:^5.0.0"
     typescript-eslint: "npm:^8.15.0"
   bin:
-    del: ./bin/del.mjs
-    doc-check: ./checks/doc-check.mjs
-    eslint: ./bin/eslint.mjs
-    mocha: ./bin/mocha.mjs
-    nyc: ./bin/nyc.mjs
-    readme-check: ./checks/readme-check.mjs
-    rollup: ./bin/rollup.mjs
-    ts-node: ./bin/ts-node.mjs
-    tsc: ./bin/tsc.mjs
+    before-spec: ./scripts/custom/before-spec.mjs
+    check-strings: ./scripts/custom/strings.mjs
+    complexity: ./scripts/custom/complexity.mjs
+    del: ./scripts/bin/del.mjs
+    doc-check: ./scripts/custom/doc-check.mjs
+    eslint: ./scripts/bin/eslint.mjs
+    mocha: ./scripts/bin/mocha.mjs
+    nyc: ./scripts/bin/nyc.mjs
+    readme-check: ./scripts/custom/readme-check.mjs
+    rollup: ./scripts/bin/rollup.mjs
+    ts-node: ./scripts/bin/ts-node.mjs
+    tsc: ./scripts/bin/tsc.mjs
+    type-placement: ./scripts/custom/type-placement.mjs
   languageName: node
   linkType: soft
 
