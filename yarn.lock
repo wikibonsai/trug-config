@@ -1150,12 +1150,15 @@ __metadata:
     before-spec: ./scripts/custom/before-spec.mjs
     check-strings: ./scripts/custom/strings.mjs
     complexity: ./scripts/custom/complexity.mjs
+    contrib: ./scripts/custom/contrib.mjs
     del: ./scripts/bin/del.mjs
-    doc-check: ./scripts/custom/doc-check.mjs
+    doc: ./scripts/custom/doc.mjs
     eslint: ./scripts/bin/eslint.mjs
+    feat: ./scripts/custom/feat.mjs
     mocha: ./scripts/bin/mocha.mjs
     nyc: ./scripts/bin/nyc.mjs
-    readme-check: ./scripts/custom/readme-check.mjs
+    readme: ./scripts/custom/readme.mjs
+    ref: ./scripts/custom/ref.mjs
     rollup: ./scripts/bin/rollup.mjs
     ts-node: ./scripts/bin/ts-node.mjs
     tsc: ./scripts/bin/tsc.mjs
