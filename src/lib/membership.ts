@@ -23,7 +23,7 @@ function normalize(p: string): string {
 /** A glob (`*` one segment, `**` across segments, `?` one char) as an anchored RegExp. */
 function globToRegExp(glob: string): RegExp {
   let re: string = '';
-  for (let i = 0; i < glob.length; i++) {
+  for (let i: number = 0; i < glob.length; i++) {
     const c: string = glob[i];
     if (c === '*') {
       if (glob[i + 1] === '*') {
