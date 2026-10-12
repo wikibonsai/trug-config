@@ -31,6 +31,7 @@ import type { TrugConfig, ConfigObj } from '../src/index';
 
 
 describe('schema enum lists (single source; union types derive from these)', () => {
+
   it('expose the canonical option values', () => {
     assert.deepStrictEqual([...ENGINES], ['caml', 'yaml']);
     assert.deepStrictEqual([...CAML_SPACES], ['pretty', 'pad', 'none']);
@@ -38,12 +39,14 @@ describe('schema enum lists (single source; union types derive from these)', () 
     assert.deepStrictEqual([...MKDN_BULLETS], ['dash', 'asterisk', 'plus', 'none']);
     assert.deepStrictEqual([...INDENT_KINDS], ['space', 'tab']);
   });
+
 });
 
 
 describe('accessors', () => {
 
   describe('getAttrEngine', () => {
+
     it('defaults to caml (absent / unknown)', () => {
       assert.strictEqual(getAttrEngine({}), 'caml');
       assert.strictEqual(getAttrEngine({ attr: { engine: 'json' as any } }), 'caml');
@@ -51,9 +54,11 @@ describe('accessors', () => {
     it('reads yaml when set', () => {
       assert.strictEqual(getAttrEngine({ attr: { engine: 'yaml' } }), 'yaml');
     });
+
   });
 
   describe('getCamlFormat', () => {
+
     it('defaults (pretty / prefix true / mkdn)', () => {
       assert.deepStrictEqual(getCamlFormat({}), { space: 'pretty', prefix: true, list: 'mkdn' });
     });
@@ -64,18 +69,22 @@ describe('accessors', () => {
     it('enum-guards an invalid space back to pretty', () => {
       assert.strictEqual(getCamlFormat({ attr: { caml_space: 'loose' as any } }).space, 'pretty');
     });
+
   });
 
   describe('getSemtreeRoot', () => {
+
     it('defaults to i.root', () => {
       assert.strictEqual(getSemtreeRoot({}), 'i.root');
     });
     it('reads the configured root', () => {
       assert.strictEqual(getSemtreeRoot({ semtree: { root: 'i.bonsai' } }), 'i.bonsai');
     });
+
   });
 
   describe('getVaultScope', () => {
+
     it('defaults to empty arrays', () => {
       assert.deepStrictEqual(getVaultScope({}), { include: [], exclude: [] });
     });
@@ -83,9 +92,11 @@ describe('accessors', () => {
       const config: TrugConfig = { vault: { include: ['keep.md'], exclude: ['drafts', 2 as any] } };
       assert.deepStrictEqual(getVaultScope(config), { include: ['keep.md'], exclude: ['drafts'] });
     });
+
   });
 
   describe('getSemtreeScope', () => {
+
     it('defaults to empty arrays', () => {
       assert.deepStrictEqual(getSemtreeScope({}), { include: [], exclude: [] });
     });
@@ -93,6 +104,7 @@ describe('accessors', () => {
       const config: TrugConfig = { semtree: { include: ['a', 'b'], exclude: ['x', 2 as any] } };
       assert.deepStrictEqual(getSemtreeScope(config), { include: ['a', 'b'], exclude: ['x'] });
     });
+
   });
 
   describe('getSemtreeRoles', () => {
@@ -113,6 +125,7 @@ describe('accessors', () => {
   });
 
   describe('getBulletChar', () => {
+
     it('maps the lint bullet name to its char; defaults to dash', () => {
       assert.strictEqual(getBulletChar({}), '-');
       assert.strictEqual(getBulletChar({ lint: { mkdn_bullet: 'dash' } }), '-');
@@ -120,9 +133,11 @@ describe('accessors', () => {
       assert.strictEqual(getBulletChar({ lint: { mkdn_bullet: 'plus' } }), '+');
       assert.strictEqual(getBulletChar({ lint: { mkdn_bullet: 'none' } }), '');
     });
+
   });
 
   describe('getJotFormat', () => {
+
     it('defaults: target inbox, inbox _jot, no prefix, bullet from lint (dash), pad on', () => {
       assert.deepStrictEqual(getJotFormat({}), { target: 'inbox', inbox: '_jot', prefix: '', bullet: '-', pad: true });
     });
@@ -138,9 +153,11 @@ describe('accessors', () => {
       assert.strictEqual(getJotFormat({ jot: { target: 'daily-note' } }).target, 'daily-note');
       assert.strictEqual(getJotFormat({ jot: { target: 'bogus' as never } }).target, 'inbox');
     });
+
   });
 
   describe('getHeaderFormat', () => {
+
     it('defaults to html-id', () => {
       assert.strictEqual(getHeaderFormat({}), 'html-id');
       assert.strictEqual(getHeaderFormat({ lint: { case_header: 'kebab-case' } }), 'html-id');
@@ -148,9 +165,11 @@ describe('accessors', () => {
     it('Title Case header preserves the markdown text', () => {
       assert.strictEqual(getHeaderFormat({ lint: { case_header: 'Title Case' } }), 'Markdown Text');
     });
+
   });
 
   describe('section field editors', () => {
+
     it('readField returns the value or empty string, coercing scalars', () => {
       assert.strictEqual(readField({ vault: { title: 'T' } }, 'vault', 'title'), 'T');
       assert.strictEqual(readField({ semtree: { root: 2 } }, 'semtree', 'root'), '2');
@@ -217,6 +236,7 @@ describe('accessors', () => {
       assert.strictEqual('exclude' in config.vault, false);
       assert.strictEqual(config.vault.name, 'v');   // sibling keys untouched
     });
+
   });
 
 });
