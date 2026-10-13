@@ -50,7 +50,7 @@
     "@rollup/plugin-commonjs": "^28.0.0",
     "@rollup/plugin-typescript": "^12.1.0",
     "@types/js-yaml": "^4.0.5",
-    "@wikibonsai/soil-kit": "portal:../soil-kit",
+    "@wikibonsai/soil-kit": "portal:../soil-kit/ts",
     "sinon": "^18.0.0",
     "tslib": "^2.6.0",
     "typescript": "^5.0.0"
