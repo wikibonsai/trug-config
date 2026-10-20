@@ -5,8 +5,8 @@
  */
 import assert from 'node:assert/strict';
 
-import { isVaultMember, filterVaultMembers } from '../src/index';
-import type { VaultScope } from '../src/index';
+import { isVaultMember, filterVaultMembers, isConfigFile } from '../../src/index';
+import type { VaultScope } from '../../src/index';
 
 const EMPTY: VaultScope = { include: [], exclude: [] };
 
@@ -115,6 +115,28 @@ describe('filterVaultMembers', () => {
     const scope: VaultScope = { include: [], exclude: ['drafts'] };
     const out: Record<string, string> = filterVaultMembers(FILES, '/vault/', scope);
     assert.deepEqual(Object.keys(out), ['/vault/a.md']);
+  });
+
+});
+
+describe('isConfigFile', () => {
+
+  it('matches the garden config files at the vault root or nested', () => {
+    assert.equal(isConfigFile('config.toml'), true);
+    assert.equal(isConfigFile('/vault/config.toml'), true);
+    assert.equal(isConfigFile('/vault/t.doc.toml'), true);
+    assert.equal(isConfigFile('/vault/t.attr.toml'), true);
+  });
+
+  it('does not match notes, lookalikes, or partial names', () => {
+    assert.equal(isConfigFile('/vault/note.md'), false);
+    assert.equal(isConfigFile('/vault/myconfig.toml'), false);
+    assert.equal(isConfigFile('/vault/t.toml'), false);
+    assert.equal(isConfigFile('/vault/config.toml.md'), false);
+  });
+
+  it('normalizes separators (windows paths match too)', () => {
+    assert.equal(isConfigFile('C:\\vault\\config.toml'), true);
   });
 
 });

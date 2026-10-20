@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {
   check,
   validateFormatValues,
-} from '../src/index';
+} from '../../src/index';
 
-import type { CheckResult, TrugConfig } from '../src/index';
+import type { CheckResult, TrugConfig } from '../../src/index';
 
 
 describe('validate', () => {
@@ -22,7 +22,7 @@ describe('validate', () => {
           col_width: 80,
           mkdn_bullet: 'dash',
         },
-        attr: { engine: 'caml', caml_space: 'pretty' },
+        attr: { engine: 'caml', caml: { space: 'pretty' } },
       };
       const result: CheckResult = validateFormatValues(config);
       assert.strictEqual(result.errors.length, 0);
@@ -89,15 +89,15 @@ describe('validate', () => {
       assert.strictEqual(result.errors[0].rule, 'attr-engine');
     });
 
-    it('invalid attr.caml_space', () => {
-      const config: TrugConfig = { attr: { caml_space: 'loose' as any } };
+    it('invalid attr.caml.space', () => {
+      const config: TrugConfig = { attr: { caml: { space: 'loose' as any } } };
       const result: CheckResult = validateFormatValues(config);
       assert.strictEqual(result.errors.length, 1);
       assert.strictEqual(result.errors[0].rule, 'attr-caml-space');
     });
 
-    it('invalid attr.caml_list', () => {
-      const config: TrugConfig = { attr: { caml_list: 'bullets' as any } };
+    it('invalid attr.caml.list', () => {
+      const config: TrugConfig = { attr: { caml: { list: 'bullets' as any } } };
       const result: CheckResult = validateFormatValues(config);
       assert.strictEqual(result.errors.length, 1);
       assert.strictEqual(result.errors[0].rule, 'attr-caml-list');

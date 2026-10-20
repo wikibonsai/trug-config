@@ -7,6 +7,10 @@ import type * as twine from '@wikibonsai/twine-utils';
 
 // vault
 
+/** Index storage mode. */
+export const INDEX_MODES = ['file', 'cache', 'db'] as const;
+export type IndexMode = typeof INDEX_MODES[number];
+
 /** Vault identity + membership. `include`/`exclude` filter which files enter processing
  *  (caudex ingestion etc.) — Jekyll-style: glob or exact, and `include` re-admits a file an
  *  `exclude` (or a default rule) would otherwise drop. */
@@ -14,7 +18,7 @@ export interface VaultConfig {
   name?: string;
   include?: string[];
   exclude?: string[];
-  index?: 'file' | 'cache' | 'db';
+  index?: IndexMode;
 }
 
 // jot
@@ -76,17 +80,21 @@ export type CamlSpace = typeof CAML_SPACES[number];
 export const CAML_LISTS = ['mkdn', 'comma'] as const;
 export type CamlList = typeof CAML_LISTS[number];
 
+/** CAML line style, config `[attr.caml]`: the colon prefix + whitespace + list style. */
+export interface CamlConfig {
+  prefix?: boolean;
+  space?: CamlSpace;
+  list?: CamlList;
+}
+
 /**
  * Attribute serialization, config `[attr]`. How a vault's attributes are written:
- * which engine, and (caml-only) the colon prefix + whitespace + list style.
- * caml_prefix/caml_space/caml_list are engine-specific style, kept with `engine`
- * since they are meaningless under yaml.
+ * which engine, and (caml-only) the `[attr.caml]` style sub-table — engine-specific
+ * style nested under its engine's name, meaningless under yaml.
  */
 export interface AttrConfig {
   engine?: AttrEngine;
-  caml_prefix?: boolean;
-  caml_space?: CamlSpace;
-  caml_list?: CamlList;
+  caml?: CamlConfig;
 }
 
 /**

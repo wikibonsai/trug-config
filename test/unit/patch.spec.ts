@@ -14,8 +14,8 @@
  */
 import assert from 'node:assert/strict';
 
-import { loadConfigFromString } from '../src/lib/load';
-import { patchConfigString } from '../src/lib/patch';
+import { loadConfigFromString } from '../../src/lib/load';
+import { patchConfigString } from '../../src/lib/patch';
 
 const FIXTURE = `#
 # config

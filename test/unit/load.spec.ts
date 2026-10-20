@@ -15,9 +15,9 @@ import {
   DEFAULT_SEMTREE,
   DEFAULT_ATTR,
   DEFAULT_LINT,
-} from '../src/index';
+} from '../../src/index';
 
-import type { TrugConfig } from '../src/index';
+import type { TrugConfig } from '../../src/index';
 
 
 describe('load', () => {
@@ -42,7 +42,7 @@ describe('load', () => {
 
     it('[TODO] scratchpad lines stay in the source but are stripped from both artifacts', () => {
       // the source config.toml keeps the work-in-progress lines (a local scratchpad)...
-      const sourcePath: string = path.join(__dirname, '../src/default/config.toml');
+      const sourcePath: string = path.join(__dirname, '../../src/default/config.toml');
       assert.match(fs.readFileSync(sourcePath, 'utf8'), /\[TODO\]/);
       // ...but neither generated artifact carries them: not the planting template...
       assert.doesNotMatch(DEFAULT_CONFIG_TOML, /\[TODO\]/);
@@ -67,11 +67,11 @@ describe('load', () => {
       assert.strictEqual(DEFAULT_SEMTREE.root, 'i.root');
     });
 
-    it('DEFAULT_ATTR (serialization)', () => {
+    it('DEFAULT_ATTR (serialization; caml style nested)', () => {
       assert.strictEqual(DEFAULT_ATTR.engine, 'caml');
-      assert.strictEqual(DEFAULT_ATTR.caml_prefix, true);
-      assert.strictEqual(DEFAULT_ATTR.caml_space, 'pretty');
-      assert.strictEqual(DEFAULT_ATTR.caml_list, 'mkdn');
+      assert.strictEqual(DEFAULT_ATTR.caml?.prefix, true);
+      assert.strictEqual(DEFAULT_ATTR.caml?.space, 'pretty');
+      assert.strictEqual(DEFAULT_ATTR.caml?.list, 'mkdn');
     });
 
     it('DEFAULT_LINT (formatting + checks)', () => {
@@ -112,17 +112,18 @@ describe('load', () => {
         assert.deepStrictEqual(config.semtree?.exclude, ['i.draft', 'i.archive']);
       });
 
-      it('parses attr section (serialization)', () => {
+      it('parses attr section (serialization; caml style nests under [attr.caml])', () => {
         const content: string = '[attr]\n'
                       + 'engine = "yaml"\n'
-                      + 'caml_prefix = false\n'
-                      + 'caml_space = "pad"\n'
-                      + 'caml_list = "comma"\n';
+                      + '[attr.caml]\n'
+                      + 'prefix = false\n'
+                      + 'space = "pad"\n'
+                      + 'list = "comma"\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
         assert.strictEqual(config.attr?.engine, 'yaml');
-        assert.strictEqual(config.attr?.caml_prefix, false);
-        assert.strictEqual(config.attr?.caml_space, 'pad');
-        assert.strictEqual(config.attr?.caml_list, 'comma');
+        assert.strictEqual(config.attr?.caml?.prefix, false);
+        assert.strictEqual(config.attr?.caml?.space, 'pad');
+        assert.strictEqual(config.attr?.caml?.list, 'comma');
       });
 
       it('parses lint section', () => {
@@ -182,13 +183,14 @@ describe('load', () => {
       it('parses attr + lint sections', () => {
         const content: string = 'attr:\n'
                       + '  engine: yaml\n'
-                      + '  caml_space: pad\n'
+                      + '  caml:\n'
+                      + '    space: pad\n'
                       + 'lint:\n'
                       + '  case_file: snake_case\n'
                       + '  indent_size: 4\n';
         const config: TrugConfig = loadConfigFromString(content, '.yaml');
         assert.strictEqual(config.attr?.engine, 'yaml');
-        assert.strictEqual(config.attr?.caml_space, 'pad');
+        assert.strictEqual(config.attr?.caml?.space, 'pad');
         assert.strictEqual(config.lint?.case_file, 'snake_case');
         assert.strictEqual(config.lint?.indent_size, 4);
       });
@@ -222,7 +224,7 @@ describe('load', () => {
 
     it('defaults module does not import fs', () => {
       const defaultsSrc: string = fs.readFileSync(
-        path.join(__dirname, '..', 'src', 'lib', 'defaults.ts'),
+        path.join(__dirname, '..', '..', 'src', 'lib', 'defaults.ts'),
         'utf8',
       );
       assert.ok(!defaultsSrc.includes('import fs'), 'defaults.ts should not import fs');
@@ -281,7 +283,7 @@ describe('load', () => {
 
     it('main entry source does not import fs', () => {
       const indexSrc: string = fs.readFileSync(
-        path.join(__dirname, '..', 'src', 'index.ts'), 'utf8',
+        path.join(__dirname, '..', '..', 'src', 'index.ts'), 'utf8',
       );
       assert.ok(!indexSrc.includes("from 'fs'"), 'index.ts should not import fs');
       assert.ok(!indexSrc.includes("require('fs')"), 'index.ts should not require fs');
@@ -289,7 +291,7 @@ describe('load', () => {
 
     it('main entry source does not import defaults-node', () => {
       const indexSrc: string = fs.readFileSync(
-        path.join(__dirname, '..', 'src', 'index.ts'), 'utf8',
+        path.join(__dirname, '..', '..', 'src', 'index.ts'), 'utf8',
       );
       assert.ok(!indexSrc.includes('defaults-node'), 'index.ts should not reference defaults-node');
     });

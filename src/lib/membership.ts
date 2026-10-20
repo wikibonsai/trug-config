@@ -63,6 +63,14 @@ export function isVaultMember(path: string, scope: VaultScope): boolean {
   return true;
 }
 
+/** Is this path one of the garden's CONFIG files — `config.toml` or an almanac type
+ *  manifest (`t.doc.toml` / `t.attr.toml`)? Consumers route a config file's disk change
+ *  to a config RELOAD instead of the .md index; trug-config owns the naming, so the
+ *  predicate lives here. */
+export function isConfigFile(path: string): boolean {
+  return /(?:^|\/)(?:config|t\.[a-z]+)\.toml$/.test(normalize(path));
+}
+
 /** Filter an absolute-path→value map to vault members: each key is relativized against
  *  `root` for matching (keys are returned unchanged). Works for any value type (content
  *  strings, mtimes) so one tested relativizer serves every per-file map. An empty scope is

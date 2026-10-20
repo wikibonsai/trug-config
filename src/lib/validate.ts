@@ -2,8 +2,8 @@
 
 import * as twine from '@wikibonsai/twine-utils';
 
-import type { TrugConfig, LintConfig, AttrConfig, JotConfig } from './types';
-import { ENGINES, CAML_SPACES, CAML_LISTS, MKDN_BULLETS, INDENT_KINDS, JOT_TARGETS } from './types';
+import type { TrugConfig, LintConfig, AttrConfig, JotConfig, VaultConfig } from './types';
+import { ENGINES, CAML_SPACES, CAML_LISTS, MKDN_BULLETS, INDENT_KINDS, JOT_TARGETS, INDEX_MODES } from './types';
 
 
 export interface CheckMessage {
@@ -40,6 +40,7 @@ const VALID_ENGINE: readonly string[] = ENGINES;
 const VALID_CAML_SPACE: readonly string[] = CAML_SPACES;
 const VALID_CAML_LIST: readonly string[] = CAML_LISTS;
 const VALID_JOT_TARGET: readonly string[] = JOT_TARGETS;
+const VALID_INDEX_MODE: readonly string[] = INDEX_MODES;
 
 /**
  * Validate [lint] + [attr] values are within allowed enums.
@@ -49,6 +50,16 @@ export function validateFormatValues(config: TrugConfig): CheckResult {
   const result: CheckResult = empty();
   const lint: LintConfig | undefined = config.lint;
   const attr: AttrConfig | undefined = config.attr;
+  const vault: VaultConfig | undefined = config.vault;
+
+  if (vault) {
+    if (vault.index !== undefined && !VALID_INDEX_MODE.includes(vault.index)) {
+      result.errors.push({
+        rule: 'vault-index',
+        message: `index "${vault.index}" must be one of: ${VALID_INDEX_MODE.join(', ')}`,
+      });
+    }
+  }
 
   if (lint) {
     if (lint.case_file !== undefined && !VALID_CASE.includes(lint.case_file)) {
@@ -96,16 +107,16 @@ export function validateFormatValues(config: TrugConfig): CheckResult {
         message: `engine "${attr.engine}" must be one of: ${VALID_ENGINE.join(', ')}`,
       });
     }
-    if (attr.caml_space !== undefined && !VALID_CAML_SPACE.includes(attr.caml_space)) {
+    if (attr.caml?.space !== undefined && !VALID_CAML_SPACE.includes(attr.caml.space)) {
       result.errors.push({
         rule: 'attr-caml-space',
-        message: `caml_space "${attr.caml_space}" must be one of: ${VALID_CAML_SPACE.join(', ')}`,
+        message: `caml.space "${attr.caml.space}" must be one of: ${VALID_CAML_SPACE.join(', ')}`,
       });
     }
-    if (attr.caml_list !== undefined && !VALID_CAML_LIST.includes(attr.caml_list)) {
+    if (attr.caml?.list !== undefined && !VALID_CAML_LIST.includes(attr.caml.list)) {
       result.errors.push({
         rule: 'attr-caml-list',
-        message: `caml_list "${attr.caml_list}" must be one of: ${VALID_CAML_LIST.join(', ')}`,
+        message: `caml.list "${attr.caml.list}" must be one of: ${VALID_CAML_LIST.join(', ')}`,
       });
     }
   }

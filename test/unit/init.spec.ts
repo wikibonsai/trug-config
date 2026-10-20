@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { parseRegistry } from '../src/index';
-import type { RegistryEntry } from '../src/index';
+import { parseRegistry } from '../../src/index';
+import type { RegistryEntry } from '../../src/index';
 
 
 describe('parseRegistry', () => {

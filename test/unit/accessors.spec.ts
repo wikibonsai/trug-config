@@ -16,6 +16,8 @@ import {
   setSubField,
   readFieldBool,
   setFieldBool,
+  readSubFieldBool,
+  setSubFieldBool,
   readFieldNumber,
   setFieldNumber,
   readFieldList,
@@ -25,9 +27,9 @@ import {
   CAML_LISTS,
   MKDN_BULLETS,
   INDENT_KINDS,
-} from '../src/index';
+} from '../../src/index';
 
-import type { TrugConfig, ConfigObj } from '../src/index';
+import type { TrugConfig, ConfigObj } from '../../src/index';
 
 
 describe('schema enum lists (single source; union types derive from these)', () => {
@@ -62,12 +64,12 @@ describe('accessors', () => {
     it('defaults (pretty / prefix true / mkdn)', () => {
       assert.deepStrictEqual(getCamlFormat({}), { space: 'pretty', prefix: true, list: 'mkdn' });
     });
-    it('reads set values', () => {
-      const config: TrugConfig = { attr: { caml_space: 'pad', caml_prefix: false, caml_list: 'comma' } };
+    it('reads set values ([attr.caml] nested)', () => {
+      const config: TrugConfig = { attr: { caml: { space: 'pad', prefix: false, list: 'comma' } } };
       assert.deepStrictEqual(getCamlFormat(config), { space: 'pad', prefix: false, list: 'comma' });
     });
     it('enum-guards an invalid space back to pretty', () => {
-      assert.strictEqual(getCamlFormat({ attr: { caml_space: 'loose' as any } }).space, 'pretty');
+      assert.strictEqual(getCamlFormat({ attr: { caml: { space: 'loose' as any } } }).space, 'pretty');
     });
 
   });
@@ -179,10 +181,10 @@ describe('accessors', () => {
       const config: ConfigObj = {};
       setField(config, 'lint', 'mkdn_bullet', 'asterisk');
       assert.strictEqual(config.lint.mkdn_bullet, 'asterisk');
-      const config2: ConfigObj = { attr: { engine: 'caml', caml_space: 'pretty' } };
+      const config2: ConfigObj = { attr: { engine: 'caml', caml: { space: 'pretty' } } };
       setField(config2, 'attr', 'engine', '');
       assert.strictEqual('engine' in config2.attr, false);
-      assert.strictEqual(config2.attr.caml_space, 'pretty');
+      assert.strictEqual(config2.attr.caml.space, 'pretty');
     });
     it('readSubField reads a nested [section.sub].key, coercing scalars, else empty string', () => {
       assert.strictEqual(readSubField({ semtree: { roles: { branch: 'map' } } }, 'semtree', 'roles', 'branch'), 'map');
@@ -207,11 +209,20 @@ describe('accessors', () => {
       assert.strictEqual(config2.semtree.root, 'i.root');
     });
     it('readFieldBool / setFieldBool preserve real booleans', () => {
-      assert.strictEqual(readFieldBool({ attr: { caml_prefix: false } }, 'attr', 'caml_prefix', true), false);
-      assert.strictEqual(readFieldBool({ attr: {} }, 'attr', 'caml_prefix', true), true);
+      assert.strictEqual(readFieldBool({ jot: { bullet: false } }, 'jot', 'bullet', true), false);
+      assert.strictEqual(readFieldBool({ jot: {} }, 'jot', 'bullet', true), true);
       const config: ConfigObj = {};
-      setFieldBool(config, 'attr', 'caml_prefix', false);
-      assert.strictEqual(config.attr.caml_prefix, false);
+      setFieldBool(config, 'jot', 'bullet', false);
+      assert.strictEqual(config.jot.bullet, false);
+    });
+    it('readSubFieldBool / setSubFieldBool preserve real booleans on a nested sub-table', () => {
+      assert.strictEqual(readSubFieldBool({ attr: { caml: { prefix: false } } }, 'attr', 'caml', 'prefix', true), false);
+      assert.strictEqual(readSubFieldBool({ attr: { caml: {} } }, 'attr', 'caml', 'prefix', true), true);
+      assert.strictEqual(readSubFieldBool({ attr: {} }, 'attr', 'caml', 'prefix', true), true);
+      assert.strictEqual(readSubFieldBool({}, 'attr', 'caml', 'prefix', true), true);
+      const config: ConfigObj = {};
+      setSubFieldBool(config, 'attr', 'caml', 'prefix', false);
+      assert.strictEqual(config.attr.caml.prefix, false);
     });
     it('readFieldNumber / setFieldNumber preserve numbers, fall back on non-numeric', () => {
       assert.strictEqual(readFieldNumber({ lint: { indent_size: 4 } }, 'lint', 'indent_size', 2), 4);

@@ -3,10 +3,10 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 
-import { loadConfigFromString, validateFormatValues } from '../src/index';
-import { loadConfig } from '../src/index';
+import { loadConfigFromString, validateFormatValues } from '../../src/index';
+import { loadConfig } from '../../src/index';
 
-import type { CheckResult, TrugConfig } from '../src/index';
+import type { CheckResult, TrugConfig } from '../../src/index';
 
 
 // failure tier: every error branch gets a test that forces it.
@@ -89,7 +89,7 @@ describe('failure', () => {
         },
         attr: {
           engine: 'json' as any,
-          caml_space: 'loose' as any,
+          caml: { space: 'loose' as any },
         },
       };
       const result: CheckResult = validateFormatValues(config);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   dumpConfigToString,
   loadConfigFromString,
-} from '../src/index';
+} from '../../src/index';
 
 
 describe('dump', () => {

@@ -18,14 +18,14 @@ export interface CamlFormat {
   list: CamlList;
 }
 
-/** `[attr].caml_space` / `caml_prefix` / `caml_list` → the CAML write shape. */
+/** `[attr.caml]` (space / prefix / list) → the CAML write shape. */
 export function getCamlFormat(config: TrugConfig): CamlFormat {
-  const attr: TrugConfig['attr'] = config.attr;
-  const space: unknown = attr?.caml_space;
+  const caml: NonNullable<TrugConfig['attr']>['caml'] = config.attr?.caml;
+  const space: unknown = caml?.space;
   return {
     space: (space === 'pretty' || space === 'pad' || space === 'none') ? space : 'pretty',
-    prefix: attr?.caml_prefix !== false,
-    list: attr?.caml_list === 'comma' ? 'comma' : 'mkdn',
+    prefix: caml?.prefix !== false,
+    list: caml?.list === 'comma' ? 'comma' : 'mkdn',
   };
 }
 
@@ -148,6 +148,19 @@ export function setSubField(config: ConfigObj, section: string, sub: string, key
     }
     return;
   }
+  ensureSubSection(config, section, sub)[key] = value;
+}
+
+/** Read a boolean nested `[section.sub].key`, falling back when absent (real booleans). */
+export function readSubFieldBool(config: ConfigObj, section: string, sub: string, key: string, fallback: boolean): boolean {
+  const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
+  const ss: ConfigObj | undefined = s ? (s[sub] as ConfigObj | undefined) : undefined;
+  const v: unknown = ss ? ss[key] : undefined;
+  return typeof v === 'boolean' ? v : fallback;
+}
+
+/** Set a boolean nested `[section.sub].key`. */
+export function setSubFieldBool(config: ConfigObj, section: string, sub: string, key: string, value: boolean): void {
   ensureSubSection(config, section, sub)[key] = value;
 }
 

@@ -51,6 +51,8 @@ export {
   setSubField,
   readFieldBool,
   setFieldBool,
+  readSubFieldBool,
+  setSubFieldBool,
   readFieldNumber,
   setFieldNumber,
   readFieldList,
@@ -71,6 +73,7 @@ export {
   MKDN_BULLETS,
   INDENT_KINDS,
   JOT_TARGETS,
+  INDEX_MODES,
 } from './lib/types';
 
 export type {
@@ -85,6 +88,7 @@ export type {
   SemTreeConfig,
   AttrConfig,
   AttrEngine,
+  CamlConfig,
   ParseOpts,
   CamlSpace,
   CamlList,
@@ -93,10 +97,11 @@ export type {
   IndentKind,
   JotConfig,
   JotTarget,
+  IndexMode,
 } from './lib/types';
 
 // vault membership: which files enter processing (Jekyll-style include/exclude)
-export { isVaultMember, filterVaultMembers } from './lib/membership';
+export { isVaultMember, filterVaultMembers, isConfigFile } from './lib/membership';
 export type { VaultScope } from './lib/membership';
 
 // starter-registry parsing (tendr init / garden-init): fs-free, browser-safe
