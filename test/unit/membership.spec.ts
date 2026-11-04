@@ -5,8 +5,8 @@
  */
 import assert from 'node:assert/strict';
 
-import { isVaultMember, filterVaultMembers, isConfigFile } from '../../src/index';
-import type { VaultScope } from '../../src/index';
+import { isVaultMember, filterVaultMembers, filterChangeSet, isConfigFile } from '../../src/index';
+import type { ChangeSet, VaultScope } from '../../src/index';
 
 const EMPTY: VaultScope = { include: [], exclude: [] };
 
@@ -137,6 +137,43 @@ describe('isConfigFile', () => {
 
   it('normalizes separators (windows paths match too)', () => {
     assert.equal(isConfigFile('C:\\vault\\config.toml'), true);
+  });
+
+});
+
+describe('filterChangeSet', () => {
+
+  // happy path
+
+  it('drops excluded paths from every arm of the set', () => {
+    const scope: VaultScope = { include: [], exclude: ['drafts'] };
+    assert.deepStrictEqual(
+      filterChangeSet({
+        added: ['/vault/a.md', '/vault/drafts/new.md'],
+        changed: ['/vault/drafts/edit.md', '/vault/b.md'],
+        removed: ['/vault/drafts/gone.md', '/vault/c.md'],
+      }, '/vault', scope),
+      { added: ['/vault/a.md'], changed: ['/vault/b.md'], removed: ['/vault/c.md'] });
+  });
+
+  // edges
+
+  it('an empty scope passes everything through', () => {
+    const set: ChangeSet = { added: ['/vault/a.md'], changed: [], removed: [] };
+    assert.deepStrictEqual(filterChangeSet(set, '/vault', EMPTY), set);
+  });
+
+  it('include re-admits an excluded path, as the scan does', () => {
+    const scope: VaultScope = { include: ['drafts/keep.md'], exclude: ['drafts'] };
+    assert.deepStrictEqual(
+      filterChangeSet({ added: ['/vault/drafts/keep.md', '/vault/drafts/no.md'], changed: [], removed: [] }, '/vault', scope),
+      { added: ['/vault/drafts/keep.md'], changed: [], removed: [] });
+  });
+
+  it('an empty set stays empty', () => {
+    const scope: VaultScope = { include: [], exclude: ['drafts'] };
+    const set: ChangeSet = { added: [], changed: [], removed: [] };
+    assert.deepStrictEqual(filterChangeSet(set, '/vault', scope), set);
   });
 
 });

@@ -101,8 +101,8 @@ export type {
 } from './lib/types';
 
 // vault membership: which files enter processing (Jekyll-style include/exclude)
-export { isVaultMember, filterVaultMembers, isConfigFile } from './lib/membership';
-export type { VaultScope } from './lib/membership';
+export { isVaultMember, filterVaultMembers, filterChangeSet, isConfigFile } from './lib/membership';
+export type { ChangeSet, VaultScope } from './lib/membership';
 
 // starter-registry parsing (tendr init / garden-init): fs-free, browser-safe
 export { parseRegistry } from './lib/init';

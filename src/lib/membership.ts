@@ -90,3 +90,22 @@ export function filterVaultMembers<T>(
   }
   return out;
 }
+
+/** Paths that changed on disk, by kind of change. */
+export interface ChangeSet {
+  added: string[];
+  changed: string[];
+  removed: string[];
+}
+
+/** Filter a ChangeSet to vault members, so a change journal passes the same gate as the
+ *  scan: without it an excluded file's change leaks into the index. */
+export function filterChangeSet(set: ChangeSet, root: string, scope: VaultScope): ChangeSet {
+  const keep = (paths: string[]): string[] =>
+    Object.keys(filterVaultMembers(
+      Object.fromEntries(paths.map((p: string): [string, number] => [p, 0])),
+      root,
+      scope,
+    ));
+  return { added: keep(set.added), changed: keep(set.changed), removed: keep(set.removed) };
+}
