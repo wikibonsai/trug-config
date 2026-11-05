@@ -79,8 +79,8 @@ General markdown formatting the linter enforces, plus quality checks. `case_*` a
 - **`case_file`**: filename casing. `"Title Case"`, `"lower case"`, `"kebab-case"`, or `"snake_case"`. Defaults to `"kebab-case"`.
 - **`case_header`**: header-anchor casing. Same options as `case_file`. Defaults to `"kebab-case"`.
 - **`mkdn_bullet`**: markdown bullet style. `"dash"`, `"asterisk"`, `"plus"`, or `"none"`. Defaults to `"dash"`.
-- **`indent_kind`**: indentation character. `"space"` or `"tab"`. Defaults to `"space"`.
-- **`indent_size`**: indentation width. Positive integer, defaults to `2`.
+- **`indent_kind`**: indentation character. `"space"` or `"tab"`. One tab is always one level. Defaults to `"space"`.
+- **`indent_size`**: spaces per level. Positive integer, defaults to `2`. It does not apply when `indent_kind` is `"tab"`.
 - **`col_width`**: max line length. Positive integer. (check only)
 - **`strict`** / **`spell`** / **`grammar`**: quality-check toggles. Booleans. (check only)
 

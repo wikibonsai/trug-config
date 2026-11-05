@@ -25,8 +25,8 @@ exclude     = [
 [lint]
 case_file   = "kebab-case"   # "none" | "Title Case" | "lower case" | "kebab-case" | "snake_case" (for more see https://github.com/wikibonsai/twine-utils#applyCase)
 case_header = "kebab-case"   # "none" | "Title Case" | "lower case" | "kebab-case" | "snake_case" (for more see https://github.com/wikibonsai/twine-utils#applyCase)
-indent_kind = "space"        # "space" | "tab"
-indent_size = 2              # integer value
+indent_kind = "space"        # "space" | "tab" (one tab = one level)
+indent_size = 2              # spaces per level; does not apply to tabs
 mkdn_bullet = "dash"         # "dash" (-) | "asterisk" (*) | "plus" (+) | "none"
 
 [attr]
