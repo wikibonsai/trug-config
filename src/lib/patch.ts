@@ -9,8 +9,8 @@
  * Scope: TOML (the default + what the UI edits). The schema is flat — sections of scalars,
  * two string arrays (vault/semtree include/exclude), one nested table ([semtree.roles]) — so a
  * constrained patcher is both sufficient and safe (no array-of-tables / multiline strings /
- * inline tables to worry about). YAML falls back to the lossy dump (documented), since the app
- * default is TOML; a YAML-side patcher can follow if needed.
+ * inline tables to worry about). YAML falls back to the lossy dump (documented), since the
+ * shipped default is TOML; a YAML-side patcher can follow if needed.
  */
 import { loadConfigFromString } from './load';
 import { dumpConfigToString } from './dump';
