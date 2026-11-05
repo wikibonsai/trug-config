@@ -9,6 +9,9 @@
  * Paths are compared with `/` separators; keys are normalized first.
  */
 
+import { CONFIG_FILES } from './defaults';
+import type { ConfigFile } from './defaults';
+
 /** `[vault].include` / `exclude`, already coerced to string arrays (see getVaultScope). */
 export interface VaultScope {
   include: string[];
@@ -65,12 +68,13 @@ export function inVault(path: string, scope: VaultScope, root: string = ''): boo
   return true;
 }
 
-/** Is this path one of the garden's CONFIG files — `config.toml` or an almanac type
+/** Is this path one of the garden's CONFIG files — one of CONFIG_FILES or an almanac type
  *  manifest (`t.doc.toml` / `t.attr.toml`)? Consumers route a config file's disk change
  *  to a config RELOAD instead of the .md index; trug-config owns the naming, so the
  *  predicate lives here. */
 export function isConfigFile(path: string): boolean {
-  return /(?:^|\/)(?:config|t\.[a-z]+)\.toml$/.test(normalize(path));
+  const name: string = normalize(path).split('/').pop() as string;
+  return CONFIG_FILES.some((f: ConfigFile): boolean => f.name === name) || /^t\.[a-z]+\.toml$/.test(name);
 }
 
 /** Filter an absolute-path→value map to the vault: each key is relativized against

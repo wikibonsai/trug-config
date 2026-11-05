@@ -1,17 +1,25 @@
 import type { TrugConfig } from './types';
 import { DEFAULT_CONFIG_PATH } from './defaults';
 import { loadConfigFromString } from './load';
+import type { CheckMessage } from './validate';
 
+
+/** loadConfig's result: the parsed config, plus what stopped it being read. */
+export interface LoadResult {
+  data: TrugConfig;
+  errors: CheckMessage[];
+}
 
 /**
  * Load a config file from the given path (or default).
  * Supports TOML (.toml) and YAML (.yaml, .yml).
- * Returns a parsed TrugConfig object, or an empty object on failure.
+ * A missing file is an empty config with no errors. A file that is present but unreadable
+ * returns `errors` naming it. A file that does not parse throws.
  *
  * Requires Node.js fs; not available in browser environments.
  * Use loadConfigFromString() for browser/bundled contexts.
  */
-export function loadConfig(uri?: string): TrugConfig {
+export function loadConfig(uri?: string): LoadResult {
   // dynamic require to prevent bundlers from hoisting fs into the module scope
   /* eslint-disable @typescript-eslint/no-require-imports */
   const fs: typeof import('fs') = require('fs');
@@ -21,10 +29,10 @@ export function loadConfig(uri?: string): TrugConfig {
   let content: string;
   try {
     content = fs.readFileSync(useUri, 'utf8');
-  } catch {
-    // swallows fs read detail (unreadable config = {}); errors-as-data fix is
-    // pinned by test/failure.spec.ts's pending specs (release pass § 4)
-    return {};
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') { return { data: {}, errors: [] }; }
+    const detail: string = e instanceof Error ? e.message : String(e);
+    return { data: {}, errors: [{ rule: 'unreadable', message: `failed to read ${useUri}: ${detail}` }] };
   }
-  return loadConfigFromString(content, path.extname(useUri));
+  return { data: loadConfigFromString(content, path.extname(useUri)), errors: [] };
 }

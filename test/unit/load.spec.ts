@@ -7,6 +7,7 @@ import os from 'os';
 import {
   loadConfigFromString,
   loadConfig,
+  CONFIG_FILES,
   DEFAULT_CONFIG_PATH,
   DEFAULT_DOCTYPE_PATH,
   DEFAULT_CONFIG_TOML,
@@ -246,6 +247,21 @@ describe('load', () => {
 
   });
 
+  describe('CONFIG_FILES', () => {
+
+    it('lists the config file names in resolution order, toml first', () => {
+      assert.deepStrictEqual(CONFIG_FILES.map((f: { name: string }): string => f.name), ['config.toml', 'config.yaml', 'config.yml']);
+    });
+
+    it('each extension parses through loadConfigFromString', () => {
+      assert.deepStrictEqual(CONFIG_FILES.map((f: { format: string; ext: string }): string => `${f.format}${f.ext}`), ['toml.toml', 'yaml.yaml', 'yaml.yml']);
+      for (const f of CONFIG_FILES) {
+        assert.strictEqual(loadConfigFromString(f.format === 'toml' ? 'a = 1' : 'a: 1', f.ext).a, 1);
+      }
+    });
+
+  });
+
   describe('loadConfig()', () => {
 
     let tmpDir: string;
@@ -261,20 +277,19 @@ describe('load', () => {
     it('loads toml file from path', () => {
       const filePath: string = path.join(tmpDir, 'config.toml');
       fs.writeFileSync(filePath, '[vault]\nname = "file-test"\n');
-      const config: TrugConfig = loadConfig(filePath);
+      const config: TrugConfig = loadConfig(filePath).data;
       assert.strictEqual(config.vault?.name, 'file-test');
     });
 
     it('loads yaml file from path', () => {
       const filePath: string = path.join(tmpDir, 'config.yaml');
       fs.writeFileSync(filePath, 'vault:\n  name: yaml-test\n');
-      const config: TrugConfig = loadConfig(filePath);
+      const config: TrugConfig = loadConfig(filePath).data;
       assert.strictEqual(config.vault?.name, 'yaml-test');
     });
 
-    it('returns empty object for nonexistent file', () => {
-      const config: TrugConfig = loadConfig('/nonexistent/path/config.toml');
-      assert.deepStrictEqual(config, {});
+    it('nonexistent file; empty config, no errors (a missing config is legitimate)', () => {
+      assert.deepStrictEqual(loadConfig('/nonexistent/path/config.toml'), { data: {}, errors: [] });
     });
 
   });

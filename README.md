@@ -29,10 +29,12 @@ The default config is included:
   root    = "i.root"
 
 [attr]
-  engine      = "caml"
-  caml_prefix = true
-  caml_space  = "pretty"
-  caml_list   = "mkdn"
+  engine = "caml"
+
+[attr.caml]
+  prefix = true
+  space  = "pretty"
+  list   = "mkdn"
 
 [lint]
   case_file   = "kebab-case"
@@ -68,16 +70,23 @@ The semantic-tree hierarchy.
 Attribute serialization: how a vault's attributes are written.
 
 - **`engine`**: which serializer is authoritative. `"caml"` or `"yaml"`. Defaults to `"caml"`.
-- **`caml_prefix`**: caml colon prefix (`":type::"` vs `"type::"`). Boolean, defaults to `true`. (caml only)
-- **`caml_space`**: caml whitespace. `"pretty"`, `"pad"`, or `"none"`. Defaults to `"pretty"`. (caml only)
-- **`caml_list`**: caml list rendering. `"mkdn"` (bullet list) or `"comma"` (inline). Defaults to `"mkdn"`. (caml only)
+
+##### **`[attr.caml]`**
+
+CAML line style, nested under its engine's name (meaningless under yaml).
+
+- **`prefix`**: caml colon prefix (`":type::"` vs `"type::"`). Boolean, defaults to `true`.
+- **`space`**: caml whitespace. `"pretty"`, `"pad"`, or `"none"`. Defaults to `"pretty"`.
+- **`list`**: caml list rendering. `"mkdn"` (bullet list) or `"comma"` (inline). Defaults to `"mkdn"`.
 
 ##### **`[lint]`**
 
 General markdown formatting the linter enforces, plus quality checks. `case_*` and `indent_*` are also consumed at write-time by their owning lib (wikirefs slug resolution; semtree tree-depth parsing).
 
-- **`case_file`**: filename casing. `"Title Case"`, `"lower case"`, `"kebab-case"`, or `"snake_case"`. Defaults to `"kebab-case"`.
-- **`case_header`**: header-anchor casing. Same options as `case_file`. Defaults to `"kebab-case"`.
+The `case_*` rules lint text inside wikirefs: `case_file` the filename text of `[[wikilinks]]`, `case_header` the `#header` fragment of `[[ref#header]]`. Both accept the full case set from [twine-utils `applyCase`](https://github.com/wikibonsai/twine-utils#applyCase) (`"UPPER CASE"`, `"Title Case"`, `"Train-Case"`, `"Macro_Case"`, `"lower case"`, `"kebab-case"`, `"snake_case"`, `"camelCase"`, `"PascalCase"`, `"none"`). `"none"` means no vault-wide rule: nothing is linted or re-cased.
+
+- **`case_file`**: wikilink filename casing. Defaults to `"kebab-case"`.
+- **`case_header`**: wikiref header-fragment casing. Same options. Defaults to `"kebab-case"`.
 - **`mkdn_bullet`**: markdown bullet style. `"dash"`, `"asterisk"`, `"plus"`, or `"none"`. Defaults to `"dash"`.
 - **`indent_kind`**: indentation character. `"space"` or `"tab"`. One tab is always one level. Defaults to `"space"`.
 - **`indent_size`**: spaces per level. Positive integer, defaults to `2`. It does not apply when `indent_kind` is `"tab"`.
@@ -121,18 +130,19 @@ One entry, fs-free at import: default values are constants generated from `defau
 ### `loadConfig()`
 
 ```ts
-loadConfig(uri?: string): TrugConfig
+loadConfig(uri?: string): LoadResult
 ```
 
 Load a config file from the given path. Requires Node.js fs at call time (the require is deferred, so importing it is safe anywhere).
 
 - `uri`: the config file path (`.toml`, `.yaml`, `.yml`); defaults to `DEFAULT_CONFIG_PATH`.
-- returns: the parsed `TrugConfig`, or an empty object when the file is unreadable.
+- returns: `{ data, errors }`. `data` is the parsed `TrugConfig`. A missing file is `{}` with no errors. A file that is present but unreadable is `{}` with an error naming it.
+- throws: when the file reads but does not parse.
 
 ```typescript
 import * as trug from '@wikibonsai/trug-config';
 
-const config: trug.TrugConfig = trug.loadConfig('./config.toml');
+const { data: config, errors }: trug.LoadResult = trug.loadConfig('./config.toml');
 // config = {
 //   vault:   { title: 'wikibonsai', index: 'file' },
 //   semtree: { root: 'i.root' },
@@ -378,6 +388,7 @@ Schema enum option lists (the single source; the union types derive from them, `
 
 Default paths (fs-free, root entry):
 
+- `CONFIG_FILES`: the config files a vault may hold, in resolution order: `config.toml`, `config.yaml`, `config.yml`, each with its `format` and `ext`.
 - `DEFAULT_CONFIG_PATH`: `'./config.toml'`, where `loadConfig()` looks when no uri is given.
 - `DEFAULT_DOCTYPE_PATH`: `'./t.doc.toml'`, the doctype-schema file's conventional location.
 

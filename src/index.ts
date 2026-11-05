@@ -6,6 +6,7 @@ export {
 
 // fs at CALL time only (deferred require): reads the user's config file
 export { loadConfig } from './lib/load-fs';
+export type { LoadResult } from './lib/load-fs';
 
 // default VALUES: generated from default/config.toml at build time (no runtime fs)
 export {
@@ -26,9 +27,11 @@ export {
 } from './lib/patch';
 
 export {
+  CONFIG_FILES,
   DEFAULT_CONFIG_PATH,
   DEFAULT_DOCTYPE_PATH,
 } from './lib/defaults';
+export type { ConfigFile } from './lib/defaults';
 
 export {
   check,

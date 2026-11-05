@@ -12,10 +12,10 @@ import type { CheckResult, TrugConfig } from '../../src/index';
 // failure tier: every error branch gets a test that forces it.
 // evidence: _roadmap/audit--error-masking-2026-09.md ## base libs: load-fs.ts
 // swallows fs read failures ({}), init.ts swallows registry-toml parse
-// failures ([]); error detail dropped either way. the fix (errors-as-data,
-// CheckMessage shape) is deferred to release-pass § 4; the pending specs below
-// pin the DESIRED post-fix behavior, the green specs pin what is already
-// well-defined (parse errors are NOT swallowed).
+// failures ([]); error detail dropped either way. load-fs now reports errors-as-data;
+// the init fix is deferred to release-pass § 4. the pending spec below pins the DESIRED
+// post-fix behavior, the green specs pin what is already well-defined (parse errors
+// are NOT swallowed).
 
 describe('failure', () => {
 
@@ -55,10 +55,14 @@ describe('failure', () => {
       assert.throws(() => loadConfig(filePath));
     });
 
-    // masked site: load-fs.ts ~23, readFileSync catch → `{}`;
-    // an unreadable config is indistinguishable from an empty one.
-    // desired shape (release-pass § 4): `{ data, errors: CheckMessage[] }`.
-    it('load-fs; loadConfig; unreadable file; returns errors[] with fs error detail (not bare {})');
+    it('present but unreadable; returns errors[] naming the file with the fs detail (not bare {})', () => {
+      const r = loadConfig(tmpDir); // a directory: exists, readFileSync raises EISDIR
+      assert.deepStrictEqual(r.data, {});
+      assert.strictEqual(r.errors.length, 1);
+      assert.strictEqual(r.errors[0].rule, 'unreadable');
+      assert.ok(r.errors[0].message.includes(tmpDir));
+      assert.ok(r.errors[0].message.includes('EISDIR'));
+    });
 
   });
 

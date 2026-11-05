@@ -148,6 +148,8 @@ describe('isConfigFile', () => {
   it('matches the garden config files at the vault root or nested', () => {
     assert.equal(isConfigFile('config.toml'), true);
     assert.equal(isConfigFile('/vault/config.toml'), true);
+    assert.equal(isConfigFile('/vault/config.yaml'), true);
+    assert.equal(isConfigFile('/vault/config.yml'), true);
     assert.equal(isConfigFile('/vault/t.doc.toml'), true);
     assert.equal(isConfigFile('/vault/t.attr.toml'), true);
   });
@@ -155,6 +157,8 @@ describe('isConfigFile', () => {
   it('does not match notes, lookalikes, or partial names', () => {
     assert.equal(isConfigFile('/vault/note.md'), false);
     assert.equal(isConfigFile('/vault/myconfig.toml'), false);
+    assert.equal(isConfigFile('/vault/myconfig.yaml'), false);
+    assert.equal(isConfigFile('/vault/config.yaml.md'), false);
     assert.equal(isConfigFile('/vault/t.toml'), false);
     assert.equal(isConfigFile('/vault/config.toml.md'), false);
   });
