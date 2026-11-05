@@ -39,8 +39,8 @@ function asStrings(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x: unknown): x is string => typeof x === 'string') : [];
 }
 
-/** `[vault].include` / `exclude`: the vault-membership filter, coerced to string arrays.
- *  Feed the result to isVaultMember / filterVaultMembers (see ./membership). */
+/** `[vault].include` / `exclude`: the vault scope filter, coerced to string arrays.
+ *  Feed the result to inVault / filterInVault (see ./vault-scope). */
 export function getVaultScope(config: TrugConfig): { include: string[]; exclude: string[] } {
   return { include: asStrings(config.vault?.include), exclude: asStrings(config.vault?.exclude) };
 }

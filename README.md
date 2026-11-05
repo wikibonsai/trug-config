@@ -42,7 +42,7 @@ The default config is included:
   mkdn_bullet = "dash"
 ```
 
-The config holds the vault's PROPERTIES: what every tool (app, cli, ...) must agree on to read and write its files identically (membership, tree scope, attr serialization, lint). WHAT EXISTS (doctypes, attrtypes and their behaviors, including per-attr compute params) is declared in almanac's `t.doc.toml` / `t.attr.toml`, not here.
+The config holds the vault's PROPERTIES: what every tool (app, cli, ...) must agree on to read and write its files identically (vault scope, tree scope, attr serialization, lint). WHAT EXISTS (doctypes, attrtypes and their behaviors, including per-attr compute params) is declared in almanac's `t.doc.toml` / `t.attr.toml`, not here.
 
 #### Sections
 
@@ -50,10 +50,10 @@ The config is organized by function: what the vault is, how it is structured, ho
 
 ##### **`[vault]`**
 
-Vault identity and membership.
+Vault identity and scope.
 
 - **`title`**: vault name. String, defaults to `"wikibonsai"`.
-- **`include`** / **`exclude`**: file globs deciding vault membership. String arrays.
+- **`include`** / **`exclude`**: file globs deciding which files are in the vault. String arrays.
 - **`index`**: index storage mode. `"file"`, `"cache"`, or `"db"`.
 
 ##### **`[semtree]`**
@@ -61,7 +61,7 @@ Vault identity and membership.
 The semantic-tree hierarchy.
 
 - **`root`**: root index filename. String, defaults to `"i.root"`.
-- **`include`** / **`exclude`**: tree-scope filter, deciding which index files participate in the hierarchy. String arrays. The filter is "soft" and applied after `[vault]` membership: an excluded index file's branch drops out of the tree while its notes stay indexed, linkable, and searchable (they surface as orphans).
+- **`include`** / **`exclude`**: tree-scope filter, deciding which index files participate in the hierarchy. String arrays. The filter is "soft" and applied after the `[vault]` scope: an excluded index file's branch drops out of the tree while its notes stay indexed, linkable, and searchable (they surface as orphans).
 
 ##### **`[attr]`**
 

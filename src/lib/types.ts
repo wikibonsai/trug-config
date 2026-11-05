@@ -11,7 +11,7 @@ import type * as twine from '@wikibonsai/twine-utils';
 export const INDEX_MODES = ['file', 'cache', 'db'] as const;
 export type IndexMode = typeof INDEX_MODES[number];
 
-/** Vault identity + membership. `include`/`exclude` filter which files enter processing
+/** Vault identity + scope. `include`/`exclude` filter which files enter processing
  *  (caudex ingestion etc.) — Jekyll-style: glob or exact, and `include` re-admits a file an
  *  `exclude` (or a default rule) would otherwise drop. */
 export interface VaultConfig {
@@ -46,8 +46,8 @@ export interface JotConfig {
 
 /**
  * The semtree hierarchy's config: its `root` index file, plus a tree-scope filter
- * (include/exclude, mirroring VaultConfig but for the hierarchy rather than vault
- * membership). Consumer-applied: the semtree lib is content-in/tree-out and never
+ * (include/exclude, mirroring VaultConfig but for the hierarchy rather than the vault
+ * scope). Consumer-applied: the semtree lib is content-in/tree-out and never
  * sees this; tendr picks the root + filters which index files it feeds to
  * semtree.create(). Indentation (how the index list encodes depth) is a linted
  * property in [lint]; the consumer routes it into semtree.create() opts.

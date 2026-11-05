@@ -100,9 +100,9 @@ export type {
   IndexMode,
 } from './lib/types';
 
-// vault membership: which files enter processing (Jekyll-style include/exclude)
-export { isVaultMember, filterVaultMembers, filterChangeSet, isConfigFile } from './lib/membership';
-export type { ChangeSet, VaultScope } from './lib/membership';
+// vault scope: which files enter processing (Jekyll-style include/exclude)
+export { inVault, filterInVault, filterChangeSet, isConfigFile } from './lib/vault-scope';
+export type { ChangeSet, VaultScope } from './lib/vault-scope';
 
 // starter-registry parsing (tendr init / garden-init): fs-free, browser-safe
 export { parseRegistry } from './lib/init';

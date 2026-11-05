@@ -2,7 +2,7 @@
  * API use cases — the flows a consumer (tendr-app settings, tendr-cli init/doctor)
  * actually strings together across the public surface. unit/ proves each function;
  * these prove the FLOWS: plant → load → validate → read, edit → patch → reload,
- * bad value → collected errors + guarded accessors, and config-driven membership.
+ * bad value → collected errors + guarded accessors, and config-driven vault scope.
  */
 import assert from 'node:assert/strict';
 
@@ -21,7 +21,7 @@ import {
   setSubField,
   setSubFieldBool,
   readSubField,
-  isVaultMember,
+  inVault,
 } from '../../src/index';
 
 import type { CheckResult, TrugConfig } from '../../src/index';
@@ -73,15 +73,15 @@ describe('api: config lifecycle', () => {
     assert.strictEqual(getCamlFormat(config).space, 'pretty');
   });
 
-  it('config-driven membership: [vault] include/exclude decides what enters processing', () => {
+  it('config-driven vault scope: [vault] include/exclude decides what enters processing', () => {
     const config: TrugConfig = loadConfigFromString(
       "[vault]\nexclude = ['config.toml', 'drafts/*']\ninclude = ['drafts/keep.md']\n", '.toml');
     const scope = getVaultScope(config);
-    assert.strictEqual(isVaultMember('notes/idea.md', scope), true);
-    assert.strictEqual(isVaultMember('config.toml', scope), false);
-    assert.strictEqual(isVaultMember('drafts/wip.md', scope), false);
+    assert.strictEqual(inVault('notes/idea.md', scope), true);
+    assert.strictEqual(inVault('config.toml', scope), false);
+    assert.strictEqual(inVault('drafts/wip.md', scope), false);
     // include re-admits a file an exclude would drop (Jekyll-style)
-    assert.strictEqual(isVaultMember('drafts/keep.md', scope), true);
+    assert.strictEqual(inVault('drafts/keep.md', scope), true);
   });
 
   it('yaml speaks the same api: load, validate, accessors are format-transparent', () => {
