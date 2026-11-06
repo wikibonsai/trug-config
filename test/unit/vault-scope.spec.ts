@@ -12,7 +12,34 @@ const EMPTY: VaultScope = { include: [], exclude: [] };
 
 describe('inVault', () => {
 
+  describe('always out: dot paths and node_modules, whatever the config says', () => {
+
+    it('drops a dot-directory member and a bare dotfile', () => {
+      assert.equal(inVault('/vault/.notes/a.md', EMPTY, '/vault'), false);
+      assert.equal(inVault('/vault/.a.md', EMPTY, '/vault'), false);
+      assert.equal(inVault('/vault/sub/.git/a.png', EMPTY, '/vault'), false);
+    });
+    it('drops node_modules at any depth', () => {
+      assert.equal(inVault('/vault/node_modules/a.md', EMPTY, '/vault'), false);
+      assert.equal(inVault('/vault/sub/node_modules/a.md', EMPTY, '/vault'), false);
+    });
+    it('judges segments below the root: a vault inside a dot-directory still holds its files', () => {
+      assert.equal(inVault('/Users/x/.vaults/g/a.md', EMPTY, '/Users/x/.vaults/g'), true);
+      assert.equal(inVault('/Users/x/.vaults/g/.tendr/a.md', EMPTY, '/Users/x/.vaults/g'), false);
+    });
+    it('`include` does not re-admit them', () => {
+      const scope: VaultScope = { include: ['**', '.notes', 'node_modules'], exclude: [] };
+      assert.equal(inVault('/vault/.notes/a.md', scope, '/vault'), false);
+      assert.equal(inVault('/vault/node_modules/a.md', scope, '/vault'), false);
+    });
+    it('matches whole segments only', () => {
+      assert.equal(inVault('/vault/node_modules2/a.md', EMPTY, '/vault'), true);
+    });
+
+  });
+
   describe('root: an absolute path is matched relative to the vault', () => {
+
     const scope: VaultScope = { include: ['drafts/keep.md'], exclude: ['drafts'] };
 
     it('drops an excluded file', () => {
@@ -34,6 +61,7 @@ describe('inVault', () => {
     it('without root an absolute path misses a relative pattern', () => {
       assert.equal(inVault('/vault/drafts/a.md', scope), true);
     });
+
   });
 
   // happy path
@@ -117,9 +145,17 @@ describe('filterInVault', () => {
     '/vault/drafts/keep.md': 'K',
   };
 
-  it('returns the same map object when the scope is empty (no-op fast path)', () => {
-    const out: Record<string, string> = filterInVault(FILES, ROOT, EMPTY);
-    assert.equal(out, FILES);   // identity: unconfigured vaults pay nothing
+  it('keeps everything under an empty scope when no path is hidden', () => {
+    assert.deepEqual(filterInVault(FILES, ROOT, EMPTY), FILES);
+  });
+
+  it('an empty scope still drops dot paths and node_modules', () => {
+    const files: Record<string, string> = {
+      '/vault/a.md': 'A',
+      '/vault/.notes/b.md': 'B',
+      '/vault/node_modules/c.md': 'C',
+    };
+    assert.deepEqual(Object.keys(filterInVault(files, ROOT, EMPTY)), ['/vault/a.md']);
   });
 
   it('relativizes absolute keys against the root for matching, keeps keys unchanged', () => {

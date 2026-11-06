@@ -2,6 +2,7 @@
  * Vault scope: which files enter processing (caudex ingestion etc.). Jekyll-style
  * `include`/`exclude` over paths RELATIVE to the vault root:
  *   - a file is in the vault by default;
+ *   - dot paths and `node_modules` stay out, whatever the config says;
  *   - `exclude` drops it;
  *   - `include` re-admits it (include wins over exclude).
  * A pattern matches a path by exact equality, a directory prefix (`drafts` matches
@@ -57,12 +58,14 @@ function matchOne(path: string, pattern: string): boolean {
   return false;
 }
 
-/** Is a path in the vault under this scope? Default-in; exclude drops; include re-admits
- *  (include wins). The path is matched vault-relative: pass `root` for an absolute one. */
+/** Is a path in the vault under this scope? Default-in; dot paths and `node_modules` stay
+ *  out; exclude drops; include re-admits (include wins). The path is matched vault-relative:
+ *  pass `root` for an absolute one. */
 export function inVault(path: string, scope: VaultScope, root: string = ''): boolean {
   const base: string = normalize(root).replace(/\/+$/, '');
   const norm: string = normalize(path);
   const p: string = base && norm.startsWith(base + '/') ? norm.slice(base.length + 1) : norm;
+  if (p.split('/').some((seg: string): boolean => seg.startsWith('.') || seg === 'node_modules')) { return false; }
   if (scope.include.some((pat: string): boolean => matchOne(p, pat))) { return true; }
   if (scope.exclude.some((pat: string): boolean => matchOne(p, pat))) { return false; }
   return true;
@@ -79,14 +82,12 @@ export function isConfigFile(path: string): boolean {
 
 /** Filter an absolute-path→value map to the vault: each key is relativized against
  *  `root` for matching (keys are returned unchanged). Works for any value type (content
- *  strings, mtimes) so one tested relativizer serves every per-file map. An empty scope is
- *  a no-op — the same map object is returned, so unconfigured vaults pay nothing. */
+ *  strings, mtimes) so one tested relativizer serves every per-file map. */
 export function filterInVault<T>(
   files: Record<string, T>,
   root: string,
   scope: VaultScope,
 ): Record<string, T> {
-  if (scope.include.length === 0 && scope.exclude.length === 0) { return files; }
   const out: Record<string, T> = {};
   for (const [abs, value] of Object.entries(files)) {
     if (inVault(abs, scope, root)) { out[abs] = value; }

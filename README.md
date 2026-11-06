@@ -55,7 +55,7 @@ The config is organized by function: what the vault is, how it is structured, ho
 Vault identity and scope.
 
 - **`title`**: vault name. String, defaults to `"wikibonsai"`.
-- **`include`** / **`exclude`**: file globs deciding which files are in the vault. String arrays.
+- **`include`** / **`exclude`**: file globs deciding which files are in the vault. String arrays. Dot paths and `node_modules` are never in the vault; `include` can't re-admit them.
 - **`index`**: index storage mode. `"file"`, `"cache"`, or `"db"`.
 
 ##### **`[semtree]`**
