@@ -1,6 +1,6 @@
 /**
  * Vault scope filter tests: Jekyll-style include/exclude over paths relative to
- * the vault root. Covers the happy path (default-in), edges (glob / globstar / dir
+ * the vault root. Covers the success path (default-in), edges (glob / globstar / dir
  * prefix / normalization), and the precedence rule (include re-admits an exclude).
  */
 import assert from 'node:assert/strict';
@@ -64,7 +64,7 @@ describe('inVault', () => {
 
   });
 
-  // happy path
+  // success path
 
   it('keeps every file when no scope is configured', () => {
     assert.equal(inVault('notes/a.md', EMPTY), true);
@@ -207,7 +207,7 @@ describe('isConfigFile', () => {
 
 describe('filterChangeSet', () => {
 
-  // happy path
+  // success path
 
   it('drops excluded paths from every arm of the set', () => {
     const scope: VaultScope = { include: [], exclude: ['drafts'] };
