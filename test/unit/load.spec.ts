@@ -9,7 +9,6 @@ import {
   loadConfig,
   CONFIG_FILES,
   DEFAULT_CONFIG_PATH,
-  DEFAULT_DOCTYPE_PATH,
   DEFAULT_CONFIG_TOML,
   DEFAULT_CONFIG,
   DEFAULT_VAULT,
@@ -29,9 +28,6 @@ describe('load', () => {
       assert.strictEqual(DEFAULT_CONFIG_PATH, './config.toml');
     });
 
-    it('DEFAULT_DOCTYPE_PATH', () => {
-      assert.strictEqual(DEFAULT_DOCTYPE_PATH, './t.doc.toml');
-    });
 
     it('DEFAULT_CONFIG_TOML is the commented template and round-trips to DEFAULT_CONFIG', () => {
       // the raw text keeps the user-facing comments (option lists + explanations)

@@ -188,6 +188,8 @@ describe('isConfigFile', () => {
     assert.equal(isConfigFile('/vault/config.yml'), true);
     assert.equal(isConfigFile('/vault/t.doc.toml'), true);
     assert.equal(isConfigFile('/vault/t.attr.toml'), true);
+    assert.equal(isConfigFile('/vault/t.doc.yaml'), true);
+    assert.equal(isConfigFile('/vault/t.attr.yml'), true);
   });
 
   it('does not match notes, lookalikes, or partial names', () => {

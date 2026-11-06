@@ -390,7 +390,6 @@ Default paths (fs-free, root entry):
 
 - `CONFIG_FILES`: the config files a vault may hold, in resolution order: `config.toml`, `config.yaml`, `config.yml`, each with its `format` and `ext`.
 - `DEFAULT_CONFIG_PATH`: `'./config.toml'`, where `loadConfig()` looks when no uri is given.
-- `DEFAULT_DOCTYPE_PATH`: `'./t.doc.toml'`, the doctype-schema file's conventional location.
 
 Default values (plain constants, generated from `default/config.toml` at build time; `yarn verify:defaults` gates drift). `DEFAULT_CONFIG_TOML` is the raw COMMENTED template text (option lists + explanations preserved) for planting a fresh user config; the parsed constants are its values, and a spec pins that the two can never skew:
 

@@ -77,7 +77,7 @@ export function inVault(path: string, scope: VaultScope, root: string = ''): boo
  *  predicate lives here. */
 export function isConfigFile(path: string): boolean {
   const name: string = normalize(path).split('/').pop() as string;
-  return CONFIG_FILES.some((f: ConfigFile): boolean => f.name === name) || /^t\.[a-z]+\.toml$/.test(name);
+  return CONFIG_FILES.some((f: ConfigFile): boolean => f.name === name) || /^t\.[a-z]+\.(toml|yaml|yml)$/.test(name);
 }
 
 /** Filter an absolute-path→value map to the vault: each key is relativized against

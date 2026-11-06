@@ -27,9 +27,9 @@ export {
 } from './lib/patch';
 
 export {
+  CONFIG_FILE,
   CONFIG_FILES,
   DEFAULT_CONFIG_PATH,
-  DEFAULT_DOCTYPE_PATH,
 } from './lib/defaults';
 export type { ConfigFile } from './lib/defaults';
 
