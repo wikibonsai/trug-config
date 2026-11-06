@@ -6,7 +6,7 @@ import type { RegistryEntry } from '../../src/index';
 
 describe('parseRegistry', () => {
 
-  describe('happy path', () => {
+  describe('success path', () => {
 
     it('parses [[bed]] entries into RegistryEntry[]', () => {
       const registry: string = `
