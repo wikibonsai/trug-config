@@ -34,6 +34,7 @@ audience = "writers"
       assert.deepStrictEqual(parseRegistry(''), []);
       assert.deepStrictEqual(parseRegistry('   \n  \t'), []);
     });
+
     it('valid toml with no [[bed]] table yields []', () => {
       assert.deepStrictEqual(parseRegistry('title = "no beds here"'), []);
     });

@@ -19,19 +19,23 @@ describe('inVault', () => {
       assert.equal(inVault('/vault/.a.md', EMPTY, '/vault'), false);
       assert.equal(inVault('/vault/sub/.git/a.png', EMPTY, '/vault'), false);
     });
+
     it('drops node_modules at any depth', () => {
       assert.equal(inVault('/vault/node_modules/a.md', EMPTY, '/vault'), false);
       assert.equal(inVault('/vault/sub/node_modules/a.md', EMPTY, '/vault'), false);
     });
+
     it('judges segments below the root: a vault inside a dot-directory still holds its files', () => {
       assert.equal(inVault('/Users/x/.vaults/g/a.md', EMPTY, '/Users/x/.vaults/g'), true);
       assert.equal(inVault('/Users/x/.vaults/g/.tendr/a.md', EMPTY, '/Users/x/.vaults/g'), false);
     });
+
     it('`include` does not re-admit them', () => {
       const scope: VaultScope = { include: ['**', '.notes', 'node_modules'], exclude: [] };
       assert.equal(inVault('/vault/.notes/a.md', scope, '/vault'), false);
       assert.equal(inVault('/vault/node_modules/a.md', scope, '/vault'), false);
     });
+
     it('matches whole segments only', () => {
       assert.equal(inVault('/vault/node_modules2/a.md', EMPTY, '/vault'), true);
     });

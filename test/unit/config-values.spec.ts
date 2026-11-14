@@ -49,6 +49,7 @@ describe('config-values (every enum field × its full option set)', () => {
       it(`case_file = "${c}" validates`, () => {
         assertValid({ lint: { case_file: c as twine.Case } }, 'case_file');
       });
+
       it(`case_header = "${c}" validates`, () => {
         assertValid({ lint: { case_header: c as twine.Case } }, 'case_header');
       });
@@ -57,6 +58,7 @@ describe('config-values (every enum field × its full option set)', () => {
     it('an out-of-set case_file is rejected (lint-case-file)', () => {
       assertRejected({ lint: { case_file: 'sPoNgEcAsE' as twine.Case } }, 'lint-case-file', 'case_file');
     });
+
     it('an out-of-set case_header is rejected (lint-case-header)', () => {
       assertRejected({ lint: { case_header: 'sPoNgEcAsE' as twine.Case } }, 'lint-case-header', 'case_header');
     });
