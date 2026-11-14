@@ -8,7 +8,10 @@ import type {
   LintConfig,
 } from '../lib/types';
 
-/** Raw text of the default config.toml, embedded at build time: the COMMENTED template (option lists + explanations) for planting a fresh user config. */
+/**
+ * Raw text of the default config.toml, embedded at build time:
+ * the COMMENTED template (option lists + explanations) for planting a fresh user config.
+ */
 export const DEFAULT_CONFIG_TOML: string = `#
 # config
 #

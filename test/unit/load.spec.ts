@@ -250,7 +250,10 @@ describe('load', () => {
     });
 
     it('each extension parses through loadConfigFromString', () => {
-      assert.deepStrictEqual(CONFIG_FILES.map((f: { format: string; ext: string }): string => `${f.format}${f.ext}`), ['toml.toml', 'yaml.yaml', 'yaml.yml']);
+      assert.deepStrictEqual(
+        CONFIG_FILES.map((f: { format: string; ext: string }): string => `${f.format}${f.ext}`),
+        ['toml.toml', 'yaml.yaml', 'yaml.yml'],
+      );
       for (const f of CONFIG_FILES) {
         assert.strictEqual(loadConfigFromString(f.format === 'toml' ? 'a = 1' : 'a: 1', f.ext).a, 1);
       }
