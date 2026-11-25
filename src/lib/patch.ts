@@ -220,9 +220,53 @@ function patchToml(original: string, config: Cfg): string {
   return result;
 }
 
+function isTable(v: unknown): v is Cfg {
+  return isSubtable(v) && !(v instanceof Date);
+}
+
+/** an undefined value, or a table holding only those: toml has no text for it */
+function isAbsent(v: unknown): boolean {
+  return v === undefined || (isTable(v) && Object.values(v).every(isAbsent));
+}
+
+/** the dotted path of the first value that differs, undefined when none does */
+function firstDiff(a: unknown, b: unknown, path: string[]): string | undefined {
+  if (isAbsent(a) && isAbsent(b)) return undefined;
+  const bothTables: boolean = isTable(a) && isTable(b);
+  const bothArrays: boolean = Array.isArray(a) && Array.isArray(b);
+  if (bothTables || bothArrays) {
+    const keys: Set<string> = new Set([...Object.keys(a as Cfg), ...Object.keys(b as Cfg)]);
+    for (const key of keys) {
+      const diff: string | undefined = firstDiff((a as Cfg)[key], (b as Cfg)[key], [...path, key]);
+      if (diff !== undefined) return diff;
+    }
+    return undefined;
+  }
+  const same: boolean = (a instanceof Date && b instanceof Date)
+                      ? a.getTime() === b.getTime()
+                      : Object.is(a, b);
+  return same ? undefined : path.join('.');
+}
+
+/** throws unless the patched text loads back as `config` */
+function assertSaves(patched: string, config: Cfg): void {
+  let loaded: Cfg;
+  try {
+    loaded = loadConfigFromString(patched, '.toml') as Cfg;
+  } catch (e) {
+    const { message }: Error = e as Error;
+    throw new Error(`config save refused: the patched toml does not parse: ${message}`, { cause: e });
+  }
+  const diff: string | undefined = firstDiff(loaded, config, []);
+  if (diff !== undefined) {
+    throw new Error(`config save refused: the patched toml changes ${diff}`);
+  }
+}
+
 /**
  * Serialize `config` back to its file text, preserving the ORIGINAL's comments / order /
  * formatting for everything that didn't change. TOML only; YAML uses the (lossy) dump.
+ * Throws when the patched TOML would not load back as `config`.
  * @param original - the current on-disk file text
  * @param config - the edited config object
  * @param ext - 'toml' (default) | 'yaml' | 'yml' (leading dot ok)
@@ -234,5 +278,7 @@ export function patchConfigString(
 ): string {
   const e: string = ext.toLowerCase().replace(/^\./, '');
   if (e.includes('yaml') || e.includes('yml')) return dumpConfigToString(config, ext);
-  return patchToml(original, config as Cfg);
+  const patched: string = patchToml(original, config as Cfg);
+  assertSaves(patched, config as Cfg);
+  return patched;
 }

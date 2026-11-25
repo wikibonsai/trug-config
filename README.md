@@ -248,6 +248,7 @@ Serialize an edited config back to its file text, rewriting only the lines whose
 - `config`: the edited config object.
 - `ext`: `'toml'` (default), `'yaml'`, or `'yml'`; a leading dot is accepted.
 - returns: the patched file text.
+- throws: when the patched TOML would not load back as `config`; the message names the key, or the parse error.
 
 ### `check()`
 

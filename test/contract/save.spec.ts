@@ -13,6 +13,12 @@ interface PatchErrorCase {
   error: RegExp;
 }
 
+interface PatchRefusalCase {
+  original: string;
+  config: trug.ConfigObj;
+  error: RegExp;
+}
+
 interface DumpCase {
   config: trug.TrugConfig;
   ext: string | undefined;
@@ -48,6 +54,10 @@ describe('contract: an edited config saves back to its file', () => {
 
   const testPatchError = (params: PatchErrorCase) => (): void => {
     assert.throws(() => trug.patchConfigString(params.original, {}), params.error);
+  };
+
+  const testPatchRefusal = (params: PatchRefusalCase) => (): void => {
+    assert.throws(() => trug.patchConfigString(params.original, params.config), params.error);
   };
 
   describe('success', () => {
@@ -121,6 +131,36 @@ describe('contract: an edited config saves back to its file', () => {
       error: /row 2/,
     }));
 
+    it('text that would not parse is refused', testPatchRefusal({
+      original: '["my sec"]\na = 1\n',
+      config: { 'my sec': { a: 1 } },
+      error: /config save refused: the patched toml does not parse: .*row 3/,
+    }));
+
+    it('a dropped edit is refused, naming the key', testPatchRefusal({
+      original: '[vault]\nname = "2"\n',
+      config: { vault: { name: 2 } },
+      error: /config save refused: the patched toml changes vault\.name$/,
+    }));
+
+    it('a null value is refused, naming the key', testPatchRefusal({
+      original: '[vault]\nname = "den"\n',
+      config: { vault: { name: null } },
+      error: /config save refused: the patched toml changes vault\.name$/,
+    }));
+
+    it('an undefined value is refused, naming the key', testPatchRefusal({
+      original: '[vault]\nname = "den"\n',
+      config: { vault: { name: 'den', index: undefined } },
+      error: /config save refused: the patched toml changes vault\.index$/,
+    }));
+
+    it('a key the save would add is refused, naming it', testPatchRefusal({
+      original: '[[bed]]\nname = "a"\n',
+      config: { bed: [{ name: 'a' }] },
+      error: /config save refused: the patched toml changes bed/,
+    }));
+
   });
 
   describe('edge', () => {
@@ -148,6 +188,17 @@ describe('contract: an edited config saves back to its file', () => {
       edit: (config: trug.ConfigObj): void => trug.setField(config, 'jot', 'prefix', 'a "b" \\c'),
       expected: '[jot]\nprefix = "a \\"b\\" \\\\c"\n',
     }));
+
+    it('an emptied section keeps its header', () => {
+      const actual: string = trug.patchConfigString('[jot]\npad = true\n', {});
+      assert.strictEqual(actual, '[jot]\n');
+    });
+
+    it('a new empty section writes nothing', () => {
+      const original: string = '[vault]\nname = "den"\n';
+      const actual: string = trug.patchConfigString(original, { vault: { name: 'den' }, jot: {} });
+      assert.strictEqual(actual, original);
+    });
 
     it('yaml is dumped whole', () => {
       const actual: string = trug.patchConfigString(
