@@ -1,10 +1,12 @@
-/** Public surface: parse/serialize/validate/edit configs. Fs-free at import; only loadConfig() touches disk, at call time. */
+/**
+ * Public surface: parse/serialize/validate/edit configs.
+ * Fs-free at import; only loadConfig() touches disk, at call time.
+ */
 
 export {
   loadConfigFromString,
 } from './lib/load';
 
-// fs at CALL time only (deferred require): reads the user's config file
 export { loadConfig } from './lib/load-fs';
 export type { LoadResult } from './lib/load-fs';
 
@@ -104,9 +106,17 @@ export type {
 } from './lib/types';
 
 // vault scope: which files enter processing (Jekyll-style include/exclude)
-export { inVault, filterInVault, filterChangeSet, isConfigFile } from './lib/vault-scope';
-export type { ChangeSet, VaultScope } from './lib/vault-scope';
+export {
+  inVault,
+  filterInVault,
+  filterChangeSet,
+  isConfigFile,
+} from './lib/vault-scope';
+export type {
+  ChangeSet,
+  VaultScope,
+} from './lib/vault-scope';
 
-// starter-registry parsing (tendr init / garden-init): fs-free, browser-safe
+// starter-registry parsing
 export { parseRegistry } from './lib/init';
 export type { RegistryEntry } from './lib/init';

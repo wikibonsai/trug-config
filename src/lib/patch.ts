@@ -1,25 +1,21 @@
 /**
- * Comment-preserving config save. The settings UIs edit a parsed config OBJECT; writing it
- * back with `toml.stringify` (dumpConfigToString) rebuilds the file and drops every comment,
- * commented-out line, and the key order — so the first in-app edit flattens the user's
- * annotated config.toml. `patchConfigString` instead rewrites ONLY the lines whose value
- * actually changed (and appends genuinely new keys/sections), leaving comments, blank lines,
- * key order, and unchanged (incl. multi-line) values byte-identical.
+ * Comment-preserving config save. `dumpConfigToString` rebuilds the file from the parsed
+ * object and drops every comment, commented-out line, and the key order. `patchConfigString`
+ * instead rewrites ONLY the lines whose value changed (and appends genuinely new
+ * keys/sections), leaving comments, blank lines, key order, and unchanged (incl. multi-line)
+ * values byte-identical.
  *
- * Scope: TOML (the default + what the UI edits). The schema is flat — sections of scalars,
- * two string arrays (vault/semtree include/exclude), one nested table ([semtree.roles]) — so a
- * constrained patcher is both sufficient and safe (no array-of-tables / multiline strings /
- * inline tables to worry about). YAML falls back to the lossy dump (documented), since the
- * shipped default is TOML; a YAML-side patcher can follow if needed.
+ * Scope: TOML. The schema is flat (sections of scalars, two string arrays, one nested table),
+ * so a constrained patcher is sufficient and safe: no array-of-tables, multiline strings, or
+ * inline tables. YAML falls back to the lossy dump.
  */
 import { loadConfigFromString } from './load';
 import { dumpConfigToString } from './dump';
 import type { TrugConfig } from './types';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Cfg = Record<string, any>;
 
-/** drop quoted spans + a trailing `#` comment, so bracket counting / comment detection ignore them */
+/** drop quoted spans and a trailing `#` comment so bracket and comment detection skip them */
 function stripQuotesAndComment(s: string): string {
   let out: string = '';
   let q: string | null = null;
@@ -74,7 +70,10 @@ function trailingComment(line: string): string {
     const c: string = line[i];
     if (q) { if (c === q) q = null; continue; }
     if (c === '"' || c === "'") { q = c; continue; }
-    if (c === '#') { const ws: RegExpMatchArray | null = line.slice(0, i).match(/\s*$/); return (ws ? ws[0] : '') + line.slice(i); }
+    if (c === '#') {
+      const ws: RegExpMatchArray | null = line.slice(0, i).match(/\s*$/);
+      return (ws ? ws[0] : '') + line.slice(i);
+    }
   }
   return '';
 }
@@ -101,7 +100,10 @@ function isSubtable(v: unknown): boolean {
 }
 function sectionObj(root: Cfg, path: string[]): Cfg | undefined {
   let o: unknown = root;
-  for (const p of path) { if (o && typeof o === 'object') o = (o as Cfg)[p]; else return undefined; }
+  for (const p of path) {
+    if (o && typeof o === 'object') o = (o as Cfg)[p];
+    else return undefined;
+  }
   return (o && typeof o === 'object' && !Array.isArray(o)) ? (o as Cfg) : undefined;
 }
 
@@ -151,17 +153,21 @@ function patchToml(original: string, config: Cfg): string {
       // consume the value span (a multi-line array runs until its brackets balance)
       let endIdx: number = i;
       let depth: number = bracketDelta(km[4]);
-      while (depth > 0 && endIdx + 1 < b.body.length) { endIdx++; depth += bracketDelta(b.body[endIdx]); }
+      while (depth > 0 && endIdx + 1 < b.body.length) {
+        endIdx++;
+        depth += bracketDelta(b.body[endIdx]);
+      }
       seen.add(key);
       const newVal: unknown = newSec ? newSec[key] : undefined;
       const oldVal: unknown = oldSec ? oldSec[key] : undefined;
-      if (newVal === undefined) {
-        // key cleared → drop the whole span
-      } else if (valuesEqual(newVal, oldVal)) {
+      if (newVal === undefined) { i = endIdx; continue; } // key cleared → drop the whole span
+      if (valuesEqual(newVal, oldVal)) {
         for (let j: number = i; j <= endIdx; j++) out.push(b.body[j]); // unchanged → verbatim
       } else {
         const prefix: string = km[1] + km[2] + km[3];
-        const rest: string = endIdx === i ? km[4].slice(valueEnd(km[4])) : trailingComment(b.body[endIdx]);
+        const rest: string = (endIdx === i)
+          ? km[4].slice(valueEnd(km[4]))
+          : trailingComment(b.body[endIdx]);
         out.push(prefix + serialize(newVal) + rest);
       }
       i = endIdx;
@@ -184,7 +190,10 @@ function patchToml(original: string, config: Cfg): string {
 
   // reassemble, then append brand-new sections (present in config, absent from the file)
   const outLines: string[] = [];
-  for (const b of blocks) { if (b.header !== null) outLines.push(b.header); outLines.push(...b.body); }
+  for (const b of blocks) {
+    if (b.header !== null) outLines.push(b.header);
+    outLines.push(...b.body);
+  }
   const existing: Set<string> = new Set(blocks.map((b) => b.path.join('.')));
 
   const newSections: Array<{ path: string[]; obj: Cfg }> = [];
@@ -198,7 +207,8 @@ function patchToml(original: string, config: Cfg): string {
   })(config, []);
   for (const { path, obj } of newSections) {
     if (existing.has(path.join('.'))) continue;
-    const scalarKeys: Array<[string, unknown]> = Object.entries(obj).filter(([, v]) => !isSubtable(v));
+    const scalarKeys: Array<[string, unknown]> = Object.entries(obj)
+      .filter(([, v]: [string, unknown]): boolean => !isSubtable(v));
     if (scalarKeys.length === 0) continue; // a table with only subtables needs no header of its own
     if (outLines.length && outLines[outLines.length - 1].trim() !== '') outLines.push('');
     outLines.push('[' + path.join('.') + ']');
@@ -217,7 +227,11 @@ function patchToml(original: string, config: Cfg): string {
  * @param config - the edited config object
  * @param ext - 'toml' (default) | 'yaml' | 'yml' (leading dot ok)
  */
-export function patchConfigString(original: string, config: TrugConfig, ext: string = 'toml'): string {
+export function patchConfigString(
+  original: string,
+  config: TrugConfig,
+  ext: string = 'toml',
+): string {
   const e: string = ext.toLowerCase().replace(/^\./, '');
   if (e.includes('yaml') || e.includes('yml')) return dumpConfigToString(config, ext);
   return patchToml(original, config as Cfg);

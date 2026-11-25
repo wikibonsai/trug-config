@@ -1,4 +1,7 @@
-/** GENERATED from default/config.toml by generate.ts; do not edit. Regen: `yarn gen:defaults` (drift gate: `yarn verify:defaults`). */
+/**
+ * GENERATED from default/config.toml by generate.ts; do not edit.
+ * Regen: `yarn gen:defaults` (drift gate: `yarn verify:defaults`).
+ */
 
 import type {
   TrugConfig,
@@ -8,6 +11,7 @@ import type {
   LintConfig,
 } from '../lib/types';
 
+/* eslint-disable @stylistic/max-len -- embedded config.toml, aligned comment columns */
 /**
  * Raw text of the default config.toml, embedded at build time:
  * the COMMENTED template (option lists + explanations) for planting a fresh user config.
@@ -56,6 +60,7 @@ prefix      = "jot:"         # marker prepended after the bullet (try "#jot" for
 bullet      = true           # prefix jots with the [lint].mkdn_bullet char
 pad         = true           # pad with a blank line above the jotted line
 `;
+/* eslint-enable @stylistic/max-len */
 
 /** The full default config, parsed from default/config.toml at BUILD time (no runtime fs). */
 export const DEFAULT_CONFIG: TrugConfig = {

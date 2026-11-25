@@ -3,7 +3,15 @@
 import * as twine from '@wikibonsai/twine-utils';
 
 import type { TrugConfig, LintConfig, AttrConfig, JotConfig, VaultConfig } from './types';
-import { ENGINES, CAML_SPACES, CAML_LISTS, MKDN_BULLETS, INDENT_KINDS, JOT_TARGETS, INDEX_MODES } from './types';
+import {
+  ENGINES,
+  CAML_SPACES,
+  CAML_LISTS,
+  MKDN_BULLETS,
+  INDENT_KINDS,
+  JOT_TARGETS,
+  INDEX_MODES,
+} from './types';
 
 
 export interface CheckMessage {
@@ -77,22 +85,28 @@ export function validateFormatValues(config: TrugConfig): CheckResult {
     if (lint.mkdn_bullet !== undefined && !VALID_MKDN_BULLET.includes(lint.mkdn_bullet)) {
       result.errors.push({
         rule: 'lint-mkdn-bullet',
-        message: `mkdn_bullet "${lint.mkdn_bullet}" must be one of: ${VALID_MKDN_BULLET.join(', ')}`,
+        message: `mkdn_bullet "${lint.mkdn_bullet}" must be one of: `
+          + VALID_MKDN_BULLET.join(', '),
       });
     }
     if (lint.indent_kind !== undefined && !VALID_INDENT_KIND.includes(lint.indent_kind)) {
       result.errors.push({
         rule: 'lint-indent-kind',
-        message: `indent_kind "${lint.indent_kind}" must be one of: ${VALID_INDENT_KIND.join(', ')}`,
+        message: `indent_kind "${lint.indent_kind}" must be one of: `
+          + VALID_INDENT_KIND.join(', '),
       });
     }
-    if (lint.indent_size !== undefined && (!Number.isInteger(lint.indent_size) || lint.indent_size <= 0)) {
+    const badIndentSize: boolean = lint.indent_size !== undefined
+      && (!Number.isInteger(lint.indent_size) || lint.indent_size <= 0);
+    if (badIndentSize) {
       result.errors.push({
         rule: 'lint-indent-size',
         message: `indent_size must be a positive integer, got ${lint.indent_size}`,
       });
     }
-    if (lint.col_width !== undefined && (!Number.isInteger(lint.col_width) || lint.col_width <= 0)) {
+    const badColWidth: boolean = lint.col_width !== undefined
+      && (!Number.isInteger(lint.col_width) || lint.col_width <= 0);
+    if (badColWidth) {
       result.errors.push({
         rule: 'lint-col-width',
         message: `col_width must be a positive integer, got ${lint.col_width}`,

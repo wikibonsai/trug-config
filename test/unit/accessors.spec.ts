@@ -71,7 +71,8 @@ describe('accessors', () => {
     });
 
     it('enum-guards an invalid space back to pretty', () => {
-      assert.strictEqual(getCamlFormat({ attr: { caml: { space: 'loose' as any } } }).space, 'pretty');
+      const loose: TrugConfig = { attr: { caml: { space: 'loose' as any } } };
+      assert.strictEqual(getCamlFormat(loose).space, 'pretty');
     });
 
   });
@@ -126,7 +127,10 @@ describe('accessors', () => {
     });
 
     it('falls back per-role when one side is omitted', () => {
-      assert.deepStrictEqual(getSemtreeRoles({ semtree: { roles: { branch: 'map' } } }), { branch: 'map', leaf: 'entry' });
+      assert.deepStrictEqual(
+        getSemtreeRoles({ semtree: { roles: { branch: 'map' } } }),
+        { branch: 'map', leaf: 'entry' },
+      );
     });
 
   });
@@ -146,17 +150,31 @@ describe('accessors', () => {
   describe('getJotFormat', () => {
 
     it('defaults: target inbox, inbox _jot, no prefix, bullet from lint (dash), pad on', () => {
-      assert.deepStrictEqual(getJotFormat({}), { target: 'inbox', inbox: '_jot', prefix: '', bullet: '-', pad: true });
+      assert.deepStrictEqual(
+        getJotFormat({}),
+        { target: 'inbox', inbox: '_jot', prefix: '', bullet: '-', pad: true },
+      );
     });
 
-    it('reads configured inbox + prefix; bullet=false drops the bullet; pad=false respected', () => {
-      const config: TrugConfig = { jot: { inbox: 'scratch', prefix: 'jot:', bullet: false, pad: false } };
-      assert.deepStrictEqual(getJotFormat(config), { target: 'inbox', inbox: 'scratch', prefix: 'jot:', bullet: '', pad: false });
+    it('reads configured inbox + prefix; bullet=false drops the bullet; pad=false kept', () => {
+      const config: TrugConfig = {
+        jot: { inbox: 'scratch', prefix: 'jot:', bullet: false, pad: false },
+      };
+      assert.deepStrictEqual(
+        getJotFormat(config),
+        { target: 'inbox', inbox: 'scratch', prefix: 'jot:', bullet: '', pad: false },
+      );
     });
 
     it('bullet=true uses the vault lint bullet; pad defaults on', () => {
-      const config: TrugConfig = { jot: { prefix: '#jot', bullet: true }, lint: { mkdn_bullet: 'asterisk' } };
-      assert.deepStrictEqual(getJotFormat(config), { target: 'inbox', inbox: '_jot', prefix: '#jot', bullet: '*', pad: true });
+      const config: TrugConfig = {
+        jot: { prefix: '#jot', bullet: true },
+        lint: { mkdn_bullet: 'asterisk' },
+      };
+      assert.deepStrictEqual(
+        getJotFormat(config),
+        { target: 'inbox', inbox: '_jot', prefix: '#jot', bullet: '*', pad: true },
+      );
     });
 
     it('target daily-note is read (else defaults to inbox)', () => {
@@ -198,14 +216,17 @@ describe('accessors', () => {
     });
 
     it('readSubField reads a nested [section.sub].key, coercing scalars, else empty string', () => {
-      assert.strictEqual(readSubField({ semtree: { roles: { branch: 'map' } } }, 'semtree', 'roles', 'branch'), 'map');
-      assert.strictEqual(readSubField({ semtree: { roles: { branch: 2 } } }, 'semtree', 'roles', 'branch'), '2');
-      assert.strictEqual(readSubField({ semtree: { roles: {} } }, 'semtree', 'roles', 'branch'), '');
+      const named: TrugConfig = { semtree: { roles: { branch: 'map' } } };
+      const numbered: TrugConfig = { semtree: { roles: { branch: 2 as any } } };
+      const empty: TrugConfig = { semtree: { roles: {} } };
+      assert.strictEqual(readSubField(named, 'semtree', 'roles', 'branch'), 'map');
+      assert.strictEqual(readSubField(numbered, 'semtree', 'roles', 'branch'), '2');
+      assert.strictEqual(readSubField(empty, 'semtree', 'roles', 'branch'), '');
       assert.strictEqual(readSubField({ semtree: {} }, 'semtree', 'roles', 'branch'), '');
       assert.strictEqual(readSubField({}, 'semtree', 'roles', 'branch'), '');
     });
 
-    it('setSubField creates the nested section; empty prunes the key, prunes an emptied sub-table, leaves siblings', () => {
+    it('setSubField creates the nested section; empty prunes key and emptied sub-table', () => {
       const config: ConfigObj = {};
       setSubField(config, 'semtree', 'roles', 'branch', 'map');
       assert.strictEqual(config.semtree.roles.branch, 'map');
@@ -230,8 +251,10 @@ describe('accessors', () => {
     });
 
     it('readSubFieldBool / setSubFieldBool preserve real booleans on a nested sub-table', () => {
-      assert.strictEqual(readSubFieldBool({ attr: { caml: { prefix: false } } }, 'attr', 'caml', 'prefix', true), false);
-      assert.strictEqual(readSubFieldBool({ attr: { caml: {} } }, 'attr', 'caml', 'prefix', true), true);
+      const off: TrugConfig = { attr: { caml: { prefix: false } } };
+      const unset: TrugConfig = { attr: { caml: {} } };
+      assert.strictEqual(readSubFieldBool(off, 'attr', 'caml', 'prefix', true), false);
+      assert.strictEqual(readSubFieldBool(unset, 'attr', 'caml', 'prefix', true), true);
       assert.strictEqual(readSubFieldBool({ attr: {} }, 'attr', 'caml', 'prefix', true), true);
       assert.strictEqual(readSubFieldBool({}, 'attr', 'caml', 'prefix', true), true);
       const config: ConfigObj = {};
@@ -240,17 +263,21 @@ describe('accessors', () => {
     });
 
     it('readFieldNumber / setFieldNumber preserve numbers, fall back on non-numeric', () => {
-      assert.strictEqual(readFieldNumber({ lint: { indent_size: 4 } }, 'lint', 'indent_size', 2), 4);
-      assert.strictEqual(readFieldNumber({ lint: { indent_size: 'x' } }, 'lint', 'indent_size', 2), 2);
+      const four: TrugConfig = { lint: { indent_size: 4 } };
+      const text: TrugConfig = { lint: { indent_size: 'x' as any } };
+      assert.strictEqual(readFieldNumber(four, 'lint', 'indent_size', 2), 4);
+      assert.strictEqual(readFieldNumber(text, 'lint', 'indent_size', 2), 2);
       const config: ConfigObj = {};
       setFieldNumber(config, 'lint', 'indent_size', 3);
       assert.strictEqual(config.lint.indent_size, 3);
     });
 
     it('readFieldList reads string arrays, [] when absent, drops non-strings', () => {
-      assert.deepStrictEqual(readFieldList({ vault: { exclude: ['a', 'b'] } }, 'vault', 'exclude'), ['a', 'b']);
+      const two: TrugConfig = { vault: { exclude: ['a', 'b'] } };
+      assert.deepStrictEqual(readFieldList(two, 'vault', 'exclude'), ['a', 'b']);
       assert.deepStrictEqual(readFieldList({}, 'vault', 'exclude'), []);
-      assert.deepStrictEqual(readFieldList({ vault: { exclude: ['a', 3 as any] } }, 'vault', 'exclude'), ['a']);
+      const mixed: TrugConfig = { vault: { exclude: ['a', 3 as any] } };
+      assert.deepStrictEqual(readFieldList(mixed, 'vault', 'exclude'), ['a']);
     });
 
     it('setFieldList writes a trimmed array, dropping blanks', () => {

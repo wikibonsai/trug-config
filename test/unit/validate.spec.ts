@@ -12,108 +12,109 @@ describe('validate', () => {
 
   describe('validateFormatValues ([lint] + [attr])', () => {
 
-    it('valid values; no errors', () => {
-      const config: TrugConfig = {
-        lint: {
-          case_file: 'kebab-case',
-          case_header: 'kebab-case',
-          indent_kind: 'space',
-          indent_size: 2,
-          col_width: 80,
-          mkdn_bullet: 'dash',
+    // `rules` lists the expected error rules in order; [] means the config validates clean
+    interface FormatCase {
+      descr: string;
+      config: TrugConfig;
+      rules: string[];
+    }
+
+    const cases: FormatCase[] = [
+      // valid
+      {
+        descr: 'valid values; no errors',
+        config: {
+          lint: {
+            case_file: 'kebab-case',
+            case_header: 'kebab-case',
+            indent_kind: 'space',
+            indent_size: 2,
+            col_width: 80,
+            mkdn_bullet: 'dash',
+          },
+          attr: { engine: 'caml', caml: { space: 'pretty' } },
         },
-        attr: { engine: 'caml', caml: { space: 'pretty' } },
-      };
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 0);
-    });
+        rules: [],
+      },
+      {
+        descr: 'engine "yaml" is valid (the alternate engine really is accepted)',
+        config: { attr: { engine: 'yaml' } },
+        rules: [],
+      },
+      {
+        descr: "'kabob-case' still validates (kebab-case alias)",
+        config: { lint: { case_file: 'kabob-case' } },
+        rules: [],
+      },
+      // invalid [lint]
+      {
+        descr: 'invalid case_file',
+        config: { lint: { case_file: 'nope' as any } },
+        rules: ['lint-case-file'],
+      },
+      {
+        descr: 'invalid case_header',
+        config: { lint: { case_header: 'nope' as any } },
+        rules: ['lint-case-header'],
+      },
+      {
+        descr: 'invalid indent_kind',
+        config: { lint: { indent_kind: 'emoji' as any } },
+        rules: ['lint-indent-kind'],
+      },
+      {
+        descr: 'invalid indent_size',
+        config: { lint: { indent_size: -1 } },
+        rules: ['lint-indent-size'],
+      },
+      {
+        descr: 'invalid col_width',
+        config: { lint: { col_width: 0 } },
+        rules: ['lint-col-width'],
+      },
+      {
+        descr: 'invalid mkdn_bullet',
+        config: { lint: { mkdn_bullet: 'arrow' as any } },
+        rules: ['lint-mkdn-bullet'],
+      },
+      // invalid [attr]
+      {
+        descr: 'invalid attr.engine',
+        config: { attr: { engine: 'json' as any } },
+        rules: ['attr-engine'],
+      },
+      {
+        descr: 'invalid attr.caml.space',
+        config: { attr: { caml: { space: 'loose' as any } } },
+        rules: ['attr-caml-space'],
+      },
+      {
+        descr: 'invalid attr.caml.list',
+        config: { attr: { caml: { list: 'bullets' as any } } },
+        rules: ['attr-caml-list'],
+      },
+      // absent fields are not checked
+      {
+        descr: 'only checks present fields',
+        config: { lint: { case_file: 'kebab-case' } },
+        rules: [],
+      },
+      {
+        descr: 'no lint/attr section; no errors',
+        config: {},
+        rules: [],
+      },
+    ];
 
-    it('engine "yaml" is valid (the alternate engine really is accepted)', () => {
-      const config: TrugConfig = { attr: { engine: 'yaml' } };
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 0);
-    });
-
-    it("'kabob-case' still validates (kebab-case alias)", () => {
-      const config: TrugConfig = { lint: { case_file: 'kabob-case' } };
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 0);
-    });
-
-    it('invalid case_file', () => {
-      const config: TrugConfig = { lint: { case_file: 'nope' as any } };
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 1);
-      assert.strictEqual(result.errors[0].rule, 'lint-case-file');
-    });
-
-    it('invalid case_header', () => {
-      const config: TrugConfig = { lint: { case_header: 'nope' as any } };
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 1);
-      assert.strictEqual(result.errors[0].rule, 'lint-case-header');
-    });
-
-    it('invalid indent_kind', () => {
-      const config: TrugConfig = { lint: { indent_kind: 'emoji' as any } };
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 1);
-      assert.strictEqual(result.errors[0].rule, 'lint-indent-kind');
-    });
-
-    it('invalid indent_size', () => {
-      const config: TrugConfig = { lint: { indent_size: -1 } };
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 1);
-      assert.strictEqual(result.errors[0].rule, 'lint-indent-size');
-    });
-
-    it('invalid col_width', () => {
-      const config: TrugConfig = { lint: { col_width: 0 } };
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 1);
-      assert.strictEqual(result.errors[0].rule, 'lint-col-width');
-    });
-
-    it('invalid mkdn_bullet', () => {
-      const config: TrugConfig = { lint: { mkdn_bullet: 'arrow' as any } };
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 1);
-      assert.strictEqual(result.errors[0].rule, 'lint-mkdn-bullet');
-    });
-
-    it('invalid attr.engine', () => {
-      const config: TrugConfig = { attr: { engine: 'json' as any } };
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 1);
-      assert.strictEqual(result.errors[0].rule, 'attr-engine');
-    });
-
-    it('invalid attr.caml.space', () => {
-      const config: TrugConfig = { attr: { caml: { space: 'loose' as any } } };
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 1);
-      assert.strictEqual(result.errors[0].rule, 'attr-caml-space');
-    });
-
-    it('invalid attr.caml.list', () => {
-      const config: TrugConfig = { attr: { caml: { list: 'bullets' as any } } };
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 1);
-      assert.strictEqual(result.errors[0].rule, 'attr-caml-list');
-    });
-
-    it('only checks present fields', () => {
-      const config: TrugConfig = { lint: { case_file: 'kebab-case' } };
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 0);
-    });
-
-    it('no lint/attr section; no errors', () => {
-      const config: TrugConfig = {};
-      const result: CheckResult = validateFormatValues(config);
-      assert.strictEqual(result.errors.length, 0);
-    });
+    for (const cse of cases) {
+      it(cse.descr, () => {
+        const result: CheckResult = validateFormatValues(cse.config);
+        assert.strictEqual(result.errors.length, cse.rules.length);
+        cse.rules.forEach((rule: string, i: number) => {
+          assert.strictEqual(result.errors[i].rule, rule);
+        });
+      });
+    }
 
   });
 

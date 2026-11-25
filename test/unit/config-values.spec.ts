@@ -2,8 +2,7 @@
  * The config-value matrix: every enum-valued config field, each canonical option
  * accepted and an out-of-set value rejected (by its rule id). The option lists are
  * imported from the schema source (types.ts consts; twine's CASES for case_*), so a
- * value added there is covered here automatically — and a NEW enum field with no
- * entry in this file is the smell this spec exists to surface.
+ * value added there is covered here automatically.
  */
 import assert from 'node:assert/strict';
 
@@ -25,7 +24,8 @@ import type { CheckResult, TrugConfig } from '../../src/index';
 
 function assertValid(config: TrugConfig, label: string): void {
   const result: CheckResult = validateFormatValues(config);
-  assert.strictEqual(result.errors.length, 0, `${label}: expected valid, got: ${result.errors.map((e) => e.message).join('; ')}`);
+  const got: string = result.errors.map((e: { message: string }): string => e.message).join('; ');
+  assert.strictEqual(result.errors.length, 0, `${label}: expected valid, got: ${got}`);
 }
 
 function assertRejected(config: TrugConfig, rule: string, label: string): void {
@@ -56,11 +56,13 @@ describe('config-values (every enum field × its full option set)', () => {
     }
 
     it('an out-of-set case_file is rejected (lint-case-file)', () => {
-      assertRejected({ lint: { case_file: 'sPoNgEcAsE' as twine.Case } }, 'lint-case-file', 'case_file');
+      const config: TrugConfig = { lint: { case_file: 'sPoNgEcAsE' as twine.Case } };
+      assertRejected(config, 'lint-case-file', 'case_file');
     });
 
     it('an out-of-set case_header is rejected (lint-case-header)', () => {
-      assertRejected({ lint: { case_header: 'sPoNgEcAsE' as twine.Case } }, 'lint-case-header', 'case_header');
+      const config: TrugConfig = { lint: { case_header: 'sPoNgEcAsE' as twine.Case } };
+      assertRejected(config, 'lint-case-header', 'case_header');
     });
 
   });
@@ -130,7 +132,8 @@ describe('config-values (every enum field × its full option set)', () => {
       });
     }
     it('an out-of-set caml.space is rejected (attr-caml-space)', () => {
-      assertRejected({ attr: { caml: { space: 'loose' as any } } }, 'attr-caml-space', 'caml.space');
+      const config: TrugConfig = { attr: { caml: { space: 'loose' as any } } };
+      assertRejected(config, 'attr-caml-space', 'caml.space');
     });
 
     for (const l of CAML_LISTS) {

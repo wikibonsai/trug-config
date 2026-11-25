@@ -11,9 +11,8 @@ import type * as twine from '@wikibonsai/twine-utils';
 export const INDEX_MODES = ['file', 'cache', 'db'] as const;
 export type IndexMode = typeof INDEX_MODES[number];
 
-/** Vault identity + scope. `include`/`exclude` filter which files enter processing
- *  (caudex ingestion etc.) — Jekyll-style: glob or exact, and `include` re-admits a file an
- *  `exclude` (or a default rule) would otherwise drop. */
+/** Vault identity + scope. `include`/`exclude` filter which files enter processing,
+ *  Jekyll-style: glob or exact, and `include` re-admits a file `exclude` would drop. */
 export interface VaultConfig {
   name?: string;
   include?: string[];
@@ -47,26 +46,22 @@ export interface JotConfig {
 /**
  * The semtree hierarchy's config: its `root` index file, plus a tree-scope filter
  * (include/exclude, mirroring VaultConfig but for the hierarchy rather than the vault
- * scope). Consumer-applied: the semtree lib is content-in/tree-out and never
- * sees this; tendr picks the root + filters which index files it feeds to
- * semtree.create(). Indentation (how the index list encodes depth) is a linted
- * property in [lint]; the consumer routes it into semtree.create() opts.
- * See _roadmap/design--semtree-scope.md.
+ * scope). The consumer applies it: picks the root and filters the index files that build
+ * the tree. Indentation (how the index list encodes depth) is a linted property in [lint].
  */
 export interface SemTreeConfig {
   root?: string;
   include?: string[];
   exclude?: string[];
-  // `[semtree.roles]`: which doctype plays each tree role — branch (the index files that
+  // `[semtree.roles]`: which doctype plays each tree role: branch (the index files that
   // seed the tree) and leaf (terminal entries). Values are doctype NAMES; defaults index/entry.
   roles?: { branch?: string; leaf?: string };
 }
 
 // attr (serialization)
 
-// The enum option lists are the single source of truth: the union types below are
-// DERIVED from them, validate.ts checks against them, and consumers (settings UIs)
-// import them for their dropdowns. Add a value once, here.
+// The enum option lists are the single source: the union types derive from them and
+// validate.ts checks against them.
 
 /** Which engine (CAML or YAML frontmatter) is authoritative for a vault's attrs. */
 export const ENGINES = ['caml', 'yaml'] as const;
@@ -89,8 +84,8 @@ export interface CamlConfig {
 
 /**
  * Attribute serialization, config `[attr]`. How a vault's attributes are written:
- * which engine, and (caml-only) the `[attr.caml]` style sub-table — engine-specific
- * style nested under its engine's name, meaningless under yaml.
+ * which engine, and (caml-only) the `[attr.caml]` style sub-table, which has no meaning
+ * under yaml.
  */
 export interface AttrConfig {
   engine?: AttrEngine;
@@ -99,10 +94,8 @@ export interface AttrConfig {
 
 /**
  * The parse-relevant slice of config a parser needs: currently just which attr
- * engine is authoritative. A projection of AttrConfig for consumers that parse
- * (thresh-scan / a ParseBackend port): trug-config owns the attr-engine concept, so the
- * parse options that carry it live here rather than in each consumer. The VALUE
- * comes from getAttrEngine(config); absent, parsers default to 'caml'.
+ * engine is authoritative. The value comes from getAttrEngine(config); absent, parsers
+ * default to 'caml'.
  */
 export interface ParseOpts {
   attrEngine?: AttrEngine;  // default: 'caml'
@@ -124,10 +117,7 @@ export type IndentKind = typeof INDENT_KINDS[number];
 /**
  * Lint rules, config `[lint]`. General markdown formatting the linter enforces
  * (and that no single domain lib owns), plus pure quality checks. `case_*` and
- * `indent_*` are ALSO consumed at write-time by their domain (wikirefs slug
- * resolution; semtree tree-depth parsing); the linter is a cross-section reader,
- * so these live where the user reasons about them ("what I lint") and the consumer
- * routes them to the owning lib.
+ * `indent_*` also apply at write time (wikiref slugs; index-file outlines).
  */
 export interface LintConfig {
   case_file?: twine.Case;

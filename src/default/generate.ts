@@ -1,9 +1,8 @@
 /**
  * Pre-compile step: parse default/config.toml ONCE, at build time, and emit
- * defaults.ts as plain typed constants. Runtime code never touches the
- * filesystem for default values (the old defaults-node.ts read the toml at
- * import, which forced the fs-quarantined /node entry). Run via
- * `yarn gen:defaults`; `yarn verify:defaults` regenerates and fails on drift.
+ * defaults.ts as plain typed constants, so runtime code never touches the
+ * filesystem for default values. Run via `yarn gen:defaults`;
+ * `yarn verify:defaults` regenerates and fails on drift.
  */
 
 import fs from 'fs';
@@ -23,7 +22,10 @@ function tsLiteral(value: unknown, indent: string): string {
   if (Array.isArray(value)) {
     if (value.length === 0) { return '[]'; }
     const inner: string = indent + '  ';
-    return '[\n' + value.map((v: unknown): string => `${inner}${tsLiteral(v, inner)},`).join('\n') + `\n${indent}]`;
+    const items: string = value
+      .map((v: unknown): string => `${inner}${tsLiteral(v, inner)},`)
+      .join('\n');
+    return '[\n' + items + `\n${indent}]`;
   }
   if (value !== null && typeof value === 'object') {
     const entries: [string, unknown][] = Object.entries(value);
@@ -50,7 +52,8 @@ function templateLiteral(text: string): string {
 /** One exported section constant: `DEFAULT_<SECTION>` over `DEFAULT_CONFIG.<section>`. */
 function sectionConst(name: string, type: string, section: string, present: boolean): string {
   const value: string = present ? `DEFAULT_CONFIG.${section} ?? {}` : '{}';
-  return `/** Default \`[${section}]\` section values. */\nexport const ${name}: ${type} = ${value};\n`;
+  return `/** Default \`[${section}]\` section values. */\n`
+    + `export const ${name}: ${type} = ${value};\n`;
 }
 
 function main(): void {
@@ -60,12 +63,15 @@ function main(): void {
   // `[TODO]` lines are a work-in-progress scratchpad: kept in the source config.toml, but
   // dropped from BOTH generated artifacts (the parsed defaults AND the planting template) so
   // they never reach a released/exported config. Filter the raw text once, before both uses,
-  // so the two can't skew (the round-trip spec in load.spec stays true).
+  // so the two can't skew.
   const raw: string = source.split('\n').filter((line: string): boolean => !line.includes('[TODO]')).join('\n');
   const parsed: TrugConfig = toml.parse(raw) as unknown as TrugConfig;
 
   const out: string = [
-    '/** GENERATED from default/config.toml by generate.ts; do not edit. Regen: `yarn gen:defaults` (drift gate: `yarn verify:defaults`). */',
+    '/**',
+    ' * GENERATED from default/config.toml by generate.ts; do not edit.',
+    ' * Regen: `yarn gen:defaults` (drift gate: `yarn verify:defaults`).',
+    ' */',
     '',
     'import type {',
     '  TrugConfig,',
@@ -75,11 +81,13 @@ function main(): void {
     '  LintConfig,',
     '} from \'../lib/types\';',
     '',
+    '/* eslint-disable @stylistic/max-len -- embedded config.toml, aligned comment columns */',
     '/**',
     ' * Raw text of the default config.toml, embedded at build time:',
     ' * the COMMENTED template (option lists + explanations) for planting a fresh user config.',
     ' */',
     `export const DEFAULT_CONFIG_TOML: string = ${templateLiteral(raw)};`,
+    '/* eslint-enable @stylistic/max-len */',
     '',
     '/** The full default config, parsed from default/config.toml at BUILD time (no runtime fs). */',
     `export const DEFAULT_CONFIG: TrugConfig = ${tsLiteral(parsed, '')};`,

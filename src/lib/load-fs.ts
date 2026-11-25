@@ -32,7 +32,10 @@ export function loadConfig(uri?: string): LoadResult {
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === 'ENOENT') { return { data: {}, errors: [] }; }
     const detail: string = e instanceof Error ? e.message : String(e);
-    return { data: {}, errors: [{ rule: 'unreadable', message: `failed to read ${useUri}: ${detail}` }] };
+    return {
+      data: {},
+      errors: [{ rule: 'unreadable', message: `failed to read ${useUri}: ${detail}` }],
+    };
   }
   return { data: loadConfigFromString(content, path.extname(useUri)), errors: [] };
 }

@@ -28,7 +28,6 @@ describe('load', () => {
       assert.strictEqual(DEFAULT_CONFIG_PATH, './config.toml');
     });
 
-
     it('DEFAULT_CONFIG_TOML is the commented template and round-trips to DEFAULT_CONFIG', () => {
       // the raw text keeps the user-facing comments (option lists + explanations)
       assert.match(DEFAULT_CONFIG_TOML, /\[attr\]/);
@@ -246,7 +245,10 @@ describe('load', () => {
   describe('CONFIG_FILES', () => {
 
     it('lists the config file names in resolution order, toml first', () => {
-      assert.deepStrictEqual(CONFIG_FILES.map((f: { name: string }): string => f.name), ['config.toml', 'config.yaml', 'config.yml']);
+      assert.deepStrictEqual(
+        CONFIG_FILES.map((f: { name: string }): string => f.name),
+        ['config.toml', 'config.yaml', 'config.yml'],
+      );
     });
 
     it('each extension parses through loadConfigFromString', () => {
@@ -255,7 +257,8 @@ describe('load', () => {
         ['toml.toml', 'yaml.yaml', 'yaml.yml'],
       );
       for (const f of CONFIG_FILES) {
-        assert.strictEqual(loadConfigFromString(f.format === 'toml' ? 'a = 1' : 'a: 1', f.ext).a, 1);
+        const content: string = f.format === 'toml' ? 'a = 1' : 'a: 1';
+        assert.strictEqual(loadConfigFromString(content, f.ext).a, 1);
       }
     });
 

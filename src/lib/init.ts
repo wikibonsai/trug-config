@@ -1,22 +1,14 @@
 import toml from '@iarna/toml';
 
-// types
-
 export interface RegistryEntry {
   name: string;
   description: string;
   audience?: string;
 }
 
-// registry
-
 /**
- * Parse a starter-registry TOML string into its `[[bed]]` entries: the fs-free
- * half of `tendr init` / garden-init (fetch + scaffold live in each consumer;
- * fuller scaffold API: design--init.md). Empty or bed-less content yields [].
- * Malformed TOML THROWS with context: a corrupt registry is a real error, not
- * an empty one, so it never masks as "no starters" (callers decide whether to
- * surface it or degrade).
+ * Parse a starter-registry TOML string into its `[[bed]]` entries. Empty or bed-less
+ * content yields []. Malformed TOML throws, so a corrupt registry never reads as "no starters".
  */
 export function parseRegistry(content: string): RegistryEntry[] {
   if (!content.trim()) return [];

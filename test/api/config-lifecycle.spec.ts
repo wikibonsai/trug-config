@@ -1,7 +1,6 @@
 /**
- * API use cases — the flows a consumer (tendr-app settings, tendr-cli init/doctor)
- * actually strings together across the public surface. unit/ proves each function;
- * these prove the FLOWS: plant → load → validate → read, edit → patch → reload,
+ * API use cases: the flows a consumer strings together across the public surface:
+ * plant → load → validate → read, edit → patch → reload,
  * bad value → collected errors + guarded accessors, and config-driven vault scope.
  */
 import assert from 'node:assert/strict';
@@ -30,7 +29,7 @@ import type { CheckResult, TrugConfig } from '../../src/index';
 describe('api: config lifecycle', () => {
 
   it('plant → load → validate → read: a fresh vault config works end-to-end', () => {
-    // plant: the commented template is what `tendr init` writes to disk
+    // plant: the commented template is what a new vault gets
     const config: TrugConfig = loadConfigFromString(DEFAULT_CONFIG_TOML, '.toml');
     // the planted text and the compiled defaults can never skew
     assert.deepStrictEqual(config, DEFAULT_CONFIG);

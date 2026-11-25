@@ -10,12 +10,6 @@ import type { CheckResult, TrugConfig } from '../../src/index';
 
 
 // failure tier: every error branch gets a test that forces it.
-// evidence: _roadmap/audit--error-masking-2026-09.md ## base libs: load-fs.ts
-// swallows fs read failures ({}), init.ts swallows registry-toml parse
-// failures ([]); error detail dropped either way. load-fs now reports errors-as-data;
-// the init fix is deferred to release-pass § 4. the pending spec below pins the DESIRED
-// post-fix behavior, the green specs pin what is already well-defined (parse errors
-// are NOT swallowed).
 
 describe('failure', () => {
 
@@ -43,20 +37,20 @@ describe('failure', () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     });
 
-    it('readable file; malformed toml; parse error propagates (fs catch does not swallow parse errors)', () => {
+    it('readable file; malformed toml; parse error propagates past the fs catch', () => {
       const filePath: string = path.join(tmpDir, 'config.toml');
       fs.writeFileSync(filePath, '[vault\ntitle=');
       assert.throws(() => loadConfig(filePath));
     });
 
-    it('readable file; malformed yaml; parse error propagates (fs catch does not swallow parse errors)', () => {
+    it('readable file; malformed yaml; parse error propagates past the fs catch', () => {
       const filePath: string = path.join(tmpDir, 'config.yaml');
       fs.writeFileSync(filePath, 'vault:\n  title: "unclosed\n bad');
       assert.throws(() => loadConfig(filePath));
     });
 
-    it('present but unreadable; returns errors[] naming the file with the fs detail (not bare {})', () => {
-      const r = loadConfig(tmpDir); // a directory: exists, readFileSync raises EISDIR
+    it('present but unreadable; returns errors[] naming the file with the fs detail', () => {
+      const r = loadConfig(tmpDir); // a folder: exists, readFileSync raises EISDIR
       assert.deepStrictEqual(r.data, {});
       assert.strictEqual(r.errors.length, 1);
       assert.strictEqual(r.errors[0].rule, 'unreadable');
@@ -68,17 +62,12 @@ describe('failure', () => {
 
   describe('init', () => {
 
-    // masked site: init.ts ~24, toml.parse catch → `[]`;
-    // a malformed registry is indistinguishable from an empty one.
-    // desired shape (release-pass § 4): `{ data, errors: CheckMessage[] }`.
-    it('init; parseRegistry; malformed registry toml; returns errors[] with parse error detail (not bare [])');
+    // desired shape: `{ data, errors: CheckMessage[] }`.
+    it('init; parseRegistry; malformed registry toml; returns errors[] with parse error detail');
 
   });
 
-  // gap-fill for validateFormatValues: force every enum branch across the new
-  // [lint] + [attr] sections, and pin that errors accumulate (collected, not
-  // first-error).
-
+  // errors accumulate (collected, not first-error)
   describe('validateFormatValues() (failure-tier gaps)', () => {
 
     it('multiple invalid fields across [lint] + [attr]; every error collected', () => {

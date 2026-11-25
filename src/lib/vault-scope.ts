@@ -1,11 +1,11 @@
 /**
- * Vault scope: which files enter processing (caudex ingestion etc.). Jekyll-style
+ * Vault scope: which files enter processing. Jekyll-style
  * `include`/`exclude` over paths RELATIVE to the vault root:
  *   - a file is in the vault by default;
  *   - dot paths and `node_modules` stay out, whatever the config says;
  *   - `exclude` drops it;
  *   - `include` re-admits it (include wins over exclude).
- * A pattern matches a path by exact equality, a directory prefix (`drafts` matches
+ * A pattern matches a path by exact equality, a folder prefix (`drafts` matches
  * `drafts/a.md`), or a glob (`*` within a segment, `**` across segments, `?` one char).
  * Paths are compared with `/` separators; keys are normalized first.
  */
@@ -48,12 +48,12 @@ function globToRegExp(glob: string): RegExp {
   return new RegExp('^' + re + '$');
 }
 
-/** Does one include/exclude pattern match this (already normalized) path? */
+/** `path` is already normalized. */
 function matchOne(path: string, pattern: string): boolean {
   const pat: string = normalize(pattern).replace(/\/+$/, '');
   if (pat === '') { return false; }
   if (path === pat) { return true; }                 // exact file
-  if (path.startsWith(pat + '/')) { return true; }   // directory prefix
+  if (path.startsWith(pat + '/')) { return true; }   // folder prefix
   if (/[*?]/.test(pat)) { return globToRegExp(pat).test(path); }
   return false;
 }
@@ -65,24 +65,23 @@ export function inVault(path: string, scope: VaultScope, root: string = ''): boo
   const base: string = normalize(root).replace(/\/+$/, '');
   const norm: string = normalize(path);
   const p: string = base && norm.startsWith(base + '/') ? norm.slice(base.length + 1) : norm;
-  if (p.split('/').some((seg: string): boolean => seg.startsWith('.') || seg === 'node_modules')) { return false; }
+  const hidden: boolean = p.split('/')
+    .some((seg: string): boolean => seg.startsWith('.') || seg === 'node_modules');
+  if (hidden) { return false; }
   if (scope.include.some((pat: string): boolean => matchOne(p, pat))) { return true; }
   if (scope.exclude.some((pat: string): boolean => matchOne(p, pat))) { return false; }
   return true;
 }
 
-/** Is this path one of the garden's CONFIG files — one of CONFIG_FILES or an almanac type
- *  manifest (`t.doc.toml` / `t.attr.toml`)? Consumers route a config file's disk change
- *  to a config RELOAD instead of the .md index; trug-config owns the naming, so the
- *  predicate lives here. */
+/** Is this path a config file: one of CONFIG_FILES, or a type manifest
+ *  (`t.doc.toml` / `t.attr.toml`)? */
 export function isConfigFile(path: string): boolean {
   const name: string = normalize(path).split('/').pop() as string;
   return CONFIG_FILES.some((f: ConfigFile): boolean => f.name === name) || /^t\.[a-z]+\.(toml|yaml|yml)$/.test(name);
 }
 
 /** Filter an absolute-path→value map to the vault: each key is relativized against
- *  `root` for matching (keys are returned unchanged). Works for any value type (content
- *  strings, mtimes) so one tested relativizer serves every per-file map. */
+ *  `root` for matching (keys are returned unchanged). */
 export function filterInVault<T>(
   files: Record<string, T>,
   root: string,

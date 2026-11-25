@@ -1,6 +1,6 @@
 /**
  * Vault scope filter tests: Jekyll-style include/exclude over paths relative to
- * the vault root. Covers the success path (default-in), edges (glob / globstar / dir
+ * the vault root. Covers the success path (default-in), edges (glob / globstar / folder
  * prefix / normalization), and the precedence rule (include re-admits an exclude).
  */
 import assert from 'node:assert/strict';
@@ -14,31 +14,62 @@ describe('inVault', () => {
 
   describe('always out: dot paths and node_modules, whatever the config says', () => {
 
-    it('drops a dot-directory member and a bare dotfile', () => {
-      assert.equal(inVault('/vault/.notes/a.md', EMPTY, '/vault'), false);
-      assert.equal(inVault('/vault/.a.md', EMPTY, '/vault'), false);
-      assert.equal(inVault('/vault/sub/.git/a.png', EMPTY, '/vault'), false);
-    });
+    interface AlwaysOutCase {
+      descr: string;
+      scope: VaultScope;
+      root: string;
+      kept: string[];
+      dropped: string[];
+    }
 
-    it('drops node_modules at any depth', () => {
-      assert.equal(inVault('/vault/node_modules/a.md', EMPTY, '/vault'), false);
-      assert.equal(inVault('/vault/sub/node_modules/a.md', EMPTY, '/vault'), false);
-    });
+    const cases: AlwaysOutCase[] = [
+      {
+        descr: 'drops a dot-directory member and a bare dotfile',
+        scope: EMPTY,
+        root: '/vault',
+        kept: [],
+        dropped: ['/vault/.notes/a.md', '/vault/.a.md', '/vault/sub/.git/a.png'],
+      },
+      {
+        descr: 'drops node_modules at any depth',
+        scope: EMPTY,
+        root: '/vault',
+        kept: [],
+        dropped: ['/vault/node_modules/a.md', '/vault/sub/node_modules/a.md'],
+      },
+      {
+        descr: 'judges segments below the root: a vault inside a dot-folder still holds its files',
+        scope: EMPTY,
+        root: '/Users/x/.vaults/g',
+        kept: ['/Users/x/.vaults/g/a.md'],
+        dropped: ['/Users/x/.vaults/g/.tendr/a.md'],
+      },
+      {
+        descr: '`include` does not re-admit them',
+        scope: { include: ['**', '.notes', 'node_modules'], exclude: [] },
+        root: '/vault',
+        kept: [],
+        dropped: ['/vault/.notes/a.md', '/vault/node_modules/a.md'],
+      },
+      {
+        descr: 'matches whole segments only',
+        scope: EMPTY,
+        root: '/vault',
+        kept: ['/vault/node_modules2/a.md'],
+        dropped: [],
+      },
+    ];
 
-    it('judges segments below the root: a vault inside a dot-directory still holds its files', () => {
-      assert.equal(inVault('/Users/x/.vaults/g/a.md', EMPTY, '/Users/x/.vaults/g'), true);
-      assert.equal(inVault('/Users/x/.vaults/g/.tendr/a.md', EMPTY, '/Users/x/.vaults/g'), false);
-    });
-
-    it('`include` does not re-admit them', () => {
-      const scope: VaultScope = { include: ['**', '.notes', 'node_modules'], exclude: [] };
-      assert.equal(inVault('/vault/.notes/a.md', scope, '/vault'), false);
-      assert.equal(inVault('/vault/node_modules/a.md', scope, '/vault'), false);
-    });
-
-    it('matches whole segments only', () => {
-      assert.equal(inVault('/vault/node_modules2/a.md', EMPTY, '/vault'), true);
-    });
+    for (const cse of cases) {
+      it(cse.descr, () => {
+        for (const path of cse.kept) {
+          assert.equal(inVault(path, cse.scope, cse.root), true, `dropped: ${path}`);
+        }
+        for (const path of cse.dropped) {
+          assert.equal(inVault(path, cse.scope, cse.root), false, `kept: ${path}`);
+        }
+      });
+    }
 
   });
 
@@ -46,97 +77,139 @@ describe('inVault', () => {
 
     const scope: VaultScope = { include: ['drafts/keep.md'], exclude: ['drafts'] };
 
-    it('drops an excluded file', () => {
-      assert.equal(inVault('/vault/drafts/a.md', scope, '/vault'), false);
+    interface RootCase {
+      descr: string;
+      path: string;
+      root: string | undefined;
+      kept: boolean;
+    }
+
+    const cases: RootCase[] = [
+      {
+        descr: 'drops an excluded file',
+        path: '/vault/drafts/a.md',
+        root: '/vault',
+        kept: false,
+      },
+      {
+        descr: 'include still wins',
+        path: '/vault/drafts/keep.md',
+        root: '/vault',
+        kept: true,
+      },
+      {
+        descr: 'a trailing slash on root changes nothing',
+        path: '/vault/drafts/a.md',
+        root: '/vault/',
+        kept: false,
+      },
+      {
+        descr: 'a sibling of root is not relativized',
+        path: '/vault-2/drafts/a.md',
+        root: '/vault',
+        kept: true,
+      },
+      {
+        descr: 'without root an absolute path misses a relative pattern',
+        path: '/vault/drafts/a.md',
+        root: undefined,
+        kept: true,
+      },
+    ];
+
+    for (const cse of cases) {
+      it(cse.descr, () => {
+        assert.equal(inVault(cse.path, scope, cse.root), cse.kept);
+      });
+    }
+
+  });
+
+  // relative paths, no root
+  interface ScopeCase {
+    descr: string;
+    scope: VaultScope;
+    kept: string[];
+    dropped: string[];
+  }
+
+  const cases: ScopeCase[] = [
+    // success path
+    {
+      descr: 'keeps every file when no scope is configured',
+      scope: EMPTY,
+      kept: ['notes/a.md', 'b.md'],
+      dropped: [],
+    },
+    // exclude
+    {
+      descr: 'drops a file matched by an exact exclude',
+      scope: { include: [], exclude: ['drafts/secret.md'] },
+      kept: ['drafts/other.md'],
+      dropped: ['drafts/secret.md'],
+    },
+    {
+      descr: 'drops everything under an excluded directory (prefix match)',
+      scope: { include: [], exclude: ['drafts'] },
+      kept: ['notes/a.md'],
+      dropped: ['drafts/a.md', 'drafts/deep/b.md'],
+    },
+    {
+      descr: 'treats a trailing-slash exclude as a directory',
+      scope: { include: [], exclude: ['drafts/'] },
+      kept: ['draftsy/a.md'],   // not a false prefix
+      dropped: ['drafts/a.md'],
+    },
+    {
+      descr: 'drops files matched by a `*` glob (one segment only)',
+      scope: { include: [], exclude: ['*.tmp.md'] },
+      kept: ['notes/a.tmp.md', 'a.md'], // `*` does not cross `/`
+      dropped: ['a.tmp.md'],
+    },
+    {
+      descr: 'drops files matched by a `**` globstar (crosses directories)',
+      scope: { include: [], exclude: ['**/*.tmp.md'] },
+      kept: ['notes/a.md'],
+      dropped: ['a.tmp.md', 'notes/deep/a.tmp.md'],
+    },
+    {
+      descr: 'matches a single char with `?`',
+      scope: { include: [], exclude: ['note?.md'] },
+      kept: ['note12.md'],
+      dropped: ['note1.md'],
+    },
+    // include overrides exclude (Jekyll precedence)
+    {
+      descr: 're-admits an excluded file when include matches (include wins)',
+      scope: { include: ['drafts/keep.md'], exclude: ['drafts'] },
+      kept: ['drafts/keep.md'],
+      dropped: ['drafts/drop.md'],
+    },
+    {
+      descr: 'include alone does not drop the files it does not name',
+      scope: { include: ['pinned.md'], exclude: [] },
+      kept: ['pinned.md', 'other.md'],   // default-in still holds
+      dropped: [],
+    },
+    // normalization
+    {
+      descr: 'normalizes backslashes and a leading ./ before matching',
+      scope: { include: [], exclude: ['drafts'] },
+      kept: [],
+      dropped: ['drafts\\a.md', './drafts/a.md'],
+    },
+  ];
+
+  for (const cse of cases) {
+    it(cse.descr, () => {
+      for (const path of cse.kept) {
+        assert.equal(inVault(path, cse.scope), true, `dropped: ${path}`);
+      }
+      for (const path of cse.dropped) {
+        assert.equal(inVault(path, cse.scope), false, `kept: ${path}`);
+      }
     });
-
-    it('include still wins', () => {
-      assert.equal(inVault('/vault/drafts/keep.md', scope, '/vault'), true);
-    });
-
-    it('a trailing slash on root changes nothing', () => {
-      assert.equal(inVault('/vault/drafts/a.md', scope, '/vault/'), false);
-    });
-
-    it('a sibling of root is not relativized', () => {
-      assert.equal(inVault('/vault-2/drafts/a.md', scope, '/vault'), true);
-    });
-
-    it('without root an absolute path misses a relative pattern', () => {
-      assert.equal(inVault('/vault/drafts/a.md', scope), true);
-    });
-
-  });
-
-  // success path
-
-  it('keeps every file when no scope is configured', () => {
-    assert.equal(inVault('notes/a.md', EMPTY), true);
-    assert.equal(inVault('b.md', EMPTY), true);
-  });
-
-  // exclude
-
-  it('drops a file matched by an exact exclude', () => {
-    const scope: VaultScope = { include: [], exclude: ['drafts/secret.md'] };
-    assert.equal(inVault('drafts/secret.md', scope), false);
-    assert.equal(inVault('drafts/other.md', scope), true);
-  });
-
-  it('drops everything under an excluded directory (prefix match)', () => {
-    const scope: VaultScope = { include: [], exclude: ['drafts'] };
-    assert.equal(inVault('drafts/a.md', scope), false);
-    assert.equal(inVault('drafts/deep/b.md', scope), false);
-    assert.equal(inVault('notes/a.md', scope), true);
-  });
-
-  it('treats a trailing-slash exclude as a directory', () => {
-    const scope: VaultScope = { include: [], exclude: ['drafts/'] };
-    assert.equal(inVault('drafts/a.md', scope), false);
-    assert.equal(inVault('draftsy/a.md', scope), true);   // not a false prefix
-  });
-
-  it('drops files matched by a `*` glob (one segment only)', () => {
-    const scope: VaultScope = { include: [], exclude: ['*.tmp.md'] };
-    assert.equal(inVault('a.tmp.md', scope), false);
-    assert.equal(inVault('notes/a.tmp.md', scope), true); // `*` does not cross `/`
-    assert.equal(inVault('a.md', scope), true);
-  });
-
-  it('drops files matched by a `**` globstar (crosses directories)', () => {
-    const scope: VaultScope = { include: [], exclude: ['**/*.tmp.md'] };
-    assert.equal(inVault('a.tmp.md', scope), false);
-    assert.equal(inVault('notes/deep/a.tmp.md', scope), false);
-    assert.equal(inVault('notes/a.md', scope), true);
-  });
-
-  it('matches a single char with `?`', () => {
-    const scope: VaultScope = { include: [], exclude: ['note?.md'] };
-    assert.equal(inVault('note1.md', scope), false);
-    assert.equal(inVault('note12.md', scope), true);
-  });
-
-  // include overrides exclude (Jekyll precedence)
-
-  it('re-admits an excluded file when include matches (include wins)', () => {
-    const scope: VaultScope = { include: ['drafts/keep.md'], exclude: ['drafts'] };
-    assert.equal(inVault('drafts/keep.md', scope), true);
-    assert.equal(inVault('drafts/drop.md', scope), false);
-  });
-
-  it('include alone does not drop the files it does not name', () => {
-    const scope: VaultScope = { include: ['pinned.md'], exclude: [] };
-    assert.equal(inVault('pinned.md', scope), true);
-    assert.equal(inVault('other.md', scope), true);   // default-in still holds
-  });
-
-  // normalization
-
-  it('normalizes backslashes and a leading ./ before matching', () => {
-    const scope: VaultScope = { include: [], exclude: ['drafts'] };
-    assert.equal(inVault('drafts\\a.md', scope), false);
-    assert.equal(inVault('./drafts/a.md', scope), false);
-  });
+  }
 
 });
 
@@ -149,10 +222,6 @@ describe('filterInVault', () => {
     '/vault/drafts/keep.md': 'K',
   };
 
-  it('keeps everything under an empty scope when no path is hidden', () => {
-    assert.deepEqual(filterInVault(FILES, ROOT, EMPTY), FILES);
-  });
-
   it('an empty scope still drops dot paths and node_modules', () => {
     const files: Record<string, string> = {
       '/vault/a.md': 'A',
@@ -162,24 +231,46 @@ describe('filterInVault', () => {
     assert.deepEqual(Object.keys(filterInVault(files, ROOT, EMPTY)), ['/vault/a.md']);
   });
 
-  it('relativizes absolute keys against the root for matching, keeps keys unchanged', () => {
-    const scope: VaultScope = { include: [], exclude: ['drafts'] };
-    const out: Record<string, string> = filterInVault(FILES, ROOT, scope);
-    assert.deepEqual(Object.keys(out), ['/vault/a.md']);
-    assert.equal(out['/vault/a.md'], 'A');
-  });
+  // FILES filtered by scope: `expected` holds the surviving entries, keys and values unchanged
+  interface FilterCase {
+    descr: string;
+    root: string;
+    scope: VaultScope;
+    expected: Record<string, string>;
+  }
 
-  it('honors include precedence over exclude on relativized keys', () => {
-    const scope: VaultScope = { include: ['drafts/keep.md'], exclude: ['drafts'] };
-    const out: Record<string, string> = filterInVault(FILES, ROOT, scope);
-    assert.deepEqual(Object.keys(out).sort(), ['/vault/a.md', '/vault/drafts/keep.md']);
-  });
+  const cases: FilterCase[] = [
+    {
+      descr: 'keeps everything under an empty scope when no path is hidden',
+      root: ROOT,
+      scope: EMPTY,
+      expected: FILES,
+    },
+    {
+      descr: 'relativizes absolute keys against the root for matching, keeps keys unchanged',
+      root: ROOT,
+      scope: { include: [], exclude: ['drafts'] },
+      expected: { '/vault/a.md': 'A' },
+    },
+    {
+      descr: 'honors include precedence over exclude on relativized keys',
+      root: ROOT,
+      scope: { include: ['drafts/keep.md'], exclude: ['drafts'] },
+      expected: { '/vault/a.md': 'A', '/vault/drafts/keep.md': 'K' },
+    },
+    {
+      descr: 'tolerates a trailing slash on the root',
+      root: '/vault/',
+      scope: { include: [], exclude: ['drafts'] },
+      expected: { '/vault/a.md': 'A' },
+    },
+  ];
 
-  it('tolerates a trailing slash on the root', () => {
-    const scope: VaultScope = { include: [], exclude: ['drafts'] };
-    const out: Record<string, string> = filterInVault(FILES, '/vault/', scope);
-    assert.deepEqual(Object.keys(out), ['/vault/a.md']);
-  });
+  for (const cse of cases) {
+    it(cse.descr, () => {
+      assert.deepEqual(filterInVault(FILES, cse.root, cse.scope), cse.expected);
+    });
+  }
 
 });
 
@@ -236,7 +327,11 @@ describe('filterChangeSet', () => {
   it('include re-admits an excluded path, as the scan does', () => {
     const scope: VaultScope = { include: ['drafts/keep.md'], exclude: ['drafts'] };
     assert.deepStrictEqual(
-      filterChangeSet({ added: ['/vault/drafts/keep.md', '/vault/drafts/no.md'], changed: [], removed: [] }, '/vault', scope),
+      filterChangeSet(
+        { added: ['/vault/drafts/keep.md', '/vault/drafts/no.md'], changed: [], removed: [] },
+        '/vault',
+        scope,
+      ),
       { added: ['/vault/drafts/keep.md'], changed: [], removed: [] });
   });
 

@@ -1,10 +1,7 @@
 /**
- * patchConfigString — comment-preserving TOML save. The settings UIs edit a parsed config
- * object; writing it back with `toml.stringify` (dumpConfigToString) drops every comment and
- * reorders keys, so the first in-app edit flattens the user's annotated config.toml. This
- * patcher rewrites ONLY the lines whose value actually changed (and appends genuinely new
- * keys/sections), leaving comments, blank lines, key order, and unchanged multi-line arrays
- * byte-identical. Pins:
+ * patchConfigString: comment-preserving TOML save. Rewrites ONLY the lines whose value
+ * changed (and appends genuinely new keys/sections), leaving comments, blank lines, key
+ * order, and unchanged multi-line arrays byte-identical. Pins:
  *  - a changed scalar rewrites its one line; everything else is untouched;
  *  - an unchanged config round-trips byte-identical (idempotent);
  *  - clearing a key (setField '' deletes it) removes just that line;
@@ -62,27 +59,52 @@ describe('patchConfigString (toml, comment-preserving)', () => {
     assert.ok(out.includes('  title   = "wikibonsai"'));
   });
 
-  it('a changed number rewrites its line', () => {
-    const out: string = edit(FIXTURE, (c) => { c.lint.indent_size = 4; });
-    assert.ok(out.includes('indent_size = 4'));
-    assert.ok(!out.includes('indent_size = 2'));
-  });
+  // one-line edits: the mutated line changes, named neighbours survive verbatim
+  interface LineEditCase {
+    descr: string;
+    mutate: (c: Record<string, any>) => void;
+    has: string[];
+    lacks: string[];
+  }
 
-  it('clearing a key removes just that line, leaving surrounding comments', () => {
-    const out: string = edit(FIXTURE, (c) => { delete c.lint.case_file; });
-    assert.ok(!out.includes('case_file'));
-    assert.ok(out.includes('# [TODO] strict = true'));
-    assert.ok(out.includes('indent_size = 2'));
-  });
+  const lineEditCases: LineEditCase[] = [
+    {
+      descr: 'a changed number rewrites its line',
+      mutate: (c) => { c.lint.indent_size = 4; },
+      has: ['indent_size = 4'],
+      lacks: ['indent_size = 2'],
+    },
+    {
+      descr: 'clearing a key removes just that line, leaving surrounding comments',
+      mutate: (c) => { delete c.lint.case_file; },
+      has: ['# [TODO] strict = true', 'indent_size = 2'],
+      lacks: ['case_file'],
+    },
+    {
+      descr: 'nested [section.sub] edit lands in the right block',
+      mutate: (c) => { c.semtree.roles.branch = 'folder'; },
+      has: ['branch = "folder"', 'leaf   = "entry"'],
+      lacks: [],
+    },
+  ];
 
-  it('nested [section.sub] edit lands in the right block', () => {
-    const out: string = edit(FIXTURE, (c) => { c.semtree.roles.branch = 'folder'; });
-    assert.ok(out.includes('branch = "folder"'));
-    assert.ok(out.includes('leaf   = "entry"'));
-  });
+  for (const cse of lineEditCases) {
+    it(cse.descr, () => {
+      const out: string = edit(FIXTURE, cse.mutate);
+      for (const line of cse.has) {
+        assert.ok(out.includes(line), `missing: ${line}`);
+      }
+      for (const line of cse.lacks) {
+        assert.ok(!out.includes(line), `still present: ${line}`);
+      }
+    });
+  }
 
   it('a new key appends inside its existing section', () => {
-    const out: string = edit(FIXTURE, (c) => { c.semtree.root = 'i.root'; c.semtree.scope = 'all'; });
+    const out: string = edit(FIXTURE, (c) => {
+      c.semtree.root = 'i.root';
+      c.semtree.scope = 'all';
+    });
     // appended under [semtree], BEFORE the [semtree.roles] header (still a valid [semtree] key)
     const semtreeIdx: number = out.indexOf('[semtree]');
     const rolesIdx: number = out.indexOf('[semtree.roles]');
@@ -113,7 +135,10 @@ describe('patchConfigString (toml, comment-preserving)', () => {
   });
 
   it('re-parsing the patched output yields the mutated config (semantic round-trip)', () => {
-    const out: string = edit(FIXTURE, (c) => { c.lint.case_file = 'snake_case'; c.vault.exclude = ['x.md']; });
+    const out: string = edit(FIXTURE, (c) => {
+      c.lint.case_file = 'snake_case';
+      c.vault.exclude = ['x.md'];
+    });
     const reparsed: Record<string, any> = loadConfigFromString(out, '.toml') as Record<string, any>;
     assert.equal(reparsed.lint.case_file, 'snake_case');
     assert.deepEqual(reparsed.vault.exclude, ['x.md']);
