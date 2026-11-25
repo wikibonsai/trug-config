@@ -61,44 +61,38 @@ describe('patchConfigString (toml, comment-preserving)', () => {
 
   // one-line edits: the mutated line changes, named neighbours survive verbatim
   interface LineEditCase {
-    descr: string;
     mutate: (c: Record<string, any>) => void;
     has: string[];
     lacks: string[];
   }
 
-  const lineEditCases: LineEditCase[] = [
-    {
-      descr: 'a changed number rewrites its line',
-      mutate: (c) => { c.lint.indent_size = 4; },
-      has: ['indent_size = 4'],
-      lacks: ['indent_size = 2'],
-    },
-    {
-      descr: 'clearing a key removes just that line, leaving surrounding comments',
-      mutate: (c) => { delete c.lint.case_file; },
-      has: ['# [TODO] strict = true', 'indent_size = 2'],
-      lacks: ['case_file'],
-    },
-    {
-      descr: 'nested [section.sub] edit lands in the right block',
-      mutate: (c) => { c.semtree.roles.branch = 'folder'; },
-      has: ['branch = "folder"', 'leaf   = "entry"'],
-      lacks: [],
-    },
-  ];
+  const testLineEdit = (params: LineEditCase) => (): void => {
+    const out: string = edit(FIXTURE, params.mutate);
+    for (const line of params.has) {
+      assert.ok(out.includes(line), `missing: ${line}`);
+    }
+    for (const line of params.lacks) {
+      assert.ok(!out.includes(line), `still present: ${line}`);
+    }
+  };
 
-  for (const cse of lineEditCases) {
-    it(cse.descr, () => {
-      const out: string = edit(FIXTURE, cse.mutate);
-      for (const line of cse.has) {
-        assert.ok(out.includes(line), `missing: ${line}`);
-      }
-      for (const line of cse.lacks) {
-        assert.ok(!out.includes(line), `still present: ${line}`);
-      }
-    });
-  }
+  it('a changed number rewrites its line', testLineEdit({
+    mutate: (c) => { c.lint.indent_size = 4; },
+    has: ['indent_size = 4'],
+    lacks: ['indent_size = 2'],
+  }));
+
+  it('clearing a key removes just that line, leaving surrounding comments', testLineEdit({
+    mutate: (c) => { delete c.lint.case_file; },
+    has: ['# [TODO] strict = true', 'indent_size = 2'],
+    lacks: ['case_file'],
+  }));
+
+  it('nested [section.sub] edit lands in the right block', testLineEdit({
+    mutate: (c) => { c.semtree.roles.branch = 'folder'; },
+    has: ['branch = "folder"', 'leaf   = "entry"'],
+    lacks: [],
+  }));
 
   it('a new key appends inside its existing section', () => {
     const out: string = edit(FIXTURE, (c) => {
@@ -175,5 +169,69 @@ describe('patchConfigString (toml, comment-preserving)', () => {
     assert.equal(re.semtree.root, 'i.root');        // untouched
     assert.equal(re.semtree.roles.branch, 'index'); // untouched
   });
+
+});
+
+// whole output of a one-value edit, by the shape of the value's line
+describe('patchConfigString; value shapes', () => {
+
+  interface ShapeCase {
+    line: string;
+    value: unknown;
+    expected: string;
+  }
+
+  const testShape = (params: ShapeCase) => (): void => {
+    const out: string = edit(`[a]\n${params.line}\n`, (c) => { c.a.x = params.value; });
+    assert.strictEqual(out, `[a]\n${params.expected}\n`);
+  };
+
+  it('a double-quoted string with escaped quotes', testShape({
+    line: 'x = "say \\"hi\\" # no" # note',
+    value: 'b',
+    expected: 'x = "b" # note',
+  }));
+
+  it('a single-quoted string', testShape({
+    line: "x = 'a\\b' # note",
+    value: 'b',
+    expected: 'x = "b" # note',
+  }));
+
+  it('an inline array', testShape({
+    line: 'x = ["it\'s", "b]"] # note',
+    value: ['z'],
+    expected: 'x = ["z"] # note',
+  }));
+
+  it('a nested inline array', testShape({
+    line: 'x = [["a"], ["b"]] # note',
+    value: ['z'],
+    expected: 'x = ["z"] # note',
+  }));
+
+  it('a multi-line array keeps the comment after its closing bracket', testShape({
+    line: "x = [\n  'p', # one\n] # note",
+    value: ['z'],
+    expected: 'x = ["z"] # note',
+  }));
+
+  it('a bracket in a comment does not close a multi-line array', testShape({
+    line: "x = [ # ]\n  'p',\n] # note",
+    value: ['z'],
+    expected: 'x = ["z"] # note',
+  }));
+
+  it('a boolean', testShape({
+    line: 'x = true # note',
+    value: false,
+    expected: 'x = false # note',
+  }));
+
+  it('a value replaced by another kind', testShape({
+    line: 'x = "one" # note',
+    value: ['one'],
+    expected: 'x = ["one"] # note',
+  }));
 
 });

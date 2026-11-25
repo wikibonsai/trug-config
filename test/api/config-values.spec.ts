@@ -22,154 +22,246 @@ import {
 import type { CheckResult, TrugConfig } from '../../src/index';
 
 
-function assertValid(config: TrugConfig, label: string): void {
-  const result: CheckResult = validateFormatValues(config);
-  const got: string = result.errors.map((e: { message: string }): string => e.message).join('; ');
-  assert.strictEqual(result.errors.length, 0, `${label}: expected valid, got: ${got}`);
+interface ValidCase {
+  config: TrugConfig;
+  label: string;
 }
 
-function assertRejected(config: TrugConfig, rule: string, label: string): void {
-  const result: CheckResult = validateFormatValues(config);
-  assert.strictEqual(result.errors.length, 1, `${label}: expected one error`);
-  assert.strictEqual(result.errors[0].rule, rule);
+interface RejectedCase {
+  config: TrugConfig;
+  rule: string;
+  label: string;
 }
+
+const testValid = (params: ValidCase) => (): void => {
+  const result: CheckResult = validateFormatValues(params.config);
+  const got: string = result.errors.map((e: { message: string }): string => e.message).join('; ');
+  assert.strictEqual(result.errors.length, 0, `${params.label}: expected valid, got: ${got}`);
+};
+
+const testRejected = (params: RejectedCase) => (): void => {
+  const result: CheckResult = validateFormatValues(params.config);
+  assert.strictEqual(result.errors.length, 1, `${params.label}: expected one error`);
+  assert.strictEqual(result.errors[0].rule, params.rule);
+};
 
 describe('config-values (every enum field × its full option set)', () => {
 
   describe('[lint] case_file / case_header (the full twine Case union + the kabob alias)', () => {
 
-    // config accepts the canonical display set PLUS the deprecated 'kabob-case' alias
-    const acceptedCases: string[] = [...twine.CASES, 'kabob-case'];
-
     it("the Case union includes 'none' (the no-vault-wide-rule option)", () => {
       assert.ok(twine.CASES.includes('none'));
     });
 
-    for (const c of acceptedCases) {
-      it(`case_file = "${c}" validates`, () => {
-        assertValid({ lint: { case_file: c as twine.Case } }, 'case_file');
-      });
+    for (const c of twine.CASES) {
+      it(`case_file = "${c}" validates`, testValid({
+        config: { lint: { case_file: c } },
+        label: 'case_file',
+      }));
 
-      it(`case_header = "${c}" validates`, () => {
-        assertValid({ lint: { case_header: c as twine.Case } }, 'case_header');
-      });
+      it(`case_header = "${c}" validates`, testValid({
+        config: { lint: { case_header: c } },
+        label: 'case_header',
+      }));
     }
 
-    it('an out-of-set case_file is rejected (lint-case-file)', () => {
-      const config: TrugConfig = { lint: { case_file: 'sPoNgEcAsE' as twine.Case } };
-      assertRejected(config, 'lint-case-file', 'case_file');
-    });
+    // the alias is accepted on input, outside the display set
+    it('case_file = "kabob-case" validates', testValid({
+      config: { lint: { case_file: 'kabob-case' } },
+      label: 'case_file',
+    }));
 
-    it('an out-of-set case_header is rejected (lint-case-header)', () => {
-      const config: TrugConfig = { lint: { case_header: 'sPoNgEcAsE' as twine.Case } };
-      assertRejected(config, 'lint-case-header', 'case_header');
-    });
+    it('case_header = "kabob-case" validates', testValid({
+      config: { lint: { case_header: 'kabob-case' } },
+      label: 'case_header',
+    }));
+
+    it('an out-of-set case_file is rejected (lint-case-file)', testRejected({
+      config: { lint: { case_file: 'sPoNgEcAsE' as twine.Case } },
+      rule: 'lint-case-file',
+      label: 'case_file',
+    }));
+
+    it('an out-of-set case_header is rejected (lint-case-header)', testRejected({
+      config: { lint: { case_header: 'sPoNgEcAsE' as twine.Case } },
+      rule: 'lint-case-header',
+      label: 'case_header',
+    }));
 
   });
 
   describe('[lint] mkdn_bullet / indent_kind', () => {
 
     for (const b of MKDN_BULLETS) {
-      it(`mkdn_bullet = "${b}" validates`, () => {
-        assertValid({ lint: { mkdn_bullet: b } }, 'mkdn_bullet');
-      });
+      it(`mkdn_bullet = "${b}" validates`, testValid({
+        config: { lint: { mkdn_bullet: b } },
+        label: 'mkdn_bullet',
+      }));
     }
-    it('an out-of-set mkdn_bullet is rejected (lint-mkdn-bullet)', () => {
-      assertRejected({ lint: { mkdn_bullet: 'arrow' as any } }, 'lint-mkdn-bullet', 'mkdn_bullet');
-    });
+    it('an out-of-set mkdn_bullet is rejected (lint-mkdn-bullet)', testRejected({
+      config: { lint: { mkdn_bullet: 'arrow' as any } },
+      rule: 'lint-mkdn-bullet',
+      label: 'mkdn_bullet',
+    }));
 
     for (const k of INDENT_KINDS) {
-      it(`indent_kind = "${k}" validates`, () => {
-        assertValid({ lint: { indent_kind: k } }, 'indent_kind');
-      });
+      it(`indent_kind = "${k}" validates`, testValid({
+        config: { lint: { indent_kind: k } },
+        label: 'indent_kind',
+      }));
     }
-    it('an out-of-set indent_kind is rejected (lint-indent-kind)', () => {
-      assertRejected({ lint: { indent_kind: 'emoji' as any } }, 'lint-indent-kind', 'indent_kind');
-    });
+    it('an out-of-set indent_kind is rejected (lint-indent-kind)', testRejected({
+      config: { lint: { indent_kind: 'emoji' as any } },
+      rule: 'lint-indent-kind',
+      label: 'indent_kind',
+    }));
 
   });
 
   describe('[lint] indent_size / col_width (positive integers)', () => {
 
-    for (const n of [1, 2, 4, 8]) {
-      it(`indent_size = ${n} validates`, () => {
-        assertValid({ lint: { indent_size: n } }, 'indent_size');
-      });
-    }
-    for (const n of [0, -1, 1.5]) {
-      it(`indent_size = ${n} is rejected (lint-indent-size)`, () => {
-        assertRejected({ lint: { indent_size: n } }, 'lint-indent-size', 'indent_size');
-      });
-    }
+    it('indent_size = 1 validates', testValid({
+      config: { lint: { indent_size: 1 } },
+      label: 'indent_size',
+    }));
 
-    for (const n of [1, 80, 120]) {
-      it(`col_width = ${n} validates`, () => {
-        assertValid({ lint: { col_width: n } }, 'col_width');
-      });
-    }
-    for (const n of [0, -5, 79.5]) {
-      it(`col_width = ${n} is rejected (lint-col-width)`, () => {
-        assertRejected({ lint: { col_width: n } }, 'lint-col-width', 'col_width');
-      });
-    }
+    it('indent_size = 2 validates', testValid({
+      config: { lint: { indent_size: 2 } },
+      label: 'indent_size',
+    }));
+
+    it('indent_size = 4 validates', testValid({
+      config: { lint: { indent_size: 4 } },
+      label: 'indent_size',
+    }));
+
+    it('indent_size = 8 validates', testValid({
+      config: { lint: { indent_size: 8 } },
+      label: 'indent_size',
+    }));
+
+    it('indent_size = 0 is rejected (lint-indent-size)', testRejected({
+      config: { lint: { indent_size: 0 } },
+      rule: 'lint-indent-size',
+      label: 'indent_size',
+    }));
+
+    it('indent_size = -1 is rejected (lint-indent-size)', testRejected({
+      config: { lint: { indent_size: -1 } },
+      rule: 'lint-indent-size',
+      label: 'indent_size',
+    }));
+
+    it('indent_size = 1.5 is rejected (lint-indent-size)', testRejected({
+      config: { lint: { indent_size: 1.5 } },
+      rule: 'lint-indent-size',
+      label: 'indent_size',
+    }));
+
+    it('col_width = 1 validates', testValid({
+      config: { lint: { col_width: 1 } },
+      label: 'col_width',
+    }));
+
+    it('col_width = 80 validates', testValid({
+      config: { lint: { col_width: 80 } },
+      label: 'col_width',
+    }));
+
+    it('col_width = 120 validates', testValid({
+      config: { lint: { col_width: 120 } },
+      label: 'col_width',
+    }));
+
+    it('col_width = 0 is rejected (lint-col-width)', testRejected({
+      config: { lint: { col_width: 0 } },
+      rule: 'lint-col-width',
+      label: 'col_width',
+    }));
+
+    it('col_width = -5 is rejected (lint-col-width)', testRejected({
+      config: { lint: { col_width: -5 } },
+      rule: 'lint-col-width',
+      label: 'col_width',
+    }));
+
+    it('col_width = 79.5 is rejected (lint-col-width)', testRejected({
+      config: { lint: { col_width: 79.5 } },
+      rule: 'lint-col-width',
+      label: 'col_width',
+    }));
 
   });
 
   describe('[attr] engine + [attr.caml] space / list', () => {
 
     for (const e of ENGINES) {
-      it(`engine = "${e}" validates`, () => {
-        assertValid({ attr: { engine: e } }, 'engine');
-      });
+      it(`engine = "${e}" validates`, testValid({
+        config: { attr: { engine: e } },
+        label: 'engine',
+      }));
     }
-    it('an out-of-set engine is rejected (attr-engine)', () => {
-      assertRejected({ attr: { engine: 'json' as any } }, 'attr-engine', 'engine');
-    });
+    it('an out-of-set engine is rejected (attr-engine)', testRejected({
+      config: { attr: { engine: 'json' as any } },
+      rule: 'attr-engine',
+      label: 'engine',
+    }));
 
     for (const s of CAML_SPACES) {
-      it(`caml.space = "${s}" validates`, () => {
-        assertValid({ attr: { caml: { space: s } } }, 'caml.space');
-      });
+      it(`caml.space = "${s}" validates`, testValid({
+        config: { attr: { caml: { space: s } } },
+        label: 'caml.space',
+      }));
     }
-    it('an out-of-set caml.space is rejected (attr-caml-space)', () => {
-      const config: TrugConfig = { attr: { caml: { space: 'loose' as any } } };
-      assertRejected(config, 'attr-caml-space', 'caml.space');
-    });
+    it('an out-of-set caml.space is rejected (attr-caml-space)', testRejected({
+      config: { attr: { caml: { space: 'loose' as any } } },
+      rule: 'attr-caml-space',
+      label: 'caml.space',
+    }));
 
     for (const l of CAML_LISTS) {
-      it(`caml.list = "${l}" validates`, () => {
-        assertValid({ attr: { caml: { list: l } } }, 'caml.list');
-      });
+      it(`caml.list = "${l}" validates`, testValid({
+        config: { attr: { caml: { list: l } } },
+        label: 'caml.list',
+      }));
     }
-    it('an out-of-set caml.list is rejected (attr-caml-list)', () => {
-      assertRejected({ attr: { caml: { list: 'bullets' as any } } }, 'attr-caml-list', 'caml.list');
-    });
+    it('an out-of-set caml.list is rejected (attr-caml-list)', testRejected({
+      config: { attr: { caml: { list: 'bullets' as any } } },
+      rule: 'attr-caml-list',
+      label: 'caml.list',
+    }));
 
   });
 
   describe('[jot] target', () => {
 
     for (const t of JOT_TARGETS) {
-      it(`target = "${t}" validates`, () => {
-        assertValid({ jot: { target: t } }, 'jot.target');
-      });
+      it(`target = "${t}" validates`, testValid({
+        config: { jot: { target: t } },
+        label: 'jot.target',
+      }));
     }
-    it('an out-of-set target is rejected (jot-target)', () => {
-      assertRejected({ jot: { target: 'outbox' as any } }, 'jot-target', 'jot.target');
-    });
+    it('an out-of-set target is rejected (jot-target)', testRejected({
+      config: { jot: { target: 'outbox' as any } },
+      rule: 'jot-target',
+      label: 'jot.target',
+    }));
 
   });
 
   describe('[vault] index', () => {
 
     for (const m of INDEX_MODES) {
-      it(`index = "${m}" validates`, () => {
-        assertValid({ vault: { index: m } }, 'vault.index');
-      });
+      it(`index = "${m}" validates`, testValid({
+        config: { vault: { index: m } },
+        label: 'vault.index',
+      }));
     }
-    it('an out-of-set index is rejected (vault-index)', () => {
-      assertRejected({ vault: { index: 'sqlite' as any } }, 'vault-index', 'vault.index');
-    });
+    it('an out-of-set index is rejected (vault-index)', testRejected({
+      config: { vault: { index: 'sqlite' as any } },
+      rule: 'vault-index',
+      label: 'vault.index',
+    }));
 
   });
 
