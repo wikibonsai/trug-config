@@ -245,9 +245,8 @@ export function setFieldList(
   key: string,
   values: string[],
 ): void {
-  const clean: string[] = values
-    .map((v: string): string => v.trim())
-    .filter((v: string): boolean => v !== '');
+  const clean: string[] = values.map((v: string): string => v.trim())
+                                .filter((v: string): boolean => v !== '');
   const s: ConfigObj = ensureSection(config, section);
   if (clean.length === 0) delete s[key];
   else s[key] = clean;

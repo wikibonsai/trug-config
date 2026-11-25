@@ -22,9 +22,8 @@ function tsLiteral(value: unknown, indent: string): string {
   if (Array.isArray(value)) {
     if (value.length === 0) { return '[]'; }
     const inner: string = indent + '  ';
-    const items: string = value
-      .map((v: unknown): string => `${inner}${tsLiteral(v, inner)},`)
-      .join('\n');
+    const items: string = value.map((v: unknown): string => `${inner}${tsLiteral(v, inner)},`)
+                               .join('\n');
     return '[\n' + items + `\n${indent}]`;
   }
   if (value !== null && typeof value === 'object') {
@@ -42,10 +41,9 @@ function tsLiteral(value: unknown, indent: string): string {
 
 /** Escape raw file text for embedding in a TS template literal. */
 function templateLiteral(text: string): string {
-  const escaped: string = text
-    .replace(/\\/g, '\\\\')
-    .replace(/`/g, '\\`')
-    .replace(/\$\{/g, '\\${');
+  const escaped: string = text.replace(/\\/g, '\\\\')
+                              .replace(/`/g, '\\`')
+                              .replace(/\$\{/g, '\\${');
   return '`' + escaped + '`';
 }
 
@@ -53,7 +51,7 @@ function templateLiteral(text: string): string {
 function sectionConst(name: string, type: string, section: string, present: boolean): string {
   const value: string = present ? `DEFAULT_CONFIG.${section} ?? {}` : '{}';
   return `/** Default \`[${section}]\` section values. */\n`
-    + `export const ${name}: ${type} = ${value};\n`;
+       + `export const ${name}: ${type} = ${value};\n`;
 }
 
 function main(): void {

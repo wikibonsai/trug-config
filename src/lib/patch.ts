@@ -166,8 +166,8 @@ function patchToml(original: string, config: Cfg): string {
       } else {
         const prefix: string = km[1] + km[2] + km[3];
         const rest: string = (endIdx === i)
-          ? km[4].slice(valueEnd(km[4]))
-          : trailingComment(b.body[endIdx]);
+                            ? km[4].slice(valueEnd(km[4]))
+                            : trailingComment(b.body[endIdx]);
         out.push(prefix + serialize(newVal) + rest);
       }
       i = endIdx;
@@ -208,7 +208,7 @@ function patchToml(original: string, config: Cfg): string {
   for (const { path, obj } of newSections) {
     if (existing.has(path.join('.'))) continue;
     const scalarKeys: Array<[string, unknown]> = Object.entries(obj)
-      .filter(([, v]: [string, unknown]): boolean => !isSubtable(v));
+                                                       .filter(([, v]: [string, unknown]): boolean => !isSubtable(v));
     if (scalarKeys.length === 0) continue; // a table with only subtables needs no header of its own
     if (outLines.length && outLines[outLines.length - 1].trim() !== '') outLines.push('');
     outLines.push('[' + path.join('.') + ']');

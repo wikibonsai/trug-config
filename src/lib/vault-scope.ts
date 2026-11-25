@@ -66,7 +66,7 @@ export function inVault(path: string, scope: VaultScope, root: string = ''): boo
   const norm: string = normalize(path);
   const p: string = base && norm.startsWith(base + '/') ? norm.slice(base.length + 1) : norm;
   const hidden: boolean = p.split('/')
-    .some((seg: string): boolean => seg.startsWith('.') || seg === 'node_modules');
+                           .some((seg: string): boolean => seg.startsWith('.') || seg === 'node_modules');
   if (hidden) { return false; }
   if (scope.include.some((pat: string): boolean => matchOne(p, pat))) { return true; }
   if (scope.exclude.some((pat: string): boolean => matchOne(p, pat))) { return false; }

@@ -86,10 +86,10 @@ describe('load', () => {
 
       it('parses vault section', () => {
         const content: string = '[vault]\n'
-                      + 'name = "my-vault"\n'
-                      + 'index = "file"\n'
-                      + "include = ['a']\n"
-                      + "exclude = ['config.toml']\n";
+                              + 'name = "my-vault"\n'
+                              + 'index = "file"\n'
+                              + "include = ['a']\n"
+                              + "exclude = ['config.toml']\n";
         const config: TrugConfig = loadConfigFromString(content, '.toml');
         assert.strictEqual(config.vault?.name, 'my-vault');
         assert.strictEqual(config.vault?.index, 'file');
@@ -99,9 +99,9 @@ describe('load', () => {
 
       it('parses semtree section (root + tree-scope include/exclude)', () => {
         const content: string = '[semtree]\n'
-                      + "root = 'i.bonsai'\n"
-                      + "include = ['i.bonsai']\n"
-                      + "exclude = ['i.draft', 'i.archive']\n";
+                              + "root = 'i.bonsai'\n"
+                              + "include = ['i.bonsai']\n"
+                              + "exclude = ['i.draft', 'i.archive']\n";
         const config: TrugConfig = loadConfigFromString(content, '.toml');
         assert.strictEqual(config.semtree?.root, 'i.bonsai');
         assert.deepStrictEqual(config.semtree?.include, ['i.bonsai']);
@@ -110,11 +110,11 @@ describe('load', () => {
 
       it('parses attr section (serialization; caml style nests under [attr.caml])', () => {
         const content: string = '[attr]\n'
-                      + 'engine = "yaml"\n'
-                      + '[attr.caml]\n'
-                      + 'prefix = false\n'
-                      + 'space = "pad"\n'
-                      + 'list = "comma"\n';
+                              + 'engine = "yaml"\n'
+                              + '[attr.caml]\n'
+                              + 'prefix = false\n'
+                              + 'space = "pad"\n'
+                              + 'list = "comma"\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
         assert.strictEqual(config.attr?.engine, 'yaml');
         assert.strictEqual(config.attr?.caml?.prefix, false);
@@ -124,12 +124,12 @@ describe('load', () => {
 
       it('parses lint section', () => {
         const content: string = '[lint]\n'
-                      + 'case_file = "snake_case"\n'
-                      + 'case_header = "lower case"\n'
-                      + 'mkdn_bullet = "asterisk"\n'
-                      + 'indent_kind = "tab"\n'
-                      + 'indent_size = 4\n'
-                      + 'col_width = 80\n';
+                              + 'case_file = "snake_case"\n'
+                              + 'case_header = "lower case"\n'
+                              + 'mkdn_bullet = "asterisk"\n'
+                              + 'indent_kind = "tab"\n'
+                              + 'indent_size = 4\n'
+                              + 'col_width = 80\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
         assert.strictEqual(config.lint?.case_file, 'snake_case');
         assert.strictEqual(config.lint?.case_header, 'lower case');
@@ -141,16 +141,16 @@ describe('load', () => {
 
       it('parses full config', () => {
         const content: string = '[vault]\n'
-                      + 'name = "test-vault"\n'
-                      + '\n'
-                      + '[semtree]\n'
-                      + 'root = "root-node"\n'
-                      + '\n'
-                      + '[attr]\n'
-                      + 'engine = "caml"\n'
-                      + '\n'
-                      + '[lint]\n'
-                      + 'indent_size = 2\n';
+                              + 'name = "test-vault"\n'
+                              + '\n'
+                              + '[semtree]\n'
+                              + 'root = "root-node"\n'
+                              + '\n'
+                              + '[attr]\n'
+                              + 'engine = "caml"\n'
+                              + '\n'
+                              + '[lint]\n'
+                              + 'indent_size = 2\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
         assert.strictEqual(config.vault?.name, 'test-vault');
         assert.strictEqual(config.semtree?.root, 'root-node');
@@ -169,8 +169,8 @@ describe('load', () => {
 
       it('parses vault section', () => {
         const content: string = 'vault:\n'
-                      + '  name: my-vault\n'
-                      + '  index: file\n';
+                              + '  name: my-vault\n'
+                              + '  index: file\n';
         const config: TrugConfig = loadConfigFromString(content, '.yaml');
         assert.strictEqual(config.vault?.name, 'my-vault');
         assert.strictEqual(config.vault?.index, 'file');
@@ -178,12 +178,12 @@ describe('load', () => {
 
       it('parses attr + lint sections', () => {
         const content: string = 'attr:\n'
-                      + '  engine: yaml\n'
-                      + '  caml:\n'
-                      + '    space: pad\n'
-                      + 'lint:\n'
-                      + '  case_file: snake_case\n'
-                      + '  indent_size: 4\n';
+                              + '  engine: yaml\n'
+                              + '  caml:\n'
+                              + '    space: pad\n'
+                              + 'lint:\n'
+                              + '  case_file: snake_case\n'
+                              + '  indent_size: 4\n';
         const config: TrugConfig = loadConfigFromString(content, '.yaml');
         assert.strictEqual(config.attr?.engine, 'yaml');
         assert.strictEqual(config.attr?.caml?.space, 'pad');
@@ -193,7 +193,7 @@ describe('load', () => {
 
       it('supports .yml extension', () => {
         const content: string = 'vault:\n'
-                      + '  name: yml-vault\n';
+                              + '  name: yml-vault\n';
         const config: TrugConfig = loadConfigFromString(content, '.yml');
         assert.strictEqual(config.vault?.name, 'yml-vault');
       });

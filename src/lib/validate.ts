@@ -86,18 +86,18 @@ export function validateFormatValues(config: TrugConfig): CheckResult {
       result.errors.push({
         rule: 'lint-mkdn-bullet',
         message: `mkdn_bullet "${lint.mkdn_bullet}" must be one of: `
-          + VALID_MKDN_BULLET.join(', '),
+               + VALID_MKDN_BULLET.join(', '),
       });
     }
     if (lint.indent_kind !== undefined && !VALID_INDENT_KIND.includes(lint.indent_kind)) {
       result.errors.push({
         rule: 'lint-indent-kind',
         message: `indent_kind "${lint.indent_kind}" must be one of: `
-          + VALID_INDENT_KIND.join(', '),
+               + VALID_INDENT_KIND.join(', '),
       });
     }
     const badIndentSize: boolean = lint.indent_size !== undefined
-      && (!Number.isInteger(lint.indent_size) || lint.indent_size <= 0);
+                                  && (!Number.isInteger(lint.indent_size) || lint.indent_size <= 0);
     if (badIndentSize) {
       result.errors.push({
         rule: 'lint-indent-size',
@@ -105,7 +105,7 @@ export function validateFormatValues(config: TrugConfig): CheckResult {
       });
     }
     const badColWidth: boolean = lint.col_width !== undefined
-      && (!Number.isInteger(lint.col_width) || lint.col_width <= 0);
+                                && (!Number.isInteger(lint.col_width) || lint.col_width <= 0);
     if (badColWidth) {
       result.errors.push({
         rule: 'lint-col-width',
