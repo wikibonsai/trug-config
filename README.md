@@ -1,9 +1,10 @@
 # trug-config
 
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
+[![underhood: no magic](https://underhood-badge.netlify.app/badges/code-only.svg)](https://underhood-badge.netlify.app)
 [![NPM package](https://img.shields.io/npm/v/@wikibonsai/trug-config)](https://npmjs.org/package/@wikibonsai/trug-config)
 
-Config handler that reads configs (`config.toml`) and returns a typed settings hash.
+Config handler that reads configs (`config.toml`) and returns a typed settings hash. It can also validate a config, edit it without losing comments, and decide which files belong to a vault.
 
 Supports both TOML and YAML formats.
 
@@ -23,28 +24,45 @@ The default config is included:
 
 ```toml
 [vault]
-  title   = "wikibonsai"
-
-[semtree]
-  root    = "i.root"
-
-[attr]
-  engine = "caml"
-
-[attr.caml]
-  prefix = true
-  space  = "pretty"
-  list   = "mkdn"
+name        = "wikibonsai"
+include     = []
+exclude     = [
+  'config.toml',
+  't.doc.toml',
+  't.attr.toml',
+]
 
 [lint]
-  case_file   = "kebab-case"
-  case_header = "kebab-case"
-  indent_kind = "space"
-  indent_size = 2
-  mkdn_bullet = "dash"
+case_file   = "kebab-case"
+case_header = "kebab-case"
+indent_kind = "space"
+indent_size = 2
+mkdn_bullet = "dash"
+
+[attr]
+engine      = "caml"
+
+[attr.caml]
+prefix      = true
+space       = "pretty"
+list        = "mkdn"
+
+[semtree]
+root        = "i.root"
+
+[semtree.roles]
+branch      = "index"
+leaf        = "entry"
+
+[jot]
+target      = "inbox"
+inbox       = "_jot"
+prefix      = "jot:"
+bullet      = true
+pad         = true
 ```
 
-The config holds the vault's PROPERTIES: what every tool (app, cli, ...) must agree on to read and write its files identically (vault scope, tree scope, attr serialization, lint). WHAT EXISTS (doctypes, attrtypes and their behaviors, including per-attr compute params) is declared in almanac's `t.doc.toml` / `t.attr.toml`, not here.
+The config holds what every tool must agree on to read and write a vault's files the same way: vault scope, tree scope, attr serialization, and lint. Doctypes and attrtypes are declared in their own files (`t.doc.toml` / `t.attr.toml`).
 
 #### Sections
 
@@ -54,7 +72,7 @@ The config is organized by function: what the vault is, how it is structured, ho
 
 Vault identity and scope.
 
-- **`title`**: vault name. String, defaults to `"wikibonsai"`.
+- **`name`**: vault name. String, defaults to `"wikibonsai"`.
 - **`include`** / **`exclude`**: file globs deciding which files are in the vault. String arrays. Dot paths and `node_modules` are never in the vault; `include` can't re-admit them.
 - **`index`**: index storage mode. `"file"`, `"cache"`, or `"db"`.
 
@@ -64,6 +82,13 @@ The semantic-tree hierarchy.
 
 - **`root`**: root index filename. String, defaults to `"i.root"`.
 - **`include`** / **`exclude`**: tree-scope filter, deciding which index files participate in the hierarchy. String arrays. The filter is "soft" and applied after the `[vault]` scope: an excluded index file's branch drops out of the tree while its notes stay indexed, linkable, and searchable (they surface as orphans).
+
+##### **`[semtree.roles]`**
+
+Which doctype plays each tree role.
+
+- **`branch`**: the index files that seed the tree. Defaults to `"index"`.
+- **`leaf`**: the terminal entries. Defaults to `"entry"`.
 
 ##### **`[attr]`**
 
@@ -93,34 +118,57 @@ The `case_*` rules lint text inside wikirefs: `case_file` the filename text of `
 - **`col_width`**: max line length. Positive integer. (check only)
 - **`strict`** / **`spell`** / **`grammar`**: quality-check toggles. Booleans. (check only)
 
+##### **`[jot]`**
+
+Quick capture. A jot appends one line to a target note, composed as `<bullet> <prefix> <text>`.
+
+- **`target`**: where a jot with no target note lands. `"inbox"` or `"daily-note"`. Defaults to `"inbox"`.
+- **`inbox`**: the inbox note's filename. Defaults to `"_jot"`.
+- **`prefix`**: marker placed after the bullet. The default config sets `"jot:"`; absent means none.
+- **`bullet`**: lead with the `[lint].mkdn_bullet` character. Boolean, defaults to `true`.
+- **`pad`**: add a blank line above the jotted line. Boolean, defaults to `true`.
+
 ## System
 
 ```mermaid
-%% wb:diagram
-%% wb:unbound pkgs
+%% wb:diagram system
+%% wb:unbound consumers
+%% wb:role green = reads state
+%% wb:role blue = stateless compute
 flowchart TB
-    config["⚙️ config.toml / .yaml"]
+    consumers["<b>consumers</b><br/>own the config file"]
 
-    load["load.ts · load-fs.ts<br/><b>loadConfigFromString()</b> · <b>loadConfig()</b> · parse"]
-    dump["dump.ts<br/><b>dumpConfigToString()</b> · serialize"]
-    validate["validate.ts<br/><b>check()</b> · enum-guarded validation"]
-    access["accessors.ts<br/>typed reads (getAttrEngine …) + field editors (readField/setField …)"]
-    schema["types.ts · default/<br/>(the schema: types, enum lists, defaults<br/>generated from config.toml at build time)"]
-    init["init.ts<br/><b>parseRegistry()</b> · starter registry"]
+    files["<b>file load</b><br/>reads the config file<br/>owns: nothing<hr/><i>src/lib/load-fs.ts</i>"]
 
-    subgraph deps["deps"]
-        pkgs["twine-utils · @iarna/toml · js-yaml"]
+    subgraph work[" "]
+        load["<b>load</b><br/>text to config<br/>owns: nothing<hr/><i>src/lib/load.ts</i>"]
+        save["<b>save</b><br/>config to text, comments kept<br/>owns: nothing<hr/><i>src/lib/patch.ts, src/lib/dump.ts</i>"]
+        check["<b>check</b><br/>validates config values<br/>owns: the rule names<hr/><i>src/lib/validate.ts</i>"]
+        access["<b>accessors</b><br/>typed reads, field edits<br/>owns: the fallback values<hr/><i>src/lib/accessors.ts</i>"]
+        scope["<b>vault scope</b><br/>which files are in the vault<br/>owns: the matching rules<hr/><i>src/lib/vault-scope.ts</i>"]
+        registry["<b>registry</b><br/>parses a starter registry<br/>owns: the entry shape<hr/><i>src/lib/init.ts</i>"]
+        save -.-> load
     end
 
-    config --> load
-    config --> validate
-    dump --> config
-    load --> schema
-    validate --> schema
-    access --> schema
-    load -.-> pkgs
-    init -.-> pkgs
-    validate -.-> pkgs
+    schema["<b>schema</b><br/>what a config holds<br/>owns: the types, the option lists, the defaults<hr/><i>src/lib/types.ts, src/lib/defaults.ts, src/default/defaults.ts</i>"]
+
+    consumers -->|"path"| files
+    files -->|"text"| load
+    consumers -->|"text"| load
+    consumers -->|"text, config"| save
+    consumers -->|"config"| check
+    consumers -->|"config, field"| access
+    consumers -->|"paths, scope"| scope
+    consumers -->|"registry text"| registry
+
+    load -.-> schema
+    check -.-> schema
+    access -.-> schema
+    scope -.-> schema
+
+    style files stroke:#4f9d69,stroke-width:2px,fill:none
+    style work stroke:#5a8fd6,stroke-width:2px,fill:none
+    style consumers stroke-dasharray:6 4,fill:none
 ```
 
 ## API
@@ -144,9 +192,9 @@ import * as trug from '@wikibonsai/trug-config';
 
 const { data: config, errors }: trug.LoadResult = trug.loadConfig('./config.toml');
 // config = {
-//   vault:   { title: 'wikibonsai', index: 'file' },
-//   semtree: { root: 'i.root' },
-//   attr:    { engine: 'caml', caml_prefix: true, caml_space: 'pretty', caml_list: 'mkdn' },
+//   vault:   { name: 'wikibonsai', include: [], exclude: ['config.toml', ...] },
+//   semtree: { root: 'i.root', roles: { branch: 'index', leaf: 'entry' } },
+//   attr:    { engine: 'caml', caml: { prefix: true, space: 'pretty', list: 'mkdn' } },
 //   lint:    { case_file: 'kebab-case', indent_size: 2, mkdn_bullet: 'dash', ... },
 // }
 ```
@@ -167,10 +215,10 @@ Parse a config string directly (fs-free; safe in browser/bundled contexts).
 import * as trug from '@wikibonsai/trug-config';
 
 const content: string = '[vault]\n'
-                      + 'title = "my-vault"\n';
+                      + 'name = "my-vault"\n';
 const config: trug.TrugConfig = trug.loadConfigFromString(content, '.toml');
 // config = {
-//   vault: { title: 'my-vault' },
+//   vault: { name: 'my-vault' },
 // }
 ```
 
@@ -188,6 +236,19 @@ Serialize a config object back to a string: the inverse of [`loadConfigFromStrin
 - `ext`: the target format, `'toml'` (default) or `'yaml'` / `'yml'` (a leading dot is fine).
 - returns: the serialized config string.
 
+### `patchConfigString()`
+
+```ts
+patchConfigString(original: string, config: TrugConfig, ext?: string): string
+```
+
+Serialize an edited config back to its file text, rewriting only the lines whose value changed and appending genuinely new keys and sections. Comments, blank lines, key order, and unchanged values stay byte-identical. TOML only; YAML falls back to `dumpConfigToString()`.
+
+- `original`: the current file text.
+- `config`: the edited config object.
+- `ext`: `'toml'` (default), `'yaml'`, or `'yml'`; a leading dot is accepted.
+- returns: the patched file text.
+
 ### `check()`
 
 ```ts
@@ -202,7 +263,7 @@ Validate config values.
 
 | Skip name | Level | Description |
 |-----------|-------|-------------|
-| `format-values` | error | Enum validation for the `[lint]` (case, indent, bullet, col_width) and `[attr]` (engine, caml_space, caml_list) fields |
+| `format-values` | error | Enum validation for the `[lint]` (case, indent, bullet, col_width) and `[attr]` (engine, caml.space, caml.list), `[vault]` (index) and `[jot]` (target) fields |
 
 ```typescript
 import * as trug from '@wikibonsai/trug-config';
@@ -223,7 +284,7 @@ const skipped: trug.CheckResult = trug.check(config, { skip: ['format-values'] }
 validateFormatValues(config: TrugConfig): CheckResult
 ```
 
-The `format-values` validator on its own: checks `[lint]` + `[attr]` values against the allowed enums, only for fields that are present.
+The `format-values` validator on its own: checks `[lint]`, `[attr]`, `[vault]` and `[jot]` values against the allowed options, only for fields that are present.
 
 - `config`: the parsed config to validate.
 - returns: a `CheckResult` of enum violations.
@@ -234,14 +295,14 @@ The `format-values` validator on its own: checks `[lint]` + `[attr]` values agai
 parseRegistry(content: string): RegistryEntry[]
 ```
 
-Parse a starter-registry TOML string into its `[[bed]]` entries (the fs-free half of `tendr init` / garden-init).
+Parse a starter-registry TOML string into its `[[bed]]` entries.
 
 - `content`: the raw registry text.
-- returns: the `RegistryEntry[]` (`{ name, description, audience? }`). Empty or bed-less content yields `[]`; malformed TOML throws, so a corrupt registry never masks as "no starters".
+- returns: the `RegistryEntry[]` (`{ name, description, audience? }`). Empty or bed-less content yields `[]`; malformed TOML throws, so a corrupt registry never reads as "no starters".
 
 ### Accessors
 
-Typed reads over a parsed config: enum-guarded, with the schema's defaults applied, so consumers don't each re-implement the schema knowledge.
+Typed reads over a parsed config: enum-guarded, with the schema's defaults applied.
 
 ### `getAttrEngine()`
 
@@ -286,6 +347,50 @@ getSemtreeScope(config: TrugConfig): { include: string[]; exclude: string[] }
 
 - `config`: the parsed config.
 - returns: the include/exclude lists, coerced to string arrays.
+
+### `getVaultScope()`
+
+```ts
+getVaultScope(config: TrugConfig): { include: string[]; exclude: string[] }
+```
+
+`[vault].include` / `exclude`, the vault-scope filter. Feed the result to `inVault()` / `filterInVault()`.
+
+- `config`: the parsed config.
+- returns: the include/exclude lists, coerced to string arrays.
+
+### `getSemtreeRoles()`
+
+```ts
+getSemtreeRoles(config: TrugConfig): { branch: string; leaf: string }
+```
+
+`[semtree.roles]`: which doctype name plays each tree role. `branch` is the index files that seed the tree; `leaf` is the terminal entries.
+
+- `config`: the parsed config.
+- returns: the role names; defaults are `branch: 'index'`, `leaf: 'entry'`.
+
+### `getBulletChar()`
+
+```ts
+getBulletChar(config: TrugConfig): string
+```
+
+`[lint].mkdn_bullet` as the actual bullet character.
+
+- `config`: the parsed config.
+- returns: `'-'`, `'*'`, or `'+'`; `''` when `'none'`. Defaults to `'-'`.
+
+### `getJotFormat()`
+
+```ts
+getJotFormat(config: TrugConfig): JotFormat
+```
+
+How a jot line is composed, from `[jot]` with defaults applied. `bullet` is the effective leading bullet: the `[lint].mkdn_bullet` char, or `''` when `[jot].bullet` is false or the bullet is `'none'`. Consumers join `[bullet, prefix, text]` with spaces and append the line to `inbox` or the resolved target.
+
+- `config`: the parsed config.
+- returns: `{ target, inbox, prefix, bullet, pad }`; defaults are `target: 'inbox'`, `inbox: '_jot'`, `prefix: ''`, `pad: true`.
 
 ### `getHeaderFormat()`
 
@@ -376,6 +481,127 @@ Set a numeric section field.
 - `section` / `key`: the `[section].key` address.
 - `value`: the new numeric value.
 
+### `readSubField()`
+
+```ts
+readSubField(config: ConfigObj, section: string, sub: string, key: string): string
+```
+
+Read a nested `[section.sub].key` as a string; scalars are coerced.
+
+- `config`, `section`, `sub`, `key`: the config object and the nested field address.
+- returns: the value as a string, `''` when absent.
+
+### `setSubField()`
+
+```ts
+setSubField(config: ConfigObj, section: string, sub: string, key: string, value: string): void
+```
+
+Set a nested `[section.sub].key`. An empty value removes the key, and an emptied sub-table is removed too; the section stays for its other keys.
+
+- `config`, `section`, `sub`, `key`: the config object and the nested field address.
+- `value`: the new value; `''` prunes.
+
+### `readSubFieldBool()`
+
+```ts
+readSubFieldBool(config: ConfigObj, section: string, sub: string, key: string, fallback: boolean): boolean
+```
+
+Read a boolean nested `[section.sub].key`.
+
+- `config`, `section`, `sub`, `key`: the config object and the nested field address.
+- `fallback`: returned when the key is absent or not a boolean.
+- returns: the boolean.
+
+### `setSubFieldBool()`
+
+```ts
+setSubFieldBool(config: ConfigObj, section: string, sub: string, key: string, value: boolean): void
+```
+
+Set a boolean nested `[section.sub].key`, creating the section and sub-table as needed.
+
+- `config`, `section`, `sub`, `key`: the config object and the nested field address.
+- `value`: the boolean to store.
+
+### `readFieldList()`
+
+```ts
+readFieldList(config: ConfigObj, section: string, key: string): string[]
+```
+
+Read a section field as a string array; non-string entries are dropped.
+
+- `config`, `section`, `key`: the config object and the field address.
+- returns: the strings, `[]` when absent.
+
+### `setFieldList()`
+
+```ts
+setFieldList(config: ConfigObj, section: string, key: string, values: string[]): void
+```
+
+Set a section field to a string array, trimming entries and dropping blank ones. An empty list removes the key so the serialized config stays clean.
+
+- `config`, `section`, `key`: the config object and the field address.
+- `values`: the strings to store.
+
+### Vault Scope
+
+Which files enter processing, Jekyll-style: a file is in the vault by default; dot paths and `node_modules` stay out whatever the config says; `exclude` drops a file; `include` re-admits it (include wins). A pattern matches by exact path, folder prefix (`drafts` matches `drafts/a.md`), or glob (`*` within a segment, `**` across segments, `?` one char). Paths are compared with `/` separators.
+
+### `inVault()`
+
+```ts
+inVault(path: string, scope: VaultScope, root?: string): boolean
+```
+
+Whether a path is in the vault under this scope.
+
+- `path`: the file path, vault-relative, or absolute when `root` is given.
+- `scope`: `{ include, exclude }` from `getVaultScope()`.
+- `root`: the vault root to relativize an absolute `path` against.
+- returns: `true` when the path passes the scope.
+
+### `filterInVault()`
+
+```ts
+filterInVault(files: Record<string, T>, root: string, scope: VaultScope): Record<string, T>
+```
+
+Filter an absolute-path keyed map to the vault. Keys are relativized against `root` for matching and returned unchanged, so one relativizer serves every per-file map (contents, mtimes).
+
+- `files`: the map keyed by absolute path.
+- `root`: the vault root.
+- `scope`: `{ include, exclude }`.
+- returns: the entries that pass the scope.
+
+### `filterChangeSet()`
+
+```ts
+filterChangeSet(set: ChangeSet, root: string, scope: VaultScope): ChangeSet
+```
+
+Filter a `ChangeSet` (`{ added, changed, removed }` path lists) to the vault, so a change journal passes the same gate as a scan.
+
+- `set`: the changed paths by kind.
+- `root`: the vault root.
+- `scope`: `{ include, exclude }`.
+- returns: the change set with out-of-scope paths removed.
+
+### `isConfigFile()`
+
+```ts
+isConfigFile(path: string): boolean
+```
+
+Whether a path is one of the garden's config files: one of `CONFIG_FILES`, or a type manifest (`t.doc.toml`, `t.attr.toml`). Consumers route a config file's disk change to a config reload instead of the markdown index.
+
+- `path`: the file path.
+- returns: `true` for a config file.
+
 ### Constants
 
 Schema enum option lists (the single source; the union types derive from them, `check()` validates against them, and settings UIs import them for dropdowns):
@@ -385,18 +611,21 @@ Schema enum option lists (the single source; the union types derive from them, `
 - `CAML_LISTS`: `['mkdn', 'comma']`
 - `MKDN_BULLETS`: `['dash', 'asterisk', 'plus', 'none']`
 - `INDENT_KINDS`: `['space', 'tab']`
+- `JOT_TARGETS`: `['inbox', 'daily-note']`
+- `INDEX_MODES`: `['file', 'cache', 'db']`
 
 Default paths (fs-free, root entry):
 
+- `CONFIG_FILE`: `'config.toml'`; as a load target it means whichever config the vault holds.
 - `CONFIG_FILES`: the config files a vault may hold, in resolution order: `config.toml`, `config.yaml`, `config.yml`, each with its `format` and `ext`.
 - `DEFAULT_CONFIG_PATH`: `'./config.toml'`, where `loadConfig()` looks when no uri is given.
 
-Default values (plain constants, generated from `default/config.toml` at build time; `yarn verify:defaults` gates drift). `DEFAULT_CONFIG_TOML` is the raw COMMENTED template text (option lists + explanations preserved) for planting a fresh user config; the parsed constants are its values, and a spec pins that the two can never skew:
+Default values (plain constants, generated from `default/config.toml` at build time; `yarn verify:defaults` gates drift). `DEFAULT_CONFIG_TOML` is the raw COMMENTED template text (option lists + explanations preserved) for planting a fresh user config; `DEFAULT_CONFIG` is the parsed whole and the per-section constants are its sections; a spec pins that template and values can never skew:
 
 ```typescript
 import * as trug from '@wikibonsai/trug-config';
 
-trug.DEFAULT_VAULT.title;        // 'wikibonsai'
+trug.DEFAULT_VAULT.name;         // 'wikibonsai'
 trug.DEFAULT_SEMTREE.root;       // 'i.root'
 trug.DEFAULT_ATTR.engine;        // 'caml'
 trug.DEFAULT_LINT.indent_size;   // 2
