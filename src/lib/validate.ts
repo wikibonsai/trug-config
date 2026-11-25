@@ -97,7 +97,7 @@ export function validateFormatValues(config: TrugConfig): CheckResult {
       });
     }
     const badIndentSize: boolean = lint.indent_size !== undefined
-                                  && (!Number.isInteger(lint.indent_size) || lint.indent_size <= 0);
+                                && (!Number.isInteger(lint.indent_size) || lint.indent_size <= 0);
     if (badIndentSize) {
       result.errors.push({
         rule: 'lint-indent-size',
@@ -105,7 +105,7 @@ export function validateFormatValues(config: TrugConfig): CheckResult {
       });
     }
     const badColWidth: boolean = lint.col_width !== undefined
-                                && (!Number.isInteger(lint.col_width) || lint.col_width <= 0);
+                              && (!Number.isInteger(lint.col_width) || lint.col_width <= 0);
     if (badColWidth) {
       result.errors.push({
         rule: 'lint-col-width',

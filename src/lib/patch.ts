@@ -166,8 +166,8 @@ function patchToml(original: string, config: Cfg): string {
       } else {
         const prefix: string = km[1] + km[2] + km[3];
         const rest: string = (endIdx === i)
-                            ? km[4].slice(valueEnd(km[4]))
-                            : trailingComment(b.body[endIdx]);
+                           ? km[4].slice(valueEnd(km[4]))
+                           : trailingComment(b.body[endIdx]);
         out.push(prefix + serialize(newVal) + rest);
       }
       i = endIdx;
