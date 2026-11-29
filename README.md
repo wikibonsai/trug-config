@@ -135,7 +135,7 @@ Quick capture. A jot appends one line to a target note, composed as `<bullet> <p
 %% wb:unbound consumers
 %% wb:role green = reads state
 %% wb:role blue = stateless compute
-flowchart TB
+flowchart BT
     consumers["<b>consumers</b><br/>own the config file"]
 
     files["<b>file load</b><br/>reads the config file<br/>owns: nothing<hr/><i>src/lib/load-fs.ts</i>"]
