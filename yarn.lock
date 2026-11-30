@@ -1176,6 +1176,7 @@ __metadata:
     "@types/js-yaml": "npm:^4.0.5"
     "@wikibonsai/soil-kit": "portal:../soil-kit/ts"
     "@wikibonsai/twine-utils": "npm:^0.0.0"
+    ignore: "npm:^7.0.17"
     js-yaml: "npm:^4.1.0"
     sinon: "npm:^18.0.0"
     tslib: "npm:^2.6.0"
@@ -2353,6 +2354,13 @@ __metadata:
   version: 5.3.2
   resolution: "ignore@npm:5.3.2"
   checksum: 10c0/f9f652c957983634ded1e7f02da3b559a0d4cc210fca3792cb67f1b153623c9c42efdc1c4121af171e295444459fc4a9201101fb041b1104a3c000bccb188337
+  languageName: node
+  linkType: hard
+
+"ignore@npm:^7.0.17":
+  version: 7.0.17
+  resolution: "ignore@npm:7.0.17"
+  checksum: 10c0/f2388933dac1c50c95c9b592b478c3c0204f9bfab7f481bb5dbd953f77ce3d22be2483b82e76c784cfed34735d8a362533e4eeaa9e08cdf1bc998ac75bfcdf2e
   languageName: node
   linkType: hard
 

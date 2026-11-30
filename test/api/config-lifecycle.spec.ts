@@ -79,7 +79,7 @@ describe('api: config lifecycle', () => {
     assert.strictEqual(inVault('notes/idea.md', scope), true);
     assert.strictEqual(inVault('config.toml', scope), false);
     assert.strictEqual(inVault('drafts/wip.md', scope), false);
-    // include re-admits a file an exclude would drop (Jekyll-style)
+    // include re-admits a file an exclude would drop (gitignore negation)
     assert.strictEqual(inVault('drafts/keep.md', scope), true);
   });
 

@@ -27,6 +27,9 @@ The default config is included:
 name        = "wikibonsai"
 include     = []
 exclude     = [
+  '**/.*',
+  '**/node_modules',
+  '**/.tendr',
   'config.toml',
   't.doc.toml',
   't.attr.toml',
@@ -73,7 +76,7 @@ The config is organized by function: what the vault is, how it is structured, ho
 Vault identity and scope.
 
 - **`name`**: vault name. String, defaults to `"wikibonsai"`.
-- **`include`** / **`exclude`**: file globs deciding which files are in the vault. String arrays. Dot paths and `node_modules` are never in the vault; `include` can't re-admit them.
+- **`include`** / **`exclude`**: gitignore patterns deciding which files are in the vault. String arrays. `exclude` drops what it matches; `include` re-admits a matched file or folder, never anything under an excluded folder. A config without `exclude` reads the default list above; one that sets it replaces the whole list. A `.tendr` folder is never in the vault, whatever the lists say. See [Vault Scope](#vault-scope) for the pattern rules.
 - **`index`**: index storage mode. `"file"`, `"cache"`, or `"db"`.
 
 ##### **`[semtree]`**
@@ -355,10 +358,11 @@ getSemtreeScope(config: TrugConfig): { include: string[]; exclude: string[] }
 getVaultScope(config: TrugConfig): { include: string[]; exclude: string[] }
 ```
 
-`[vault].include` / `exclude`, the vault-scope filter. Feed the result to `inVault()` / `filterInVault()`.
+`[vault].include` / `exclude`, the vault-scope filter. Feed the result to `inVault()` / `filterInVault()` / `compileVaultScope()`.
 
 - `config`: the parsed config.
-- returns: the include/exclude lists, coerced to string arrays.
+- returns: the include/exclude lists. A config without an `exclude` key reads the default list; one that sets the key replaces the whole list. An absent `include` is empty.
+- throws: an `Error` naming the key and the type it got when `include` or `exclude` is not a list of strings (`[vault].exclude must be a list of patterns, got string`).
 
 ### `getSemtreeRoles()`
 
@@ -551,7 +555,17 @@ Set a section field to a string array, trimming entries and dropping blank ones.
 
 ### Vault Scope
 
-Which files enter processing, Jekyll-style: a file is in the vault by default; dot paths and `node_modules` stay out whatever the config says; `exclude` drops a file; `include` re-admits it (include wins). A pattern matches by exact path, folder prefix (`drafts` matches `drafts/a.md`), or glob (`*` within a segment, `**` across segments, `?` one char). Paths are compared with `/` separators.
+Which files enter processing. A file is in the vault by default; `exclude` drops what it matches, and a matched folder takes everything under it; `include` re-admits a matched file or folder, never anything under an excluded folder, since the walk does not enter one; a `.tendr` folder stays out at any depth, whatever the lists say. Patterns follow gitignore rules (the [`ignore`](https://github.com/kaelzhang/node-ignore) package does the matching), and every pattern starts at the vault root:
+
+- a pattern with no slash before its last character names a root entry: `drafts`, `drafts/`, `*.log` and `config.toml` match at the root only, so `notes/drafts/a.md` and `docs/config.toml` stay in;
+- a `**/` lead reaches any depth: `**/node_modules` matches the folder wherever it sits, `**/.*` every dot path;
+- a pattern with a slash in the middle is placed already, as in gitignore: `notes/drafts` matches that folder;
+- a leading `/` or `./` spells the root too: `/drafts` is `drafts`;
+- a trailing `/` matches folders only;
+- `*` stays within one segment, `**` spans folders, `?` matches one char;
+- matching is case sensitive.
+
+Paths are compared with `/` separators. A path that is empty or climbs above the root (`..`) throws: the filter judges vault paths only.
 
 ### `inVault()`
 
@@ -565,6 +579,18 @@ Whether a path is in the vault under this scope.
 - `scope`: `{ include, exclude }` from `getVaultScope()`.
 - `root`: the vault root to relativize an absolute `path` against.
 - returns: `true` when the path passes the scope.
+
+### `compileVaultScope()`
+
+```ts
+compileVaultScope(scope: VaultScope, root?: string): VaultGate
+```
+
+The scope compiled once, for a walk that judges every entry it meets. `VaultGate` has two judgments: `file(path)` answers whether a file is in the vault, as `inVault()` does; `folder(path)` answers whether the walk enters a folder, `false` when the scope excludes it. A host prunes its walk with `folder()`, so an excluded folder's files are never read.
+
+- `scope`: `{ include, exclude }` from `getVaultScope()`.
+- `root`: the vault root to relativize absolute paths against.
+- returns: the `VaultGate`.
 
 ### `filterInVault()`
 

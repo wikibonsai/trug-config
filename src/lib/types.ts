@@ -11,8 +11,9 @@ import type * as twine from '@wikibonsai/twine-utils';
 export const INDEX_MODES = ['file', 'cache', 'db'] as const;
 export type IndexMode = typeof INDEX_MODES[number];
 
-/** Vault identity + scope. `include`/`exclude` filter which files enter processing,
- *  Jekyll-style: glob or exact, and `include` re-admits a file `exclude` would drop. */
+/** Vault identity + scope. `include`/`exclude` filter which files enter processing with
+ *  gitignore patterns: `exclude` drops a match, and `include` re-admits a file or folder
+ *  `exclude` would drop. A missing `exclude` reads the default list; a set one replaces it. */
 export interface VaultConfig {
   name?: string;
   include?: string[];

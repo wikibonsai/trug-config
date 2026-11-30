@@ -25,16 +25,19 @@ const PATHS: string[] = [
   'note12.md',
   '.hidden/e.md',
   'notes/node_modules/f.md',
+  '.tendr/g.md',
 ];
 
-const VISIBLE: string[] = PATHS.slice(0, 7);
+// every path but `.tendr`, which no scope admits
+const OPEN: string[] = PATHS.slice(0, 9);
 
 describe('contract: every filter agrees on what is in the vault', () => {
 
+  const absolute = (paths: string[]): string[] => paths.map((path: string): string => `${ROOT}/${path}`);
+  const toMap = (paths: string[]): Record<string, string> =>
+    Object.fromEntries(paths.map((path: string): [string, string] => [path, `text of ${path}`]));
+
   const testScope = (params: ScopeCase) => (): void => {
-    const absolute = (paths: string[]): string[] => paths.map((path: string): string => `${ROOT}/${path}`);
-    const toMap = (paths: string[]): Record<string, string> =>
-      Object.fromEntries(paths.map((path: string): [string, string] => [path, `text of ${path}`]));
     const all: string[] = absolute(PATHS);
     const kept: string[] = absolute(params.expected);
     assert.deepStrictEqual({
@@ -52,53 +55,107 @@ describe('contract: every filter agrees on what is in the vault', () => {
 
   describe('success', () => {
 
-    it('no scope keeps all but dot paths and node_modules', testScope({
+    it('no scope keeps every path but `.tendr`', testScope({
       scope: { include: [], exclude: [] },
-      expected: VISIBLE,
+      expected: OPEN,
     }));
 
     it('an exact path', testScope({
       scope: { include: [], exclude: ['config.toml'] },
-      expected: ['a.md', 'drafts/b.md', 'drafts/deep/c.md', 'notes/d.tmp.md', 'note1.md', 'note12.md'],
+      expected: [
+        'a.md', 'drafts/b.md', 'drafts/deep/c.md', 'notes/d.tmp.md', 'note1.md', 'note12.md',
+        '.hidden/e.md', 'notes/node_modules/f.md',
+      ],
     }));
 
     it('a folder', testScope({
       scope: { include: [], exclude: ['drafts'] },
-      expected: ['a.md', 'config.toml', 'notes/d.tmp.md', 'note1.md', 'note12.md'],
+      expected: [
+        'a.md', 'config.toml', 'notes/d.tmp.md', 'note1.md', 'note12.md',
+        '.hidden/e.md', 'notes/node_modules/f.md',
+      ],
     }));
 
-    it('a glob within a segment', testScope({
+    it('a name matches at the root only', testScope({
+      scope: { include: [], exclude: ['node_modules'] },
+      expected: OPEN,
+    }));
+
+    it('a `**/` lead reaches any depth', testScope({
+      scope: { include: [], exclude: ['**/node_modules'] },
+      expected: [
+        'a.md', 'config.toml', 'drafts/b.md', 'drafts/deep/c.md', 'notes/d.tmp.md', 'note1.md',
+        'note12.md', '.hidden/e.md',
+      ],
+    }));
+
+    it('a glob matches at the root only', testScope({
       scope: { include: [], exclude: ['*.md'] },
-      expected: ['config.toml', 'drafts/b.md', 'drafts/deep/c.md', 'notes/d.tmp.md'],
+      expected: [
+        'config.toml', 'drafts/b.md', 'drafts/deep/c.md', 'notes/d.tmp.md',
+        '.hidden/e.md', 'notes/node_modules/f.md',
+      ],
+    }));
+
+    it('a `**/` glob matches at any depth', testScope({
+      scope: { include: [], exclude: ['**/*.md'] },
+      expected: ['config.toml'],
+    }));
+
+    it('an anchored glob matches at the root only', testScope({
+      scope: { include: [], exclude: ['/*.md'] },
+      expected: [
+        'config.toml', 'drafts/b.md', 'drafts/deep/c.md', 'notes/d.tmp.md',
+        '.hidden/e.md', 'notes/node_modules/f.md',
+      ],
     }));
 
     it('a glob across segments', testScope({
       scope: { include: [], exclude: ['drafts/**'] },
-      expected: ['a.md', 'config.toml', 'notes/d.tmp.md', 'note1.md', 'note12.md'],
+      expected: [
+        'a.md', 'config.toml', 'notes/d.tmp.md', 'note1.md', 'note12.md',
+        '.hidden/e.md', 'notes/node_modules/f.md',
+      ],
     }));
 
     it('a one char glob', testScope({
       scope: { include: [], exclude: ['note?.md'] },
-      expected: ['a.md', 'config.toml', 'drafts/b.md', 'drafts/deep/c.md', 'notes/d.tmp.md', 'note12.md'],
+      expected: [
+        'a.md', 'config.toml', 'drafts/b.md', 'drafts/deep/c.md', 'notes/d.tmp.md', 'note12.md',
+        '.hidden/e.md', 'notes/node_modules/f.md',
+      ],
     }));
 
-    it('include wins over exclude', testScope({
-      scope: { include: ['drafts/deep'], exclude: ['drafts'] },
-      expected: ['a.md', 'config.toml', 'drafts/deep/c.md', 'notes/d.tmp.md', 'note1.md', 'note12.md'],
+    it('include wins over an exclude that matched the same entry', testScope({
+      scope: { include: ['drafts/deep'], exclude: ['drafts/*'] },
+      expected: [
+        'a.md', 'config.toml', 'drafts/deep/c.md', 'notes/d.tmp.md', 'note1.md', 'note12.md',
+        '.hidden/e.md', 'notes/node_modules/f.md',
+      ],
     }));
 
     it('the scope of the default config', testScope({
       scope: trug.getVaultScope(trug.DEFAULT_CONFIG),
-      expected: ['a.md', 'drafts/b.md', 'drafts/deep/c.md', 'notes/d.tmp.md', 'note1.md', 'note12.md'],
+      expected: [
+        'a.md', 'drafts/b.md', 'drafts/deep/c.md', 'notes/d.tmp.md', 'note1.md', 'note12.md',
+      ],
     }));
 
   });
 
   describe('edge', () => {
 
-    it('include cannot re-admit dot paths or node_modules', testScope({
-      scope: { include: ['**', '.hidden', 'notes/node_modules'], exclude: [] },
-      expected: VISIBLE,
+    it('include cannot re-admit `.tendr`', testScope({
+      scope: { include: ['**', '.tendr'], exclude: [] },
+      expected: OPEN,
+    }));
+
+    it('include cannot re-admit a file under an excluded folder', testScope({
+      scope: { include: ['drafts/deep/c.md'], exclude: ['drafts'] },
+      expected: [
+        'a.md', 'config.toml', 'notes/d.tmp.md', 'note1.md', 'note12.md',
+        '.hidden/e.md', 'notes/node_modules/f.md',
+      ],
     }));
 
     it('excluding everything keeps only what include names', testScope({
@@ -108,12 +165,28 @@ describe('contract: every filter agrees on what is in the vault', () => {
 
     it('a pattern that matches nothing drops nothing', testScope({
       scope: { include: [], exclude: ['absent', 'draft', ''] },
-      expected: VISIBLE,
+      expected: OPEN,
     }));
 
     it('a backslash path matches a slash pattern', () => {
       const scope: trug.VaultScope = { include: [], exclude: ['drafts'] };
       assert.strictEqual(trug.inVault('C:\\vault\\drafts\\b.md', scope, 'C:\\vault'), false);
+    });
+
+  });
+
+  describe('failure', () => {
+
+    it('a path that climbs above the root throws in every filter', () => {
+      const scope: trug.VaultScope = { include: [], exclude: [] };
+      const climb: string = `${ROOT}/../a.md`;
+      const set: trug.ChangeSet = { added: [climb], changed: [], removed: [] };
+      assert.throws((): boolean => trug.inVault(climb, scope, ROOT), RangeError);
+      assert.throws(
+        (): Record<string, string> => trug.filterInVault(toMap([climb]), ROOT, scope),
+        RangeError,
+      );
+      assert.throws((): trug.ChangeSet => trug.filterChangeSet(set, ROOT, scope), RangeError);
     });
 
   });

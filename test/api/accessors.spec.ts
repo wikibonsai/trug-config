@@ -29,7 +29,7 @@ import {
   INDENT_KINDS,
 } from '../../src/index';
 
-import type { TrugConfig, ConfigObj } from '../../src/index';
+import type { TrugConfig, ConfigObj, VaultScope } from '../../src/index';
 
 
 describe('schema enum lists (single source; union types derive from these)', () => {
@@ -91,14 +91,45 @@ describe('accessors', () => {
 
   describe('getVaultScope', () => {
 
-    it('defaults to empty arrays', () => {
-      assert.deepStrictEqual(getVaultScope({}), { include: [], exclude: [] });
+    it('a config without `[vault]` reads an empty include and the default exclude list', () => {
+      assert.deepStrictEqual(getVaultScope({}), {
+        include: [],
+        exclude: [
+          '**/.*', '**/node_modules', '**/.tendr', 'config.toml', 't.doc.toml', 't.attr.toml',
+        ],
+      });
     });
 
-    it('reads arrays + drops non-string entries', () => {
-      const config: TrugConfig = { vault: { include: ['keep.md'], exclude: ['drafts', 2 as any] } };
-      assert.deepStrictEqual(getVaultScope(config), { include: ['keep.md'], exclude: ['drafts'] });
+    it('an explicit exclude replaces the whole default list', () => {
+      const listed: TrugConfig = { vault: { exclude: ['drafts'] } };
+      const emptied: TrugConfig = { vault: { exclude: [] } };
+      assert.deepStrictEqual(getVaultScope(listed), { include: [], exclude: ['drafts'] });
+      assert.deepStrictEqual(getVaultScope(emptied), { include: [], exclude: [] });
     });
+
+    interface ThrowCase {
+      config: TrugConfig;
+      message: RegExp;
+    }
+
+    const testThrows = (params: ThrowCase) => (): void => {
+      assert.throws((): VaultScope => getVaultScope(params.config), params.message);
+    };
+
+    it('a non-list exclude throws, naming the key and the type it got', testThrows({
+      config: { vault: { exclude: 'drafts' as any } },
+      message: /^Error: \[vault\]\.exclude must be a list of patterns, got string$/,
+    }));
+
+    it('a non-list include throws, naming the key and the type it got', testThrows({
+      config: { vault: { include: { a: 1 } as any } },
+      message: /^Error: \[vault\]\.include must be a list of patterns, got object$/,
+    }));
+
+    it('a list holding a non-string item throws, naming the item and its type', testThrows({
+      config: { vault: { include: ['keep.md'], exclude: ['drafts', 2 as any] } },
+      message: /^Error: \[vault\]\.exclude must be a list of patterns, got number at index 1$/,
+    }));
 
   });
 

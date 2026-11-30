@@ -3,7 +3,15 @@
  * schema's defaults applied.
  */
 
-import type { TrugConfig, AttrEngine, CamlSpace, CamlList, JotTarget } from './types';
+import { DEFAULT_VAULT } from '../default/defaults';
+import type {
+  TrugConfig,
+  VaultConfig,
+  AttrEngine,
+  CamlSpace,
+  CamlList,
+  JotTarget,
+} from './types';
 
 /** `[attr].engine`: the authoritative serializer. Defaults to `caml`. */
 export function getAttrEngine(config: TrugConfig): AttrEngine {
@@ -37,10 +45,30 @@ function asStrings(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x: unknown): x is string => typeof x === 'string') : [];
 }
 
-/** `[vault].include` / `exclude`: the vault scope filter, coerced to string arrays.
- *  Feed the result to inVault / filterInVault (see ./vault-scope). */
+/** `[vault].<key>` as a pattern list. A value that is not a list, or a list holding a
+ *  non-string, throws an Error naming the key and the type it got. */
+function asPatterns(key: 'include' | 'exclude', v: unknown): string[] {
+  const kind = (x: unknown): string => (x === null ? 'null' : typeof x);
+  if (!Array.isArray(v)) {
+    throw new Error(`[vault].${key} must be a list of patterns, got ${kind(v)}`);
+  }
+  const bad: number = v.findIndex((item: unknown): boolean => typeof item !== 'string');
+  if (bad !== -1) {
+    const got: string = `${kind(v[bad])} at index ${bad}`;
+    throw new Error(`[vault].${key} must be a list of patterns, got ${got}`);
+  }
+  return v as string[];
+}
+
+/** `[vault].include` / `exclude`: the vault scope filter. A config without an `exclude` key
+ *  reads the default list; one that sets the key replaces the whole list. An absent `include`
+ *  is empty. A key that is not a list of strings throws, naming the key and the type it got.
+ *  Feed the result to inVault / filterInVault / compileVaultScope (see ./vault-scope). */
 export function getVaultScope(config: TrugConfig): { include: string[]; exclude: string[] } {
-  return { include: asStrings(config.vault?.include), exclude: asStrings(config.vault?.exclude) };
+  const vault: VaultConfig | undefined = config.vault;
+  const include: unknown = vault?.include === undefined ? [] : vault.include;
+  const exclude: unknown = vault?.exclude === undefined ? DEFAULT_VAULT.exclude : vault.exclude;
+  return { include: asPatterns('include', include), exclude: asPatterns('exclude', exclude) };
 }
 
 /** `[semtree].include` / `exclude`: the tree-scope filter. */

@@ -20,13 +20,18 @@ interface ReadCase {
   expected: Partial<Reading>;
 }
 
+// the default `[vault].exclude` list: a config that sets no `exclude` key reads it
+const DEFAULT_EXCLUDE: string[] = [
+  '**/.*', '**/node_modules', '**/.tendr', 'config.toml', 't.doc.toml', 't.attr.toml',
+];
+
 // what a config that sets nothing reads as
 const FALLBACK: Reading = {
   engine: 'caml',
   caml: { space: 'pretty', prefix: true, list: 'mkdn' },
   root: 'i.root',
   semtreeScope: { include: [], exclude: [] },
-  vaultScope: { include: [], exclude: [] },
+  vaultScope: { include: [], exclude: DEFAULT_EXCLUDE },
   roles: { branch: 'index', leaf: 'entry' },
   bullet: '-',
   jot: { target: 'inbox', inbox: '_jot', prefix: '', bullet: '-', pad: true },
@@ -58,8 +63,15 @@ describe('contract: typed reads over a config', () => {
     it('the default config', testRead({
       config: trug.DEFAULT_CONFIG,
       expected: {
-        vaultScope: { include: [], exclude: ['config.toml', 't.doc.toml', 't.attr.toml'] },
+        vaultScope: { include: [], exclude: DEFAULT_EXCLUDE },
         jot: { target: 'inbox', inbox: '_jot', prefix: 'jot:', bullet: '-', pad: true },
+      },
+    }));
+
+    it('an explicit empty exclude replaces the default list', testRead({
+      config: { vault: { exclude: [] } },
+      expected: {
+        vaultScope: { include: [], exclude: [] },
       },
     }));
 
@@ -104,8 +116,8 @@ describe('contract: typed reads over a config', () => {
       expected: {},
     }));
 
-    it('a scope that is not a list reads as empty', testRead({
-      config: { vault: { include: 'a.md', exclude: 2 }, semtree: { include: 'i.a', exclude: 2 } },
+    it('a semtree scope that is not a list reads as empty', testRead({
+      config: { semtree: { include: 'i.a', exclude: 2 } },
       expected: {},
     }));
 
@@ -117,6 +129,29 @@ describe('contract: typed reads over a config', () => {
     it('jot.bullet off leaves the lint bullet alone', testRead({
       config: { lint: { mkdn_bullet: 'plus' }, jot: { bullet: false } },
       expected: { bullet: '+', jot: { ...FALLBACK.jot, bullet: '' } },
+    }));
+
+  });
+
+  describe('failure', () => {
+
+    interface ThrowCase {
+      config: trug.ConfigObj;
+      message: RegExp;
+    }
+
+    const testThrows = (params: ThrowCase) => (): void => {
+      assert.throws((): Reading => readAll(params.config), params.message);
+    };
+
+    it('a vault scope that is not a list throws, naming the key and the type', testThrows({
+      config: { vault: { exclude: 'drafts' } },
+      message: /^Error: \[vault\]\.exclude must be a list of patterns, got string$/,
+    }));
+
+    it('a vault scope list holding a non-string throws, naming the item', testThrows({
+      config: { vault: { include: ['a.md', 2] } },
+      message: /^Error: \[vault\]\.include must be a list of patterns, got number at index 1$/,
     }));
 
   });

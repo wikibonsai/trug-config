@@ -105,9 +105,10 @@ export type {
   IndexMode,
 } from './lib/types';
 
-// vault scope: which files enter processing (Jekyll-style include/exclude)
+// vault scope: which files enter processing (gitignore-style include/exclude)
 export {
   inVault,
+  compileVaultScope,
   filterInVault,
   filterChangeSet,
   isConfigFile,
@@ -115,6 +116,7 @@ export {
 export type {
   ChangeSet,
   VaultScope,
+  VaultGate,
 } from './lib/vault-scope';
 
 // starter-registry parsing

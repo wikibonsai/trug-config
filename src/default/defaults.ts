@@ -24,6 +24,9 @@ export const DEFAULT_CONFIG_TOML: string = `#
 name        = "wikibonsai"
 include     = []
 exclude     = [
+  '**/.*',
+  '**/node_modules',
+  '**/.tendr',
   'config.toml',
   't.doc.toml',
   't.attr.toml',
@@ -68,6 +71,9 @@ export const DEFAULT_CONFIG: TrugConfig = {
     name: 'wikibonsai',
     include: [],
     exclude: [
+      '**/.*',
+      '**/node_modules',
+      '**/.tendr',
       'config.toml',
       't.doc.toml',
       't.attr.toml',

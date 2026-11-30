@@ -46,6 +46,7 @@ const SURFACE: Record<string, Record<string, string>> = {
   },
   'vault scope': {
     inVault: 'function',
+    compileVaultScope: 'function',
     filterInVault: 'function',
     filterChangeSet: 'function',
     isConfigFile: 'function',
@@ -119,7 +120,9 @@ describe('contract: what the package exports', () => {
       vault: {
         name: 'wikibonsai',
         include: [],
-        exclude: ['config.toml', 't.doc.toml', 't.attr.toml'],
+        exclude: [
+          '**/.*', '**/node_modules', '**/.tendr', 'config.toml', 't.doc.toml', 't.attr.toml',
+        ],
       },
       semtree: { root: 'i.root', roles: { branch: 'index', leaf: 'entry' } },
       attr: { engine: 'caml', caml: { prefix: true, space: 'pretty', list: 'mkdn' } },

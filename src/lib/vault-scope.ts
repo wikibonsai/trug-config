@@ -1,14 +1,18 @@
 /**
- * Vault scope: which files enter processing. Jekyll-style
- * `include`/`exclude` over paths RELATIVE to the vault root:
+ * Vault scope: which files enter processing. `[vault].include` / `exclude` hold gitignore
+ * patterns over paths RELATIVE to the vault root (the pattern rules are in the README):
  *   - a file is in the vault by default;
- *   - dot paths and `node_modules` stay out, whatever the config says;
- *   - `exclude` drops it;
- *   - `include` re-admits it (include wins over exclude).
- * A pattern matches a path by exact equality, a folder prefix (`drafts` matches
- * `drafts/a.md`), or a glob (`*` within a segment, `**` across segments, `?` one char).
- * Paths are compared with `/` separators; keys are normalized first.
+ *   - every pattern starts at the vault root: `drafts` and `*.log` match root entries only,
+ *     and a pattern led by `**` and a slash reaches any depth;
+ *   - `exclude` drops what it matches, and a matched folder takes everything under it;
+ *   - `include` re-admits a matched file or folder, never anything under an excluded folder,
+ *     since the walk does not enter one;
+ *   - a `.tendr` folder stays out at any depth, whatever the lists say.
+ * Matching is case sensitive. Paths are compared with `/` separators.
  */
+
+import ignore from 'ignore';
+import type { Ignore } from 'ignore';
 
 import { CONFIG_FILES } from './defaults';
 import type { ConfigFile } from './defaults';
@@ -19,58 +23,63 @@ export interface VaultScope {
   exclude: string[];
 }
 
+/** A scope compiled once, so a walk judges each entry it meets with one call. A path is
+ *  vault-relative, or absolute under the root the gate was built with. */
+export interface VaultGate {
+  /** is this file in the vault */
+  file(path: string): boolean;
+  /** does the walk enter this folder: false when the scope excludes it */
+  folder(path: string): boolean;
+}
+
+/** The folder no scope admits, at any depth: the tool's own cache and manifests. */
+const ALWAYS_EXCLUDED: string = '**/.tendr';
+
 /** To `/`-separated, with a leading `./` or `/` stripped so patterns and paths align. */
 function normalize(p: string): string {
   return p.replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/+/, '');
 }
 
-/** A glob (`*` one segment, `**` across segments, `?` one char) as an anchored RegExp. */
-function globToRegExp(glob: string): RegExp {
-  let re: string = '';
-  for (let i: number = 0; i < glob.length; i++) {
-    const c: string = glob[i];
-    if (c === '*') {
-      if (glob[i + 1] === '*') {
-        re += '.*';
-        i++;
-        if (glob[i + 1] === '/') { i++; }  // `**/` also matches zero leading dirs
-      } else {
-        re += '[^/]*';
-      }
-    } else if (c === '?') {
-      re += '[^/]';
-    } else if ('.+^${}()|[]\\'.includes(c)) {
-      re += '\\' + c;
-    } else {
-      re += c;
-    }
-  }
-  return new RegExp('^' + re + '$');
+/** A pattern as gitignore reads it, placed at the vault root: a `./` lead spells the root as
+ *  `/`, and a name with no slash before its last character gets that lead, so `drafts`,
+ *  `drafts/` and `*.log` name root entries. A pattern a slash already places, as `a/b` or a
+ *  `**` lead followed by a slash, stays as written. */
+function toGitignore(pattern: string): string {
+  const pat: string = pattern.replace(/^\.\//, '/');
+  const placed: boolean = pat === '' || pat.startsWith('/') || pat.slice(0, -1).includes('/');
+  return placed ? pat : '/' + pat;
 }
 
-/** `path` is already normalized. */
-function matchOne(path: string, pattern: string): boolean {
-  const pat: string = normalize(pattern).replace(/\/+$/, '');
-  if (pat === '') { return false; }
-  if (path === pat) { return true; }                 // exact file
-  if (path.startsWith(pat + '/')) { return true; }   // folder prefix
-  if (/[*?]/.test(pat)) { return globToRegExp(pat).test(path); }
-  return false;
-}
-
-/** Is a path in the vault under this scope? Default-in; dot paths and `node_modules` stay
- *  out; exclude drops; include re-admits (include wins). The path is matched vault-relative:
- *  pass `root` for an absolute one. */
-export function inVault(path: string, scope: VaultScope, root: string = ''): boolean {
+/** Compile a scope into the file and folder judgments a walk makes. Pass `root` when the
+ *  paths judged are absolute. */
+export function compileVaultScope(scope: VaultScope, root: string = ''): VaultGate {
   const base: string = normalize(root).replace(/\/+$/, '');
-  const norm: string = normalize(path);
-  const p: string = base && norm.startsWith(base + '/') ? norm.slice(base.length + 1) : norm;
-  const hidden: boolean = p.split('/')
-                           .some((seg: string): boolean => seg.startsWith('.') || seg === 'node_modules');
-  if (hidden) { return false; }
-  if (scope.include.some((pat: string): boolean => matchOne(p, pat))) { return true; }
-  if (scope.exclude.some((pat: string): boolean => matchOne(p, pat))) { return false; }
-  return true;
+  // later rules win, as in gitignore: include negates an exclude, and `.tendr` closes the list
+  const rules: Ignore = ignore({ ignorecase: false }).add([
+    ...scope.exclude.map(toGitignore),
+    ...scope.include.map((pattern: string): string => '!' + toGitignore(pattern)),
+    ALWAYS_EXCLUDED,
+  ]);
+  const relative = (path: string): string => {
+    const norm: string = normalize(path);
+    const rel: string = base && norm.startsWith(base + '/') ? norm.slice(base.length + 1) : norm;
+    if (rel === '') { throw new TypeError(`vault scope: path must not be empty: "${path}"`); }
+    return rel;
+  };
+  return {
+    file: (path: string): boolean => !rules.ignores(relative(path)),
+    // a trailing slash marks the entry as a folder, so folder-only patterns apply to it
+    folder: (path: string): boolean => {
+      const rel: string = relative(path);
+      return !rules.ignores(rel.endsWith('/') ? rel : rel + '/');
+    },
+  };
+}
+
+/** Is a path in the vault under this scope? The path is matched vault-relative: pass `root`
+ *  for an absolute one. */
+export function inVault(path: string, scope: VaultScope, root: string = ''): boolean {
+  return compileVaultScope(scope, root).file(path);
 }
 
 /** Is this path a config file: one of CONFIG_FILES, or a type manifest
@@ -87,9 +96,10 @@ export function filterInVault<T>(
   root: string,
   scope: VaultScope,
 ): Record<string, T> {
+  const gate: VaultGate = compileVaultScope(scope, root);
   const out: Record<string, T> = {};
   for (const [abs, value] of Object.entries(files)) {
-    if (inVault(abs, scope, root)) { out[abs] = value; }
+    if (gate.file(abs)) { out[abs] = value; }
   }
   return out;
 }
