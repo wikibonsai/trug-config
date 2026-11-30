@@ -1,8 +1,8 @@
 {
   "name": "@wikibonsai/trug-config",
-  "version": "0.0.7",
+  "version": "0.1.0",
   "description": "A configuration handler for markdown-based PKM systems.",
-  "license": "GPL-3.0",
+  "license": "MPL-2.0",
   "author": {
     "name": "manunamz",
     "email": "manunamz@pm.me"
@@ -40,7 +40,7 @@
   "packageManager": "yarn@4.18.1",
   "dependencies": {
     "@iarna/toml": "^2.2.5",
-    "@wikibonsai/twine-utils": "^0.0.0",
+    "@wikibonsai/twine-utils": "^0.1.0",
     "js-yaml": "^4.1.0"
   },
   "resolutions": {

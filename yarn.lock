@@ -1175,7 +1175,7 @@ __metadata:
     "@rollup/plugin-typescript": "npm:^12.1.0"
     "@types/js-yaml": "npm:^4.0.5"
     "@wikibonsai/soil-kit": "portal:../soil-kit/ts"
-    "@wikibonsai/twine-utils": "npm:^0.0.0"
+    "@wikibonsai/twine-utils": "npm:^0.1.0"
     js-yaml: "npm:^4.1.0"
     sinon: "npm:^18.0.0"
     tslib: "npm:^2.6.0"
