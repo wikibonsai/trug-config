@@ -122,6 +122,78 @@ describe('contract: an edited config saves back to its file', () => {
       expected: `${FILE}\n[attr.caml]\n  prefix = false\n`,
     }));
 
+    it('a string changed to a number keeps the new type', testPatch({
+      original: '[lint]\nindent_size = "2"\n',
+      edit: (config: trug.ConfigObj): void => trug.setFieldNumber(config, 'lint', 'indent_size', 2),
+      expected: '[lint]\nindent_size = 2\n',
+    }));
+
+    it('a string changed to a boolean keeps the new type', testPatch({
+      original: '[jot]\npad = "true"\n',
+      edit: (config: trug.ConfigObj): void => trug.setFieldBool(config, 'jot', 'pad', true),
+      expected: '[jot]\npad = true\n',
+    }));
+
+    it('a changed dotted key rewrites its line', testPatch({
+      original: '[attr]\ncaml.prefix = true # p\n',
+      edit: (config: trug.ConfigObj): void => trug.setSubFieldBool(config, 'attr', 'caml', 'prefix', false),
+      expected: '[attr]\ncaml.prefix = false # p\n',
+    }));
+
+    it('a new key in a dotted table joins it as a dotted key', testPatch({
+      original: '[attr]\ncaml.prefix = true\n',
+      edit: (config: trug.ConfigObj): void => trug.setSubField(config, 'attr', 'caml', 'space', 'pad'),
+      expected: '[attr]\ncaml.prefix = true\ncaml.space = "pad"\n',
+    }));
+
+    it('a changed key in an inline table rewrites the table', testPatch({
+      original: '[attr]\ncaml = { prefix = true } # p\n',
+      edit: (config: trug.ConfigObj): void => trug.setSubFieldBool(config, 'attr', 'caml', 'prefix', false),
+      expected: '[attr]\ncaml = { prefix = false } # p\n',
+    }));
+
+    it('a new key with a space is quoted', testPatch({
+      original: '[vault]\nname = "den"\n',
+      edit: (config: trug.ConfigObj): void => trug.setField(config, 'vault', 'my key', 'x'),
+      expected: '[vault]\nname = "den"\n"my key" = "x"\n',
+    }));
+
+    it('a new section with a space is quoted', testPatch({
+      original: '[vault]\nname = "den"\n',
+      edit: (config: trug.ConfigObj): void => trug.setField(config, 'my sec', 'a', 'x'),
+      expected: '[vault]\nname = "den"\n\n["my sec"]\n  a = "x"\n',
+    }));
+
+    it('a changed entry in an array of tables rewrites its line', testPatch({
+      original: '[[bed]]\nname = "a"\n\n[[bed]]\nname = "b"\n',
+      edit: (config: trug.ConfigObj): void => { config.bed[1].name = 'c'; },
+      expected: '[[bed]]\nname = "a"\n\n[[bed]]\nname = "c"\n',
+    }));
+
+    it('a new entry in an array of tables goes at the end', testPatch({
+      original: '[[bed]]\nname = "a"\n',
+      edit: (config: trug.ConfigObj): void => { config.bed.push({ name: 'b' }); },
+      expected: '[[bed]]\nname = "a"\n\n[[bed]]\n  name = "b"\n',
+    }));
+
+    it('a removed entry in an array of tables drops its block', testPatch({
+      original: '[[bed]]\nname = "a"\n\n[[bed]]\nname = "b"\n',
+      edit: (config: trug.ConfigObj): void => { config.bed.pop(); },
+      expected: '[[bed]]\nname = "a"\n\n',
+    }));
+
+    it('a removed entry in an array of tables takes its subtables', testPatch({
+      original: '[[bed]]\nname = "a"\n[bed.sub]\nk = 1\n\n[[bed]]\nname = "b"\n',
+      edit: (config: trug.ConfigObj): void => { config.bed.shift(); },
+      expected: '[[bed]]\nname = "b"\n',
+    }));
+
+    it('a new key in an array of tables entry joins its block', testPatch({
+      original: '[[bed]]\nname = "a"\n\n[[bed]]\nname = "b"\n',
+      edit: (config: trug.ConfigObj): void => { config.bed[0].path = 'p'; },
+      expected: '[[bed]]\nname = "a"\npath = "p"\n\n[[bed]]\nname = "b"\n',
+    }));
+
   });
 
   describe('error', () => {
@@ -132,33 +204,15 @@ describe('contract: an edited config saves back to its file', () => {
     }));
 
     it('text that would not parse is refused', testPatchRefusal({
-      original: '["my sec"]\na = 1\n',
-      config: { 'my sec': { a: 1 } },
-      error: /config save refused: the patched toml does not parse: .*row 3/,
-    }));
-
-    it('a dropped edit is refused, naming the key', testPatchRefusal({
-      original: '[vault]\nname = "2"\n',
-      config: { vault: { name: 2 } },
-      error: /config save refused: the patched toml changes vault\.name$/,
+      original: '[vault]\nexclude = ["a"]\n',
+      config: { vault: { exclude: ['a', 1] } },
+      error: /config save refused: the patched toml does not parse: .*row 2/,
     }));
 
     it('a null value is refused, naming the key', testPatchRefusal({
       original: '[vault]\nname = "den"\n',
       config: { vault: { name: null } },
       error: /config save refused: the patched toml changes vault\.name$/,
-    }));
-
-    it('an undefined value is refused, naming the key', testPatchRefusal({
-      original: '[vault]\nname = "den"\n',
-      config: { vault: { name: 'den', index: undefined } },
-      error: /config save refused: the patched toml changes vault\.index$/,
-    }));
-
-    it('a key the save would add is refused, naming it', testPatchRefusal({
-      original: '[[bed]]\nname = "a"\n',
-      config: { bed: [{ name: 'a' }] },
-      error: /config save refused: the patched toml changes bed/,
     }));
 
   });
@@ -188,6 +242,60 @@ describe('contract: an edited config saves back to its file', () => {
       edit: (config: trug.ConfigObj): void => trug.setField(config, 'jot', 'prefix', 'a "b" \\c'),
       expected: '[jot]\nprefix = "a \\"b\\" \\\\c"\n',
     }));
+
+    it('a bracket inside a quoted string in a list is not the list end', testPatch({
+      original: '[vault]\nexclude = ["q\\"]", "b"] # wip\n',
+      edit: (config: trug.ConfigObj): void => trug.setFieldList(config, 'vault', 'exclude', ['a']),
+      expected: '[vault]\nexclude = ["a"] # wip\n',
+    }));
+
+    it('a quoted key survives an edit to another key', testPatch({
+      original: '[vault]\n"my key" = 1\nname = "den"\n',
+      edit: (config: trug.ConfigObj): void => trug.setField(config, 'vault', 'name', 'grove'),
+      expected: '[vault]\n"my key" = 1\nname = "grove"\n',
+    }));
+
+    it('a quoted section header survives a save with no edit', testPatch({
+      original: '["my sec"]\na = 1\n',
+      edit: () => {},
+      expected: '["my sec"]\na = 1\n',
+    }));
+
+    it('a dotted key survives a save with no edit', testPatch({
+      original: '[a]\ncaml.space = "pad" # s\n',
+      edit: () => {},
+      expected: '[a]\ncaml.space = "pad" # s\n',
+    }));
+
+    it('an inline table survives a save with no edit', testPatch({
+      original: '[attr]\ncaml = { space = "pad" } # s\n',
+      edit: () => {},
+      expected: '[attr]\ncaml = { space = "pad" } # s\n',
+    }));
+
+    it('an array of tables survives a save with no edit', testPatch({
+      original: '[[bed]]\nname = "a"\n\n[[bed]]\nname = "b"\n',
+      edit: () => {},
+      expected: '[[bed]]\nname = "a"\n\n[[bed]]\nname = "b"\n',
+    }));
+
+    it('dates survive an edit to another key', testPatch({
+      original: '[a]\nd = 2024-01-01\nt = 1979-05-27T07:32:00Z\nn = 1\n',
+      edit: (config: trug.ConfigObj): void => trug.setFieldNumber(config, 'a', 'n', 2),
+      expected: '[a]\nd = 2024-01-01\nt = 1979-05-27T07:32:00Z\nn = 2\n',
+    }));
+
+    it('a multi-line string survives an edit to another key', testPatch({
+      original: '[a]\ns = """\nx # y\n[b]\n"""\nn = 1\n',
+      edit: (config: trug.ConfigObj): void => trug.setFieldNumber(config, 'a', 'n', 2),
+      expected: '[a]\ns = """\nx # y\n[b]\n"""\nn = 2\n',
+    }));
+
+    it('an undefined value writes nothing', () => {
+      const original: string = '[vault]\nname = "den"\n';
+      const actual: string = trug.patchConfigString(original, { vault: { name: 'den', index: undefined } });
+      assert.strictEqual(actual, original);
+    });
 
     it('an emptied section keeps its header', () => {
       const actual: string = trug.patchConfigString('[jot]\npad = true\n', {});

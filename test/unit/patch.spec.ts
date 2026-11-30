@@ -234,4 +234,28 @@ describe('patchConfigString; value shapes', () => {
     expected: 'x = ["one"] # note',
   }));
 
+  it('a nested list', testShape({
+    line: 'x = [1] # note',
+    value: [[3]],
+    expected: 'x = [[3]] # note',
+  }));
+
+  it('a date', testShape({
+    line: 'x = 2024-01-01 # note',
+    value: new Date('2024-01-02T00:00:00Z'),
+    expected: 'x = 2024-01-02T00:00:00.000Z # note',
+  }));
+
+  it('a table', testShape({
+    line: 'x = 1 # note',
+    value: { p: 1, 'q r': 'b' },
+    expected: 'x = { p = 1, "q r" = "b" } # note',
+  }));
+
+  it('a multi-line literal string', testShape({
+    line: "x = '''\n]\n[b]\n''' # note",
+    value: 'b',
+    expected: 'x = "b" # note',
+  }));
+
 });

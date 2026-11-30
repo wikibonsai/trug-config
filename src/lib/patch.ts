@@ -1,232 +1,369 @@
 /**
  * Comment-preserving config save. `dumpConfigToString` rebuilds the file from the parsed
  * object and drops every comment, commented-out line, and the key order. `patchConfigString`
- * instead rewrites ONLY the lines whose value changed (and appends genuinely new
- * keys/sections), leaving comments, blank lines, key order, and unchanged (incl. multi-line)
- * values byte-identical.
+ * instead rewrites ONLY the values that changed (and appends genuinely new keys, sections and
+ * array-of-tables entries), leaving comments, blank lines, key order, and unchanged values
+ * byte-identical. Every value is found by its full key path, so quoted keys, dotted keys,
+ * inline tables, arrays of tables, dates and multi-line strings all patch in place.
  *
- * Scope: TOML. The schema is flat (sections of scalars, two string arrays, one nested table),
- * so a constrained patcher is sufficient and safe: no array-of-tables, multiline strings, or
- * inline tables. YAML falls back to the lossy dump.
+ * Scope: TOML. YAML falls back to the lossy dump.
  */
+import toml from '@iarna/toml';
+
 import { loadConfigFromString } from './load';
 import { dumpConfigToString } from './dump';
 import type { TrugConfig } from './types';
 
 type Cfg = Record<string, any>;
 
-/** drop quoted spans and a trailing `#` comment so bracket and comment detection skip them */
-function stripQuotesAndComment(s: string): string {
-  let out: string = '';
-  let q: string | null = null;
-  for (let i: number = 0; i < s.length; i++) {
-    const c: string = s[i];
-    if (q) { if (c === q) q = null; continue; }
-    if (c === '"' || c === "'") { q = c; continue; }
-    if (c === '#') break;
-    out += c;
+// lexing
+
+/** one statement of the file: a header, a key/value (all the lines its value spans), or a blank or comment line */
+interface Stmt {
+  kind: 'header' | 'kv' | 'trivia';
+  text: string;        // the statement's text, without its final line break
+  keys: string[];      // the header's table path, or the kv's key path
+  aot: boolean;        // a `[[header]]`
+  valueStart: number;  // kv only: the value's span in `text`
+  valueEnd: number;
+}
+
+const BARE_KEY_RE: RegExp = /[A-Za-z0-9_-]+/y;
+// a date followed by a space and a time is one value
+const SCALAR_RE: RegExp = /(?:\d{4}-\d{2}-\d{2} (?=\d{2}:))?[^\s,\]}#]+/y;
+
+function skipWs(src: string, i: number): number {
+  while (src[i] === ' ' || src[i] === '\t') i++;
+  return i;
+}
+
+/** past whitespace, line breaks, and comments (inside arrays and inline tables) */
+function skipBlank(src: string, i: number): number {
+  for (;;) {
+    while (src[i] === ' ' || src[i] === '\t' || src[i] === '\r' || src[i] === '\n') i++;
+    if (src[i] !== '#') return i;
+    const nl: number = src.indexOf('\n', i);
+    if (nl === -1) return src.length;
+    i = nl;
   }
-  return out;
 }
 
-/** net unclosed `[` on a line (for detecting a multi-line array value) */
-function bracketDelta(line: string): number {
-  let d: number = 0;
-  for (const c of stripQuotesAndComment(line)) { if (c === '[') d++; else if (c === ']') d--; }
-  return d;
+/** the end of the line holding `i`, before its line break */
+function lineEnd(src: string, i: number): number {
+  const nl: number = src.indexOf('\n', i);
+  if (nl === -1) return src.length;
+  return (nl > i && src[nl - 1] === '\r') ? nl - 1 : nl;
 }
 
-/** index in a value string just past the value token (quoted string / inline array / scalar) */
-function valueEnd(text: string): number {
-  const c: string = text[0];
-  if (c === '"' || c === "'") {
-    for (let i: number = 1; i < text.length; i++) {
-      if (c === '"' && text[i] === '\\') { i++; continue; }
-      if (text[i] === c) return i + 1;
+function skipString(src: string, i: number): number {
+  const q: string = src[i];
+  const triple: boolean = src.startsWith(q + q + q, i);
+  const close: string = triple ? q + q + q : q;
+  let j: number = i + close.length;
+  while (j < src.length) {
+    if (q === '"' && src[j] === '\\') { j += 2; continue; }
+    if (src.startsWith(close, j)) {
+      j += close.length;
+      // up to two quotes may close a multi-line string's content
+      for (let extra: number = 0; triple && extra < 2 && src[j] === q; extra++) j++;
+      return j;
     }
-    return text.length;
+    j++;
   }
-  if (c === '[') {
-    let depth: number = 0;
-    let q: string | null = null;
-    for (let i: number = 0; i < text.length; i++) {
-      const ch: string = text[i];
-      if (q) { if (ch === q) q = null; continue; }
-      if (ch === '"' || ch === "'") { q = ch; continue; }
-      else if (ch === '[') depth++;
-      else if (ch === ']') { depth--; if (depth === 0) return i + 1; }
-      else if (ch === '#') break;
-    }
-    return text.length; // unterminated here → multi-line array
-  }
-  const m: RegExpMatchArray | null = text.match(/^[^\s#]*/);
-  return m ? m[0].length : text.length;
+  return j;
 }
 
-/** the trailing `# comment` of a line (with its leading whitespace), '' if none */
-function trailingComment(line: string): string {
-  let q: string | null = null;
-  for (let i: number = 0; i < line.length; i++) {
-    const c: string = line[i];
-    if (q) { if (c === q) q = null; continue; }
-    if (c === '"' || c === "'") { q = c; continue; }
-    if (c === '#') {
-      const ws: RegExpMatchArray | null = line.slice(0, i).match(/\s*$/);
-      return (ws ? ws[0] : '') + line.slice(i);
-    }
-  }
-  return '';
-}
-
-function serializeScalar(v: unknown): string {
-  if (typeof v === 'boolean' || typeof v === 'number') return String(v);
-  return JSON.stringify(typeof v === 'string' ? v : String(v));
-}
-function serialize(v: unknown): string {
-  if (Array.isArray(v)) return '[' + v.map(serializeScalar).join(', ') + ']';
-  return serializeScalar(v);
-}
-
-function valuesEqual(a: unknown, b: unknown): boolean {
-  if (Array.isArray(a) || Array.isArray(b)) return JSON.stringify(a) === JSON.stringify(b);
-  if (a === b) return true;
-  if (a === null || a === undefined || b === null || b === undefined) return false;
-  if (typeof a !== 'object' && typeof b !== 'object') return String(a) === String(b);
-  return JSON.stringify(a) === JSON.stringify(b);
-}
-
-function isSubtable(v: unknown): boolean {
-  return v !== null && typeof v === 'object' && !Array.isArray(v);
-}
-function sectionObj(root: Cfg, path: string[]): Cfg | undefined {
-  let o: unknown = root;
-  for (const p of path) {
-    if (o && typeof o === 'object') o = (o as Cfg)[p];
-    else return undefined;
-  }
-  return (o && typeof o === 'object' && !Array.isArray(o)) ? (o as Cfg) : undefined;
-}
-
-interface Block { path: string[]; header: string | null; body: string[]; }
-const HEADER_RE: RegExp = /^\s*\[([^[\]]+)\]\s*(#.*)?$/;
-const KEY_RE: RegExp = /^(\s*)([A-Za-z0-9_.-]+)(\s*=\s*)(.*)$/;
-
-function blockIndent(body: string[]): string {
-  for (const line of body) {
-    if (line.trim().startsWith('#')) continue;
-    const m: RegExpMatchArray | null = line.match(KEY_RE);
-    if (m) return m[1];
-  }
-  return '  ';
-}
-
-function patchToml(original: string, config: Cfg): string {
-  const old: Cfg = loadConfigFromString(original, '.toml') as Cfg;
-  const nl: string = original.includes('\r\n') ? '\r\n' : '\n';
-  const endsNl: boolean = /\r?\n$/.test(original);
-  const lines: string[] = original.split(/\r?\n/);
-  if (endsNl) lines.pop(); // the trailing '' from the final newline
-
-  // split into blocks by section header
-  const blocks: Block[] = [{ path: [], header: null, body: [] }];
-  for (const line of lines) {
-    const hm: RegExpMatchArray | null = line.match(HEADER_RE);
-    if (hm && !line.trim().startsWith('#')) {
-      blocks.push({ path: hm[1].trim().split('.').map((s) => s.trim()), header: line, body: [] });
+/** past a key path: bare or quoted parts joined by dots */
+function skipKey(src: string, i: number): number {
+  for (;;) {
+    i = skipWs(src, i);
+    if (src[i] === '"' || src[i] === "'") {
+      i = skipString(src, i);
     } else {
-      blocks[blocks.length - 1].body.push(line);
+      BARE_KEY_RE.lastIndex = i;
+      if (BARE_KEY_RE.test(src)) i = BARE_KEY_RE.lastIndex;
     }
+    const next: number = skipWs(src, i);
+    if (src[next] !== '.') return i;
+    i = next + 1;
   }
-
-  // rewrite each block in place
-  for (const b of blocks) {
-    const newSec: Cfg | undefined = sectionObj(config, b.path);
-    const oldSec: Cfg | undefined = sectionObj(old, b.path);
-    const indent: string = blockIndent(b.body);
-    const out: string[] = [];
-    const seen: Set<string> = new Set();
-    for (let i: number = 0; i < b.body.length; i++) {
-      const line: string = b.body[i];
-      const km: RegExpMatchArray | null = line.match(KEY_RE);
-      if (!km || line.trim().startsWith('#')) { out.push(line); continue; }
-      const key: string = km[2];
-      // consume the value span (a multi-line array runs until its brackets balance)
-      let endIdx: number = i;
-      let depth: number = bracketDelta(km[4]);
-      while (depth > 0 && endIdx + 1 < b.body.length) {
-        endIdx++;
-        depth += bracketDelta(b.body[endIdx]);
-      }
-      seen.add(key);
-      const newVal: unknown = newSec ? newSec[key] : undefined;
-      const oldVal: unknown = oldSec ? oldSec[key] : undefined;
-      if (newVal === undefined) { i = endIdx; continue; } // key cleared → drop the whole span
-      if (valuesEqual(newVal, oldVal)) {
-        for (let j: number = i; j <= endIdx; j++) out.push(b.body[j]); // unchanged → verbatim
-      } else {
-        const prefix: string = km[1] + km[2] + km[3];
-        const rest: string = (endIdx === i)
-                           ? km[4].slice(valueEnd(km[4]))
-                           : trailingComment(b.body[endIdx]);
-        out.push(prefix + serialize(newVal) + rest);
-      }
-      i = endIdx;
-    }
-    // append new scalar/array keys for this section (objects are their own sections)
-    if (newSec) {
-      const add: string[] = [];
-      for (const [k, v] of Object.entries(newSec)) {
-        if (seen.has(k) || isSubtable(v)) continue;
-        add.push(indent + k + ' = ' + serialize(v));
-      }
-      if (add.length) {
-        let idx: number = out.length;
-        while (idx > 0 && out[idx - 1].trim() === '') idx--;
-        out.splice(idx, 0, ...add);
-      }
-    }
-    b.body = out;
-  }
-
-  // reassemble, then append brand-new sections (present in config, absent from the file)
-  const outLines: string[] = [];
-  for (const b of blocks) {
-    if (b.header !== null) outLines.push(b.header);
-    outLines.push(...b.body);
-  }
-  const existing: Set<string> = new Set(blocks.map((b) => b.path.join('.')));
-
-  const newSections: Array<{ path: string[]; obj: Cfg }> = [];
-  (function walk(obj: Cfg, path: string[]): void {
-    for (const [k, v] of Object.entries(obj)) {
-      if (!isSubtable(v)) continue;
-      const p: string[] = [...path, k];
-      newSections.push({ path: p, obj: v as Cfg });
-      walk(v as Cfg, p);
-    }
-  })(config, []);
-  for (const { path, obj } of newSections) {
-    if (existing.has(path.join('.'))) continue;
-    const scalarKeys: Array<[string, unknown]> = Object.entries(obj)
-                                                       .filter(([, v]: [string, unknown]): boolean => !isSubtable(v));
-    if (scalarKeys.length === 0) continue; // a table with only subtables needs no header of its own
-    if (outLines.length && outLines[outLines.length - 1].trim() !== '') outLines.push('');
-    outLines.push('[' + path.join('.') + ']');
-    for (const [k, v] of scalarKeys) outLines.push('  ' + k + ' = ' + serialize(v));
-  }
-
-  let result: string = outLines.join(nl);
-  if (endsNl) result += nl;
-  return result;
 }
+
+function skipValue(src: string, i: number): number {
+  const c: string = src[i];
+  if (c === '"' || c === "'") return skipString(src, i);
+  if (c === '[' || c === '{') {
+    const close: string = (c === '[') ? ']' : '}';
+    let j: number = skipBlank(src, i + 1);
+    while (j < src.length && src[j] !== close) {
+      if (c === '{') j = skipWs(src, skipWs(src, skipKey(src, j)) + 1); // past `key =`
+      j = skipBlank(src, skipValue(src, j));
+      if (src[j] === ',') j = skipBlank(src, j + 1);
+    }
+    return j + 1;
+  }
+  SCALAR_RE.lastIndex = i;
+  return SCALAR_RE.test(src) ? SCALAR_RE.lastIndex : i;
+}
+
+/** the key names of a key path's text, unquoted and unescaped by the toml parser itself */
+function keyNames(text: string): string[] {
+  const names: string[] = [];
+  let o: unknown = toml.parse(text + ' = 0');
+  while (isTable(o)) {
+    const name: string = Object.keys(o)[0];
+    names.push(name);
+    o = o[name];
+  }
+  return names;
+}
+
+/** the file's statements, in order; `src` must already parse */
+function lex(src: string): Stmt[] {
+  const stmts: Stmt[] = [];
+  let i: number = 0;
+  while (i < src.length) {
+    const start: number = i;
+    const j: number = skipWs(src, i);
+    let stmt: Stmt;
+    if (src[j] === '[') {
+      const aot: boolean = src[j + 1] === '[';
+      const keyStart: number = j + (aot ? 2 : 1);
+      const keyEnd: number = skipKey(src, keyStart);
+      const end: number = lineEnd(src, keyEnd);
+      stmt = {
+        kind: 'header',
+        text: src.slice(start, end),
+        keys: keyNames(src.slice(keyStart, keyEnd)),
+        aot,
+        valueStart: 0,
+        valueEnd: 0,
+      };
+    } else if (j < src.length && src[j] !== '#' && src[j] !== '\r' && src[j] !== '\n') {
+      const keyEnd: number = skipKey(src, j);
+      const valueStart: number = skipWs(src, skipWs(src, keyEnd) + 1); // past `=`
+      const valueEnd: number = skipValue(src, valueStart);
+      const end: number = lineEnd(src, valueEnd);
+      stmt = {
+        kind: 'kv',
+        text: src.slice(start, end),
+        keys: keyNames(src.slice(j, keyEnd)),
+        aot: false,
+        valueStart: valueStart - start,
+        valueEnd: valueEnd - start,
+      };
+    } else {
+      const end: number = lineEnd(src, j);
+      stmt = { kind: 'trivia', text: src.slice(start, end), keys: [], aot: false, valueStart: 0, valueEnd: 0 };
+    }
+    stmts.push(stmt);
+    i = start + stmt.text.length;
+    if (src[i] === '\r') i++;
+    if (src[i] === '\n') i++;
+  }
+  return stmts;
+}
+
+// values
 
 function isTable(v: unknown): v is Cfg {
-  return isSubtable(v) && !(v instanceof Date);
+  return v !== null && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Date);
 }
 
 /** an undefined value, or a table holding only those: toml has no text for it */
 function isAbsent(v: unknown): boolean {
   return v === undefined || (isTable(v) && Object.values(v).every(isAbsent));
+}
+
+/** the value at `path`, through tables and arrays; own keys only */
+function getPath(root: unknown, path: string[]): unknown {
+  let o: unknown = root;
+  for (const p of path) {
+    if (o === null || typeof o !== 'object' || o instanceof Date) return undefined;
+    if (!Object.prototype.hasOwnProperty.call(o, p)) return undefined;
+    o = (o as Cfg)[p];
+  }
+  return o;
+}
+
+function serializeKey(key: string): string {
+  return /^[A-Za-z0-9_-]+$/.test(key) ? key : JSON.stringify(key);
+}
+
+function serialize(v: unknown): string {
+  if (v instanceof Date) return v.toISOString();
+  if (Array.isArray(v)) return '[' + v.map(serialize).join(', ') + ']';
+  if (isTable(v)) {
+    const pairs: string[] = Object.entries(v)
+                                  .filter(([, x]: [string, unknown]): boolean => x !== undefined)
+                                  .map(([k, x]: [string, unknown]): string => serializeKey(k) + ' = ' + serialize(x));
+    return pairs.length ? '{ ' + pairs.join(', ') + ' }' : '{}';
+  }
+  if (typeof v === 'number') {
+    if (Number.isNaN(v)) return 'nan';
+    if (!Number.isFinite(v)) return (v > 0) ? 'inf' : '-inf';
+    return String(v);
+  }
+  if (typeof v === 'boolean') return String(v);
+  return JSON.stringify(typeof v === 'string' ? v : String(v)).replace(/\x7f/g, '\\u007F');
+}
+
+// patching
+
+/** a header and the statements under it; the first block has no header */
+interface Block {
+  header: Stmt | null;
+  path: string[];      // the table's full path; an array-of-tables entry adds its index
+  raw: string[];       // the header's own keys
+  items: Stmt[];
+  added: boolean;      // appended by this save
+}
+
+/** where a table's new keys go: its block, and the dotted prefix they need there */
+interface Home {
+  block: Block;
+  rel: string[];
+}
+
+const pathKey = (path: string[]): string => JSON.stringify(path);
+
+/** a block this save appends under a new `[header]` or `[[header]]` */
+function addedBlock(raw: string[], path: string[], aot: boolean): Block {
+  const keys: string = raw.map(serializeKey).join('.');
+  const text: string = aot ? `[[${keys}]]` : `[${keys}]`;
+  const header: Stmt = { kind: 'header', text, keys: raw, aot, valueStart: 0, valueEnd: 0 };
+  return { header, path, raw, items: [], added: true };
+}
+
+function blockIndent(b: Block): string {
+  const kv: Stmt | undefined = b.items.find((s: Stmt): boolean => s.kind === 'kv');
+  return kv ? (kv.text.match(/^\s*/) as RegExpMatchArray)[0] : '  ';
+}
+
+/** insert a key/value line before the block's trailing blank lines */
+function insertLine(b: Block, text: string): void {
+  let idx: number = b.items.length;
+  while (idx > 0 && b.items[idx - 1].kind === 'trivia' && b.items[idx - 1].text.trim() === '') idx--;
+  b.items.splice(idx, 0, { kind: 'kv', text, keys: [], aot: false, valueStart: 0, valueEnd: 0 });
+}
+
+function patchToml(original: string, config: Cfg): string {
+  const old: Cfg = loadConfigFromString(original, '.toml') as Cfg;
+  const nl: string = original.includes('\r\n') ? '\r\n' : '\n';
+  const endsNl: boolean = original === '' || /\n$/.test(original);
+
+  // split into blocks by header, resolving each array-of-tables entry to its index
+  const root: Block = { header: null, path: [], raw: [], items: [], added: false };
+  const blocks: Block[] = [root];
+  const aotLen: Map<string, number> = new Map();
+  for (const s of lex(original)) {
+    if (s.kind !== 'header') { blocks[blocks.length - 1].items.push(s); continue; }
+    const path: string[] = [];
+    s.keys.forEach((k: string, n: number): void => {
+      path.push(k);
+      const count: number | undefined = aotLen.get(pathKey(path));
+      if (s.aot && n === s.keys.length - 1) {
+        aotLen.set(pathKey(path), (count ?? 0) + 1);
+        path.push(String(count ?? 0));
+      } else if (count !== undefined) {
+        path.push(String(count - 1));
+      }
+    });
+    blocks.push({ header: s, path, raw: s.keys, items: [], added: false });
+  }
+
+  // a path inside an array-of-tables entry
+  const inEntry = (path: string[]): boolean => path.some((_p: string, n: number): boolean => aotLen.has(pathKey(path.slice(0, n))));
+
+  // where each table already in the file is defined, and which paths a kv owns whole
+  const homes: Map<string, Home> = new Map();
+  const owned: Set<string> = new Set();
+  for (const b of blocks) {
+    if (!homes.has(pathKey(b.path))) homes.set(pathKey(b.path), { block: b, rel: [] });
+    for (const s of b.items) {
+      if (s.kind !== 'kv') continue;
+      for (let n: number = 1; n < s.keys.length; n++) {
+        const table: string = pathKey([...b.path, ...s.keys.slice(0, n)]);
+        if (!homes.has(table)) homes.set(table, { block: b, rel: s.keys.slice(0, n) });
+      }
+    }
+  }
+
+  // rewrite each changed value in place; drop cleared keys and removed array-of-tables entries
+  const kept: Block[] = [];
+  for (const b of blocks) {
+    // a table inside an array-of-tables entry goes when the config no longer holds it
+    if (inEntry(b.path) && !isTable(getPath(config, b.path))) continue;
+    const items: Stmt[] = [];
+    for (const s of b.items) {
+      if (s.kind !== 'kv') { items.push(s); continue; }
+      const full: string[] = [...b.path, ...s.keys];
+      owned.add(pathKey(full));
+      const next: unknown = getPath(config, full);
+      if (next === undefined || next === null) continue; // toml has no null: the guard refuses it
+      if (firstDiff(next, getPath(old, full), []) !== undefined) {
+        s.text = s.text.slice(0, s.valueStart) + serialize(next) + s.text.slice(s.valueEnd);
+      }
+      items.push(s);
+    }
+    b.items = items;
+    kept.push(b);
+  }
+
+  // place a key the file lacks: in its table's block, dotted into an array-of-tables entry, or under a new header
+  function place(parent: string[], raw: string[], key: string, v: unknown): void {
+    let home: Home | undefined = homes.get(pathKey(parent));
+    let rel: string[] = [];
+    if (!home && inEntry(parent)) {
+      let n: number = parent.length;
+      while (!homes.has(pathKey(parent.slice(0, n)))) n--;
+      home = homes.get(pathKey(parent.slice(0, n))) as Home;
+      rel = parent.slice(n);
+    }
+    if (!home) {
+      const block: Block = addedBlock(raw, parent, false);
+      kept.push(block);
+      home = { block, rel: [] };
+      homes.set(pathKey(parent), home);
+    }
+    const keyText: string = [...home.rel, ...rel, key].map(serializeKey).join('.');
+    insertLine(home.block, blockIndent(home.block) + keyText + ' = ' + serialize(v));
+  }
+
+  function addMissing(obj: Cfg, path: string[], raw: string[]): void {
+    const entries: Array<[string, unknown]> = Object.entries(obj);
+    // a table's own keys before its subtables, so a new header comes before its children
+    for (const [k, v] of entries) {
+      const p: string[] = [...path, k];
+      if (v === undefined || v === null || isTable(v) || owned.has(pathKey(p))) continue;
+      const len: number | undefined = aotLen.get(pathKey(p));
+      if (len === undefined || !Array.isArray(v)) { place(path, raw, k, v); continue; }
+      v.forEach((entry: unknown, n: number): void => {
+        if (!isTable(entry)) return; // not an entry toml can write: the guard refuses it
+        const at: string[] = [...p, String(n)];
+        if (n >= len) {
+          const block: Block = addedBlock([...raw, k], at, true);
+          kept.push(block);
+          homes.set(pathKey(at), { block, rel: [] });
+        }
+        addMissing(entry, at, [...raw, k]);
+      });
+    }
+    for (const [k, v] of entries) {
+      if (isTable(v) && !owned.has(pathKey([...path, k]))) addMissing(v, [...path, k], [...raw, k]);
+    }
+  }
+  addMissing(config, [], []);
+
+  // reassemble; an appended block is set off by a blank line
+  const lines: string[] = [];
+  for (const b of kept) {
+    if (b.added && lines.length && lines[lines.length - 1].trim() !== '') lines.push('');
+    if (b.header) lines.push(b.header.text);
+    for (const s of b.items) lines.push(s.text);
+  }
+  const result: string = lines.join(nl);
+  return (endsNl && lines.length) ? result + nl : result;
 }
 
 /** the dotted path of the first value that differs, undefined when none does */
