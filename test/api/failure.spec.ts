@@ -5,8 +5,9 @@ import os from 'os';
 
 import { loadConfigFromString, validateFormatValues } from '../../src/index';
 import { loadConfig } from '../../src/index';
+import { parseRegistry } from '../../src/index';
 
-import type { CheckResult, TrugConfig } from '../../src/index';
+import type { CheckResult, RegistryResult, TrugConfig } from '../../src/index';
 
 
 // failure tier: every error branch gets a test that forces it.
@@ -62,8 +63,13 @@ describe('failure', () => {
 
   describe('init', () => {
 
-    // desired shape: `{ data, errors: CheckMessage[] }`.
-    it('init; parseRegistry; malformed registry toml; returns errors[] with parse error detail');
+    it('parseRegistry; malformed registry toml; returns errors[] with parse error detail', () => {
+      const r: RegistryResult = parseRegistry('this is [not valid toml');
+      assert.deepStrictEqual(r.data, []);
+      assert.strictEqual(r.errors.length, 1);
+      assert.strictEqual(r.errors[0].rule, 'malformed');
+      assert.ok(r.errors[0].message.includes('Invalid character, expected "=" at row 1, col 7'));
+    });
 
   });
 

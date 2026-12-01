@@ -121,4 +121,7 @@ export type {
 
 // starter-registry parsing
 export { parseRegistry } from './lib/init';
-export type { RegistryEntry } from './lib/init';
+export type {
+  RegistryEntry,
+  RegistryResult,
+} from './lib/init';

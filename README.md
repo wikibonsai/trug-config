@@ -296,13 +296,13 @@ The `format-values` validator on its own: checks `[lint]`, `[attr]`, `[vault]` a
 ### `parseRegistry()`
 
 ```ts
-parseRegistry(content: string): RegistryEntry[]
+parseRegistry(content: string): RegistryResult
 ```
 
 Parse a starter-registry TOML string into its `[[bed]]` entries.
 
 - `content`: the raw registry text.
-- returns: the `RegistryEntry[]` (`{ name, description, audience? }`). Empty or bed-less content yields `[]`; malformed TOML throws, so a corrupt registry never reads as "no starters".
+- returns: `{ data, errors }`. `data` is the `RegistryEntry[]` (`{ name, description, audience? }`). Empty or bed-less content yields no entries and no errors. Malformed TOML yields no entries and one `malformed` error carrying the parser's message, so a corrupt registry never reads as "no starters".
 
 ### Accessors
 
@@ -350,7 +350,8 @@ getSemtreeScope(config: TrugConfig): { include: string[]; exclude: string[] }
 `[semtree].include` / `exclude`, the tree-scope filter.
 
 - `config`: the parsed config.
-- returns: the include/exclude lists, coerced to string arrays.
+- returns: the include/exclude lists. An absent key is empty.
+- throws: an `Error` naming the key and the type it got when `include` or `exclude` is not a list of strings (`[semtree].exclude must be a list of patterns, got string`).
 
 ### `getVaultScope()`
 

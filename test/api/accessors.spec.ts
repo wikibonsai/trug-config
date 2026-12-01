@@ -139,10 +139,34 @@ describe('accessors', () => {
       assert.deepStrictEqual(getSemtreeScope({}), { include: [], exclude: [] });
     });
 
-    it('reads arrays + drops non-string entries', () => {
-      const config: TrugConfig = { semtree: { include: ['a', 'b'], exclude: ['x', 2 as any] } };
+    it('reads arrays', () => {
+      const config: TrugConfig = { semtree: { include: ['a', 'b'], exclude: ['x'] } };
       assert.deepStrictEqual(getSemtreeScope(config), { include: ['a', 'b'], exclude: ['x'] });
     });
+
+    interface ThrowCase {
+      config: TrugConfig;
+      message: RegExp;
+    }
+
+    const testThrows = (params: ThrowCase) => (): void => {
+      assert.throws((): VaultScope => getSemtreeScope(params.config), params.message);
+    };
+
+    it('a non-list exclude throws, naming the key and the type it got', testThrows({
+      config: { semtree: { exclude: 'i.draft' as any } },
+      message: /^Error: \[semtree\]\.exclude must be a list of patterns, got string$/,
+    }));
+
+    it('a non-list include throws, naming the key and the type it got', testThrows({
+      config: { semtree: { include: null as any } },
+      message: /^Error: \[semtree\]\.include must be a list of patterns, got null$/,
+    }));
+
+    it('a list holding a non-string item throws, naming the item and its type', testThrows({
+      config: { semtree: { include: ['i.a'], exclude: ['i.b', 2 as any] } },
+      message: /^Error: \[semtree\]\.exclude must be a list of patterns, got number at index 1$/,
+    }));
 
   });
 

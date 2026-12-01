@@ -116,11 +116,6 @@ describe('contract: typed reads over a config', () => {
       expected: {},
     }));
 
-    it('a semtree scope that is not a list reads as empty', testRead({
-      config: { semtree: { include: 'i.a', exclude: 2 } },
-      expected: {},
-    }));
-
     it('bullet "none" also empties the jot bullet', testRead({
       config: { lint: { mkdn_bullet: 'none' } },
       expected: { bullet: '', jot: { ...FALLBACK.jot, bullet: '' } },
@@ -152,6 +147,16 @@ describe('contract: typed reads over a config', () => {
     it('a vault scope list holding a non-string throws, naming the item', testThrows({
       config: { vault: { include: ['a.md', 2] } },
       message: /^Error: \[vault\]\.include must be a list of patterns, got number at index 1$/,
+    }));
+
+    it('a semtree scope that is not a list throws, naming the key and the type', testThrows({
+      config: { semtree: { include: 'i.a' } },
+      message: /^Error: \[semtree\]\.include must be a list of patterns, got string$/,
+    }));
+
+    it('a semtree scope list holding a non-string throws, naming the item', testThrows({
+      config: { semtree: { exclude: ['i.a', 2] } },
+      message: /^Error: \[semtree\]\.exclude must be a list of patterns, got number at index 1$/,
     }));
 
   });

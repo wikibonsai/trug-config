@@ -7,6 +7,7 @@ import { DEFAULT_VAULT } from '../default/defaults';
 import type {
   TrugConfig,
   VaultConfig,
+  SemTreeConfig,
   AttrEngine,
   CamlSpace,
   CamlList,
@@ -41,21 +42,21 @@ export function getSemtreeRoot(config: TrugConfig): string {
   return config.semtree?.root || 'i.root';
 }
 
-function asStrings(v: unknown): string[] {
-  return Array.isArray(v) ? v.filter((x: unknown): x is string => typeof x === 'string') : [];
-}
-
-/** `[vault].<key>` as a pattern list. A value that is not a list, or a list holding a
+/** `[<section>].<key>` as a pattern list. A value that is not a list, or a list holding a
  *  non-string, throws an Error naming the key and the type it got. */
-function asPatterns(key: 'include' | 'exclude', v: unknown): string[] {
+function asPatterns(
+  section: 'vault' | 'semtree',
+  key: 'include' | 'exclude',
+  v: unknown,
+): string[] {
   const kind = (x: unknown): string => (x === null ? 'null' : typeof x);
   if (!Array.isArray(v)) {
-    throw new Error(`[vault].${key} must be a list of patterns, got ${kind(v)}`);
+    throw new Error(`[${section}].${key} must be a list of patterns, got ${kind(v)}`);
   }
   const bad: number = v.findIndex((item: unknown): boolean => typeof item !== 'string');
   if (bad !== -1) {
     const got: string = `${kind(v[bad])} at index ${bad}`;
-    throw new Error(`[vault].${key} must be a list of patterns, got ${got}`);
+    throw new Error(`[${section}].${key} must be a list of patterns, got ${got}`);
   }
   return v as string[];
 }
@@ -68,14 +69,21 @@ export function getVaultScope(config: TrugConfig): { include: string[]; exclude:
   const vault: VaultConfig | undefined = config.vault;
   const include: unknown = vault?.include === undefined ? [] : vault.include;
   const exclude: unknown = vault?.exclude === undefined ? DEFAULT_VAULT.exclude : vault.exclude;
-  return { include: asPatterns('include', include), exclude: asPatterns('exclude', exclude) };
+  return {
+    include: asPatterns('vault', 'include', include),
+    exclude: asPatterns('vault', 'exclude', exclude),
+  };
 }
 
-/** `[semtree].include` / `exclude`: the tree-scope filter. */
+/** `[semtree].include` / `exclude`: the tree-scope filter. An absent key is empty. A key that
+ *  is not a list of strings throws, naming the key and the type it got. */
 export function getSemtreeScope(config: TrugConfig): { include: string[]; exclude: string[] } {
+  const semtree: SemTreeConfig | undefined = config.semtree;
+  const include: unknown = semtree?.include === undefined ? [] : semtree.include;
+  const exclude: unknown = semtree?.exclude === undefined ? [] : semtree.exclude;
   return {
-    include: asStrings(config.semtree?.include),
-    exclude: asStrings(config.semtree?.exclude),
+    include: asPatterns('semtree', 'include', include),
+    exclude: asPatterns('semtree', 'exclude', exclude),
   };
 }
 

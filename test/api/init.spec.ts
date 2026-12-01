@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { parseRegistry } from '../../src/index';
-import type { RegistryEntry } from '../../src/index';
+import type { RegistryResult } from '../../src/index';
 
 
 describe('parseRegistry', () => {
@@ -19,35 +19,37 @@ name = "notes"
 description = "note-taking"
 audience = "writers"
 `;
-      const entries: RegistryEntry[] = parseRegistry(registry);
-      assert.deepStrictEqual(entries, [
+      const result: RegistryResult = parseRegistry(registry);
+      assert.deepStrictEqual(result.data, [
         { name: 'minima', description: 'a minimal starter' },
         { name: 'notes', description: 'note-taking', audience: 'writers' },
       ]);
+      assert.deepStrictEqual(result.errors, []);
     });
 
   });
 
   describe('edge cases', () => {
 
-    it('empty / whitespace-only content yields []', () => {
-      assert.deepStrictEqual(parseRegistry(''), []);
-      assert.deepStrictEqual(parseRegistry('   \n  \t'), []);
+    it('empty / whitespace-only content yields no entries and no errors', () => {
+      assert.deepStrictEqual(parseRegistry(''), { data: [], errors: [] });
+      assert.deepStrictEqual(parseRegistry('   \n  \t'), { data: [], errors: [] });
     });
 
-    it('valid toml with no [[bed]] table yields []', () => {
-      assert.deepStrictEqual(parseRegistry('title = "no beds here"'), []);
+    it('valid toml with no [[bed]] table yields no entries and no errors', () => {
+      assert.deepStrictEqual(parseRegistry('title = "no beds here"'), { data: [], errors: [] });
     });
 
   });
 
   describe('failure path', () => {
 
-    it('throws with context on malformed toml (does NOT mask a corrupt registry as empty)', () => {
-      assert.throws(
-        () => parseRegistry('this is [not valid toml'),
-        /parseRegistry: malformed starter registry/,
-      );
+    it('malformed toml returns an error, so a corrupt registry never reads as empty', () => {
+      const result: RegistryResult = parseRegistry('this is [not valid toml');
+      assert.deepStrictEqual(result.data, []);
+      assert.strictEqual(result.errors.length, 1);
+      assert.strictEqual(result.errors[0].rule, 'malformed');
+      assert.match(result.errors[0].message, /^malformed starter registry toml: Invalid character/);
     });
 
   });
