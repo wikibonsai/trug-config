@@ -161,13 +161,13 @@ flowchart TB
     schema -.-> scope
 
     load -.->|"text in"| files
-    files -.->|"path in"| consumers
-    load -.->|"text in"| consumers
-    save -.->|"text, config in"| consumers
-    check -.->|"config in"| consumers
-    access -.->|"config, field in"| consumers
-    scope -.->|"paths, scope in"| consumers
-    registry -.->|"registry text in"| consumers
+    files -.->|"path in, config, errors out"| consumers
+    load -.->|"text in, config out"| consumers
+    save -.->|"text, config in, new text out"| consumers
+    check -.->|"config in, check results out"| consumers
+    access -.->|"config, field in, a value out"| consumers
+    scope -.->|"paths, scope in, the vault's paths out"| consumers
+    registry -.->|"registry text in, entries, errors out"| consumers
 
     style files stroke:#4f9d69,stroke-width:2px,fill:none
     style work stroke:#5a8fd6,stroke-width:2px,fill:none
