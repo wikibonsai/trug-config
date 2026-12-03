@@ -138,10 +138,8 @@ Quick capture. A jot appends one line to a target note, composed as `<bullet> <p
 %% wb:unbound consumers
 %% wb:role green = reads state
 %% wb:role blue = stateless compute
-flowchart BT
-    consumers["<b>consumers</b><br/>own the config file"]
-
-    files["<b>file load</b><br/>reads the config file<br/>owns: nothing<hr/><i>src/lib/load-fs.ts</i>"]
+flowchart TB
+    schema["<b>schema</b><br/>what a config holds<br/>owns: the types, the option lists, the defaults<hr/><i>src/lib/types.ts, src/lib/defaults.ts, src/default/defaults.ts</i>"]
 
     subgraph work[" "]
         load["<b>load</b><br/>text to config<br/>owns: nothing<hr/><i>src/lib/load.ts</i>"]
@@ -150,24 +148,26 @@ flowchart BT
         access["<b>accessors</b><br/>typed reads, field edits<br/>owns: the fallback values<hr/><i>src/lib/accessors.ts</i>"]
         scope["<b>vault scope</b><br/>which files are in the vault<br/>owns: the matching rules<hr/><i>src/lib/vault-scope.ts</i>"]
         registry["<b>registry</b><br/>parses a starter registry<br/>owns: the entry shape<hr/><i>src/lib/init.ts</i>"]
-        save -.-> load
+        load -.-> save
     end
 
-    schema["<b>schema</b><br/>what a config holds<br/>owns: the types, the option lists, the defaults<hr/><i>src/lib/types.ts, src/lib/defaults.ts, src/default/defaults.ts</i>"]
+    files["<b>file load</b><br/>reads the config file<br/>owns: nothing<hr/><i>src/lib/load-fs.ts</i>"]
 
-    consumers -->|"path"| files
-    files -->|"text"| load
-    consumers -->|"text"| load
-    consumers -->|"text, config"| save
-    consumers -->|"config"| check
-    consumers -->|"config, field"| access
-    consumers -->|"paths, scope"| scope
-    consumers -->|"registry text"| registry
+    consumers["<b>consumers</b><br/>own the config file"]
 
-    load -.-> schema
-    check -.-> schema
-    access -.-> schema
-    scope -.-> schema
+    schema -.-> load
+    schema -.-> check
+    schema -.-> access
+    schema -.-> scope
+
+    load -.->|"text in"| files
+    files -.->|"path in"| consumers
+    load -.->|"text in"| consumers
+    save -.->|"text, config in"| consumers
+    check -.->|"config in"| consumers
+    access -.->|"config, field in"| consumers
+    scope -.->|"paths, scope in"| consumers
+    registry -.->|"registry text in"| consumers
 
     style files stroke:#4f9d69,stroke-width:2px,fill:none
     style work stroke:#5a8fd6,stroke-width:2px,fill:none
