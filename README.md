@@ -148,26 +148,26 @@ flowchart TB
         access["<b>accessors</b><br/>typed reads, field edits<br/>owns: the fallback values<hr/><i>src/lib/accessors.ts</i>"]
         scope["<b>vault scope</b><br/>which files are in the vault<br/>owns: the matching rules<hr/><i>src/lib/vault-scope.ts</i>"]
         registry["<b>registry</b><br/>parses a starter registry<br/>owns: the entry shape<hr/><i>src/lib/init.ts</i>"]
-        load -.-> save
+        load -.->|"text in, config out"| save
     end
 
     files["<b>file load</b><br/>reads the config file<br/>owns: nothing<hr/><i>src/lib/load-fs.ts</i>"]
 
     consumers["<b>consumers</b><br/>own the config file"]
 
-    schema -.-> load
-    schema -.-> check
-    schema -.-> access
-    schema -.-> scope
+    schema -.->|"the types"| load
+    schema -.->|"the types, the option lists"| check
+    schema -.->|"the types, the defaults"| access
+    schema -.->|"the config filenames"| scope
 
-    load -.->|"text in"| files
-    files -.->|"path in, config, errors out"| consumers
+    load -.->|"text in, config out"| files
+    files -.->|"path in, config and errors out"| consumers
     load -.->|"text in, config out"| consumers
-    save -.->|"text, config in, new text out"| consumers
+    save -.->|"text and config in, new text out"| consumers
     check -.->|"config in, check results out"| consumers
-    access -.->|"config, field in, a value out"| consumers
-    scope -.->|"paths, scope in, the vault's paths out"| consumers
-    registry -.->|"registry text in, entries, errors out"| consumers
+    access -.->|"config and field in, a value out"| consumers
+    scope -.->|"paths and scope in, the vault's paths out"| consumers
+    registry -.->|"registry text in, entries and errors out"| consumers
 
     style files stroke:#4f9d69,stroke-width:2px,fill:none
     style work stroke:#5a8fd6,stroke-width:2px,fill:none
