@@ -39,9 +39,6 @@ function merge(...results: CheckResult[]): CheckResult {
   };
 }
 
-// the canonical Case set lives in @wikibonsai/twine-utils (CASES = display list, no alias);
-// config additionally accepts the 'kabob-case' alias on input.
-const VALID_CASE: string[] = [...twine.CASES, 'kabob-case'];
 const VALID_INDENT_KIND: readonly string[] = INDENT_KINDS;
 const VALID_MKDN_BULLET: readonly string[] = MKDN_BULLETS;
 const VALID_ENGINE: readonly string[] = ENGINES;
@@ -70,16 +67,16 @@ export function validateFormatValues(config: TrugConfig): CheckResult {
   }
 
   if (lint) {
-    if (lint.case_file !== undefined && !VALID_CASE.includes(lint.case_file)) {
+    if (lint.case_file !== undefined && !twine.CASES.includes(lint.case_file)) {
       result.errors.push({
         rule: 'lint-case-file',
-        message: `case_file "${lint.case_file}" must be one of: ${VALID_CASE.join(', ')}`,
+        message: `case_file "${lint.case_file}" must be one of: ${twine.CASES.join(', ')}`,
       });
     }
-    if (lint.case_header !== undefined && !VALID_CASE.includes(lint.case_header)) {
+    if (lint.case_header !== undefined && !twine.CASES.includes(lint.case_header)) {
       result.errors.push({
         rule: 'lint-case-header',
-        message: `case_header "${lint.case_header}" must be one of: ${VALID_CASE.join(', ')}`,
+        message: `case_header "${lint.case_header}" must be one of: ${twine.CASES.join(', ')}`,
       });
     }
     if (lint.mkdn_bullet !== undefined && !VALID_MKDN_BULLET.includes(lint.mkdn_bullet)) {

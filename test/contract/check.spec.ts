@@ -11,7 +11,7 @@ interface CheckCase {
 const CLEAN: trug.CheckResult = { errors: [], warnings: [] };
 
 const CASES: string = 'UPPER CASE, Title Case, Train-Case, Macro_Case, lower case,'
-                    + ' kebab-case, snake_case, camelCase, PascalCase, none, kabob-case';
+                    + ' kebab-case, snake_case, camelCase, PascalCase, none';
 
 describe('contract: a config is checked against the allowed values', () => {
 

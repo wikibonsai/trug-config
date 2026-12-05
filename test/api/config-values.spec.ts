@@ -47,7 +47,7 @@ const testRejected = (params: RejectedCase) => (): void => {
 
 describe('config-values (every enum field × its full option set)', () => {
 
-  describe('[lint] case_file / case_header (the full twine Case union + the kabob alias)', () => {
+  describe('[lint] case_file / case_header (the full twine Case union)', () => {
 
     it("the Case union includes 'none' (the no-vault-wide-rule option)", () => {
       assert.ok(twine.CASES.includes('none'));
@@ -64,17 +64,6 @@ describe('config-values (every enum field × its full option set)', () => {
         label: 'case_header',
       }));
     }
-
-    // the alias is accepted on input, outside the display set
-    it('case_file = "kabob-case" validates', testValid({
-      config: { lint: { case_file: 'kabob-case' } },
-      label: 'case_file',
-    }));
-
-    it('case_header = "kabob-case" validates', testValid({
-      config: { lint: { case_header: 'kabob-case' } },
-      label: 'case_header',
-    }));
 
     it('an out-of-set case_file is rejected (lint-case-file)', testRejected({
       config: { lint: { case_file: 'sPoNgEcAsE' as twine.Case } },

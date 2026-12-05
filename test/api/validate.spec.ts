@@ -47,11 +47,6 @@ describe('validate', () => {
       rules: [],
     }));
 
-    it("'kabob-case' still validates (kebab-case alias)", testFormatValues({
-      config: { lint: { case_file: 'kabob-case' } },
-      rules: [],
-    }));
-
     // invalid [lint]
     it('invalid case_file', testFormatValues({
       config: { lint: { case_file: 'nope' as any } },

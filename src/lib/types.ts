@@ -104,8 +104,7 @@ export interface ParseOpts {
 
 // lint
 
-// the one canonical Case union lives in @wikibonsai/twine-utils; config's case_* fields
-// reference the full inclusive set (incl the 'kabob-case' alias).
+// config's case_* fields reference the one canonical Case union in @wikibonsai/twine-utils.
 
 /** Markdown bullet flavor expected in index files ('none' = bare entries). */
 export const MKDN_BULLETS = ['dash', 'asterisk', 'plus', 'none'] as const;
