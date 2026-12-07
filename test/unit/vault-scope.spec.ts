@@ -16,10 +16,10 @@ describe('inVault; exclude patterns', () => {
     assert.strictEqual(kept, !params.matched);
   };
 
-  it('a bare name matches at the root only', testPattern({
+  it('a bare name matches at any depth, as in gitignore', testPattern({
     pattern: 'drafts',
     path: 'notes/drafts/a.md',
-    matched: false,
+    matched: true,
   }));
 
   it('a `**/` lead reaches any depth', testPattern({

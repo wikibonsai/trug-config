@@ -76,9 +76,12 @@ describe('contract: every filter agrees on what is in the vault', () => {
       ],
     }));
 
-    it('a name matches at the root only', testScope({
+    it('a name matches at any depth, as in gitignore', testScope({
       scope: { include: [], exclude: ['node_modules'] },
-      expected: OPEN,
+      expected: [
+        'a.md', 'config.toml', 'drafts/b.md', 'drafts/deep/c.md', 'notes/d.tmp.md', 'note1.md',
+        'note12.md', '.hidden/e.md',
+      ],
     }));
 
     it('a `**/` lead reaches any depth', testScope({
@@ -89,12 +92,9 @@ describe('contract: every filter agrees on what is in the vault', () => {
       ],
     }));
 
-    it('a glob matches at the root only', testScope({
+    it('a glob matches at any depth, as in gitignore', testScope({
       scope: { include: [], exclude: ['*.md'] },
-      expected: [
-        'config.toml', 'drafts/b.md', 'drafts/deep/c.md', 'notes/d.tmp.md',
-        '.hidden/e.md', 'notes/node_modules/f.md',
-      ],
+      expected: ['config.toml'],
     }));
 
     it('a `**/` glob matches at any depth', testScope({

@@ -43,15 +43,12 @@ function normalize(p: string): string {
 }
 
 /**
- * a pattern as gitignore reads it, placed at the vault root: a `./` lead spells the root as
- * `/`, and a name with no slash before its last character gets that lead, so `drafts`,
- * `drafts/` and `*.log` name root entries. A pattern a slash already places, as `a/b` or a
- * `**` lead followed by a slash, stays as written
+ * a pattern as gitignore reads it, relative to the vault root: a `./` lead spells the root as
+ * `/`. The rest stays as written, so a name with no slash before its last character, as
+ * `drafts` or `*.log`, matches at any depth, and a leading `/` anchors a pattern to the root
  */
 function toGitignore(pattern: string): string {
-  const pat: string = pattern.replace(/^\.\//, '/');
-  const placed: boolean = pat === '' || pat.startsWith('/') || pat.slice(0, -1).includes('/');
-  return placed ? pat : '/' + pat;
+  return pattern.replace(/^\.\//, '/');
 }
 
 /**

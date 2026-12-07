@@ -1,6 +1,6 @@
 /**
  * vault scope filter tests: gitignore-style include/exclude over paths relative to
- * the vault root. Covers the success path (default-in), edges (name at the root, globstar lead
+ * the vault root. Covers the success path (default-in), edges (name at any depth, globstar lead
  * at any depth, folder cover, normalization), the precedence rule (include re-admits a
  * matched file, never one under an excluded folder), and the paths the filter refuses
  */
@@ -171,10 +171,10 @@ describe('inVault', () => {
     dropped: ['drafts/a.md', 'drafts/deep/b.md'],
   }));
 
-  it('a bare name matches at the root only', testScope({
+  it('a bare name matches at any depth, as in gitignore', testScope({
     scope: { include: [], exclude: ['drafts'] },
-    kept: ['notes/a.md', 'notes/drafts/a.md'],
-    dropped: ['drafts/a.md'],
+    kept: ['notes/a.md'],
+    dropped: ['drafts/a.md', 'notes/drafts/a.md'],
   }));
 
   it('a `**/` lead reaches any depth', testScope({
@@ -183,8 +183,14 @@ describe('inVault', () => {
     dropped: ['drafts/a.md', 'notes/drafts/a.md'],
   }));
 
-  it('`config.toml` excludes the root file only; a nested one stays in', testScope({
+  it('`config.toml` excludes the file at any depth', testScope({
     scope: { include: [], exclude: ['config.toml'] },
+    kept: ['docs/a.md'],
+    dropped: ['config.toml', 'docs/config.toml'],
+  }));
+
+  it('`/config.toml` excludes the root file only; a nested one stays in', testScope({
+    scope: { include: [], exclude: ['/config.toml'] },
     kept: ['docs/config.toml'],
     dropped: ['config.toml'],
   }));
@@ -201,10 +207,10 @@ describe('inVault', () => {
     dropped: ['drafts/a.md'],
   }));
 
-  it('a `*` glob stays within one segment and matches at the root only', testScope({
+  it('a `*` glob stays within one segment and matches at any depth', testScope({
     scope: { include: [], exclude: ['*.tmp.md'] },
-    kept: ['a.md', 'a.tmp.mdx', 'notes/a.tmp.md'],
-    dropped: ['a.tmp.md'],
+    kept: ['a.md', 'a.tmp.mdx'],
+    dropped: ['a.tmp.md', 'notes/a.tmp.md'],
   }));
 
   it('a `**/` glob matches at any depth', testScope({

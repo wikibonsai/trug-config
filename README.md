@@ -553,12 +553,12 @@ Set a section field to a string array, trimming entries and dropping blank ones.
 
 ### Vault Scope
 
-Which files enter processing. A file is in the vault by default; `exclude` drops what it matches, and a matched folder takes everything under it; `include` re-admits a matched file or folder, never anything under an excluded folder, since the walk does not enter one; a `.tendr` folder stays out at any depth, whatever the lists say. Patterns follow gitignore rules (the [`ignore`](https://github.com/kaelzhang/node-ignore) package does the matching), and every pattern starts at the vault root:
+Which files enter processing. A file is in the vault by default; `exclude` drops what it matches, and a matched folder takes everything under it; `include` re-admits a matched file or folder, never anything under an excluded folder, since the walk does not enter one; a `.tendr` folder stays out at any depth, whatever the lists say. Patterns follow gitignore rules (the [`ignore`](https://github.com/kaelzhang/node-ignore) package does the matching), relative to the vault root:
 
-- a pattern with no slash before its last character names a root entry: `drafts`, `drafts/`, `*.log` and `config.toml` match at the root only, so `notes/drafts/a.md` and `docs/config.toml` stay in;
-- a `**/` lead reaches any depth: `**/node_modules` matches the folder wherever it sits, `**/.*` every dot path;
-- a pattern with a slash in the middle is placed already, as in gitignore: `notes/drafts` matches that folder;
-- a leading `/` or `./` spells the root too: `/drafts` is `drafts`;
+- a pattern with no slash before its last character matches at any depth: `drafts`, `drafts/`, `*.log` and `t.book.md` match wherever they sit, so `notes/drafts/a.md` drops too;
+- a `**/` lead also reaches any depth: `**/node_modules` matches the folder wherever it sits, `**/.*` every dot path;
+- a pattern with a slash in the middle is placed at the root, as in gitignore: `notes/drafts` matches that folder;
+- a leading `/` or `./` anchors a pattern to the root: `/drafts` matches the root folder only;
 - a trailing `/` matches folders only;
 - `*` stays within one segment, `**` spans folders, `?` matches one char;
 - matching is case sensitive.
