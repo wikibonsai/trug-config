@@ -1,12 +1,12 @@
 /**
- * Comment-preserving config save. `dumpConfigToString` rebuilds the file from the parsed
+ * comment-preserving config save. `dumpConfigToString` rebuilds the file from the parsed
  * object and drops every comment, commented-out line, and the key order. `patchConfigString`
  * instead rewrites ONLY the values that changed (and appends genuinely new keys, sections and
  * array-of-tables entries), leaving comments, blank lines, key order, and unchanged values
  * byte-identical. Every value is found by its full key path, so quoted keys, dotted keys,
  * inline tables, arrays of tables, dates and multi-line strings all patch in place.
  *
- * Scope: TOML. YAML falls back to the lossy dump.
+ * Scope: TOML. YAML falls back to the lossy dump
  */
 import toml from '@iarna/toml';
 
@@ -18,7 +18,10 @@ type Cfg = Record<string, any>;
 
 // lexing
 
-/** one statement of the file: a header, a key/value (all the lines its value spans), or a blank or comment line */
+/**
+ * one statement of the file: a header, a key/value (all
+ * the lines its value spans), or a blank or comment line
+ */
 interface Stmt {
   kind: 'header' | 'kv' | 'trivia';
   text: string;        // the statement's text, without its final line break
@@ -29,7 +32,7 @@ interface Stmt {
 }
 
 const BARE_KEY_RE: RegExp = /[A-Za-z0-9_-]+/y;
-// a date followed by a space and a time is one value
+/** a date followed by a space and a time is one value */
 const SCALAR_RE: RegExp = /(?:\d{4}-\d{2}-\d{2} (?=\d{2}:))?[^\s,\]}#]+/y;
 
 function skipWs(src: string, i: number): number {
@@ -401,12 +404,11 @@ function assertSaves(patched: string, config: Cfg): void {
 }
 
 /**
- * Serialize `config` back to its file text, preserving the ORIGINAL's comments / order /
+ * serialize `config` back to its file text, preserving the ORIGINAL's comments / order /
  * formatting for everything that didn't change. TOML only; YAML uses the (lossy) dump.
- * Throws when the patched TOML would not load back as `config`.
- * @param original - the current on-disk file text
- * @param config - the edited config object
- * @param ext - 'toml' (default) | 'yaml' | 'yml' (leading dot ok)
+ * `original` is the current on-disk file text; `ext` is 'toml' (default) | 'yaml' | 'yml'
+ * (leading dot ok)
+ * @throws when the patched TOML would not load back as `config`
  */
 export function patchConfigString(
   original: string,

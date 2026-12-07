@@ -5,10 +5,9 @@ import type { TrugConfig } from './types';
 
 
 /**
- * Serialize a config object back to a string: the inverse of loadConfigFromString.
- * No filesystem dependency; safe for browser/bundled environments.
- * @param config - the config object
- * @param ext - target format: 'toml' (default) | 'yaml' | 'yml' (a leading dot is fine)
+ * serialize a config object back to a string: the inverse of loadConfigFromString.
+ * No filesystem dependency; safe for browser/bundled environments. `ext` is the target
+ * format: 'toml' (default) | 'yaml' | 'yml' (a leading dot is fine)
  * @returns the serialized config string
  */
 export function dumpConfigToString(config: TrugConfig, ext: string = 'toml'): string {

@@ -1,6 +1,6 @@
 /**
- * Public surface: parse/serialize/validate/edit configs.
- * Fs-free at import; only loadConfig() touches disk, at call time.
+ * public surface: parse/serialize/validate/edit configs.
+ * fs-free at import; only loadConfig() touches disk, at call time
  */
 
 export {

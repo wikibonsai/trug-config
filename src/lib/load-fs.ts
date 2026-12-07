@@ -4,7 +4,7 @@ import { loadConfigFromString } from './load';
 import type { CheckMessage } from './validate';
 
 
-/** loadConfig's result: the parsed config, plus what stopped it being read. */
+/** loadConfig's result: the parsed config, plus what stopped it being read */
 export interface LoadResult {
   data: TrugConfig;
   errors: CheckMessage[];

@@ -1,7 +1,7 @@
 /**
  * API use cases: the flows a consumer strings together across the public surface:
  * plant → load → validate → read, edit → patch → reload,
- * bad value → collected errors + guarded accessors, and config-driven vault scope.
+ * bad value → collected errors + guarded accessors, and config-driven vault scope
  */
 import assert from 'node:assert/strict';
 

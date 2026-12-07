@@ -22,7 +22,7 @@ interface ReadCase {
   expected: FieldReading;
 }
 
-// every reader at [s].k and [s.t].k, with the fallbacks true and 7
+/** every reader at [s].k and [s.t].k, with the fallbacks true and 7 */
 function readAll(config: trug.ConfigObj): FieldReading {
   return {
     field: trug.readField(config, 's', 'k'),

@@ -1,8 +1,8 @@
 /**
- * Vault scope filter tests: gitignore-style include/exclude over paths relative to
+ * vault scope filter tests: gitignore-style include/exclude over paths relative to
  * the vault root. Covers the success path (default-in), edges (name at the root, globstar lead
  * at any depth, folder cover, normalization), the precedence rule (include re-admits a
- * matched file, never one under an excluded folder), and the paths the filter refuses.
+ * matched file, never one under an excluded folder), and the paths the filter refuses
  */
 import assert from 'node:assert/strict';
 

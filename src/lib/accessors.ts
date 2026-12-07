@@ -1,6 +1,6 @@
 /**
- * Typed accessors: read a parsed TrugConfig's sections as enum-guarded values, with the
- * schema's defaults applied.
+ * typed accessors: read a parsed TrugConfig's sections as enum-guarded values, with the
+ * schema's defaults applied
  */
 
 import { DEFAULT_VAULT } from '../default/defaults';
@@ -14,19 +14,19 @@ import type {
   JotTarget,
 } from './types';
 
-/** `[attr].engine`: the authoritative serializer. Defaults to `caml`. */
+/** `[attr].engine`: the authoritative serializer. Defaults to `caml` */
 export function getAttrEngine(config: TrugConfig): AttrEngine {
   return config.attr?.engine === 'yaml' ? 'yaml' : 'caml';
 }
 
-/** How generated CAML attr lines are shaped (from `[attr]`), enum-guarded + defaulted. */
+/** how generated CAML attr lines are shaped (from `[attr]`), enum-guarded + defaulted */
 export interface CamlFormat {
   space: CamlSpace;
   prefix: boolean;
   list: CamlList;
 }
 
-/** `[attr.caml]` (space / prefix / list) → the CAML write shape. */
+/** `[attr.caml]` (space / prefix / list) → the CAML write shape */
 export function getCamlFormat(config: TrugConfig): CamlFormat {
   const caml: NonNullable<TrugConfig['attr']>['caml'] = config.attr?.caml;
   const space: unknown = caml?.space;
@@ -37,13 +37,15 @@ export function getCamlFormat(config: TrugConfig): CamlFormat {
   };
 }
 
-/** `[semtree].root`: the root index filename. Defaults to `i.root`. */
+/** `[semtree].root`: the root index filename. Defaults to `i.root` */
 export function getSemtreeRoot(config: TrugConfig): string {
   return config.semtree?.root || 'i.root';
 }
 
-/** `[<section>].<key>` as a pattern list. A value that is not a list, or a list holding a
- *  non-string, throws an Error naming the key and the type it got. */
+/**
+ * `[<section>].<key>` as a pattern list. A value that is not a list, or a list holding a
+ * non-string, throws an Error naming the key and the type it got
+ */
 function asPatterns(
   section: 'vault' | 'semtree',
   key: 'include' | 'exclude',
@@ -61,10 +63,12 @@ function asPatterns(
   return v as string[];
 }
 
-/** `[vault].include` / `exclude`: the vault scope filter. A config without an `exclude` key
- *  reads the default list; one that sets the key replaces the whole list. An absent `include`
- *  is empty. A key that is not a list of strings throws, naming the key and the type it got.
- *  Feed the result to inVault / filterInVault / compileVaultScope (see ./vault-scope). */
+/**
+ * `[vault].include` / `exclude`: the vault scope filter. A config without an `exclude` key
+ * reads the default list; one that sets the key replaces the whole list. An absent `include`
+ * is empty. A key that is not a list of strings throws, naming the key and the type it got.
+ * Feed the result to inVault / filterInVault / compileVaultScope (see ./vault-scope)
+ */
 export function getVaultScope(config: TrugConfig): { include: string[]; exclude: string[] } {
   const vault: VaultConfig | undefined = config.vault;
   const include: unknown = vault?.include === undefined ? [] : vault.include;
@@ -75,8 +79,10 @@ export function getVaultScope(config: TrugConfig): { include: string[]; exclude:
   };
 }
 
-/** `[semtree].include` / `exclude`: the tree-scope filter. An absent key is empty. A key that
- *  is not a list of strings throws, naming the key and the type it got. */
+/**
+ * `[semtree].include` / `exclude`: the tree-scope filter. An absent key is empty. A key that
+ * is not a list of strings throws, naming the key and the type it got
+ */
 export function getSemtreeScope(config: TrugConfig): { include: string[]; exclude: string[] } {
   const semtree: SemTreeConfig | undefined = config.semtree;
   const include: unknown = semtree?.include === undefined ? [] : semtree.include;
@@ -87,8 +93,10 @@ export function getSemtreeScope(config: TrugConfig): { include: string[]; exclud
   };
 }
 
-/** `[semtree.roles]`: which doctype NAME plays each tree role: `branch` (index files that seed
- *  the tree) / `leaf` (terminal entries). Defaults: branch 'index', leaf 'entry'. */
+/**
+ * `[semtree.roles]`: which doctype NAME plays each tree role: `branch` (index files that seed
+ * the tree) / `leaf` (terminal entries). Defaults: branch 'index', leaf 'entry'
+ */
 export function getSemtreeRoles(config: TrugConfig): { branch: string; leaf: string } {
   return {
     branch: config.semtree?.roles?.branch || 'index',
@@ -96,7 +104,7 @@ export function getSemtreeRoles(config: TrugConfig): { branch: string; leaf: str
   };
 }
 
-/** `[lint].mkdn_bullet` as the actual bullet CHARACTER ('' when 'none'); defaults to '-'. */
+/** `[lint].mkdn_bullet` as the actual bullet CHARACTER ('' when 'none'); defaults to '-' */
 export function getBulletChar(config: TrugConfig): string {
   switch (config.lint?.mkdn_bullet) {
     case 'asterisk': return '*';
@@ -106,10 +114,10 @@ export function getBulletChar(config: TrugConfig): string {
   }
 }
 
-/** How a jot line is composed (from `[jot]`), defaulted. `bullet` is the EFFECTIVE leading
- *  bullet (the `[lint].mkdn_bullet` char, or '' when disabled / 'none'); consumers compose
- *  `[bullet, prefix, text]` space-joined and append the line to `inbox` (catch-all) or the
- *  resolved target. */
+/**
+ * a jot line's shape from `[jot]`, defaulted; `bullet` is the EFFECTIVE `[lint].mkdn_bullet`
+ * char ('' when off); consumers append `[bullet, prefix, text]` space-joined to `inbox` or a target
+ */
 export interface JotFormat {
   target: JotTarget;
   inbox: string;
@@ -118,7 +126,7 @@ export interface JotFormat {
   pad: boolean;
 }
 
-/** `[jot]` (target / inbox / prefix / bullet / pad) → the jot line shape, defaulted. */
+/** `[jot]` (target / inbox / prefix / bullet / pad) → the jot line shape, defaulted */
 export function getJotFormat(config: TrugConfig): JotFormat {
   const useBullet: boolean = config.jot?.bullet ?? true;
   return {
@@ -130,9 +138,11 @@ export function getJotFormat(config: TrugConfig): JotFormat {
   };
 }
 
-/** `[lint].case_header` → what a header completion INSERTS: the html-id slug, or the
- *  Markdown header text verbatim. `Title Case` preserves the text; any slug case (kebab /
- *  lower / snake) inserts the html id. */
+/**
+ * `[lint].case_header` → what a header completion INSERTS: the html-id slug, or the
+ * Markdown header text verbatim. `Title Case` preserves the text; any slug case (kebab /
+ * lower / snake) inserts the html id
+ */
 export function getHeaderFormat(config: TrugConfig): 'html-id' | 'Markdown Text' {
   return config.lint?.case_header === 'Title Case' ? 'Markdown Text' : 'html-id';
 }
@@ -140,6 +150,7 @@ export function getHeaderFormat(config: TrugConfig): 'html-id' | 'Markdown Text'
 // Generic section-field editors: read/write a `[section].key` on a config object, pruning
 // a key when set to '' so the serialized config stays clean.
 
+/** a config object the section-field editors read and write */
 export type ConfigObj = Record<string, any>;
 
 function ensureSection(config: ConfigObj, section: string): ConfigObj {
@@ -147,14 +158,14 @@ function ensureSection(config: ConfigObj, section: string): ConfigObj {
   return config[section] as ConfigObj;
 }
 
-/** Read a section field as a string ('' when absent); scalars are coerced. */
+/** read a section field as a string ('' when absent); scalars are coerced */
 export function readField(config: ConfigObj, section: string, key: string): string {
   const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
   const v: unknown = s ? s[key] : undefined;
   return v === undefined || v === null ? '' : String(v);
 }
 
-/** Set a section field; an empty value removes the key so the config stays clean. */
+/** set a section field; an empty value removes the key so the config stays clean */
 export function setField(config: ConfigObj, section: string, key: string, value: string): void {
   const s: ConfigObj = ensureSection(config, section);
   if (value === '') delete s[key];
@@ -167,7 +178,7 @@ function ensureSubSection(config: ConfigObj, section: string, sub: string): Conf
   return s[sub] as ConfigObj;
 }
 
-/** Read a nested `[section.sub].key` field as a string ('' when absent); scalars are coerced. */
+/** read a nested `[section.sub].key` field as a string ('' when absent); scalars are coerced */
 export function readSubField(config: ConfigObj, section: string, sub: string, key: string): string {
   const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
   const ss: ConfigObj | undefined = s ? (s[sub] as ConfigObj | undefined) : undefined;
@@ -175,8 +186,10 @@ export function readSubField(config: ConfigObj, section: string, sub: string, ke
   return v === undefined || v === null ? '' : String(v);
 }
 
-/** Set a nested `[section.sub].key`; an empty value removes the key, and an emptied
- *  sub-table is removed too (the section stays for its other keys) so the config stays clean. */
+/**
+ * set a nested `[section.sub].key`; an empty value removes the key, and an emptied
+ * sub-table is removed too (the section stays for its other keys) so the config stays clean
+ */
 export function setSubField(
   config: ConfigObj,
   section: string,
@@ -196,7 +209,7 @@ export function setSubField(
   ensureSubSection(config, section, sub)[key] = value;
 }
 
-/** Read a boolean nested `[section.sub].key`, falling back when absent (real booleans). */
+/** read a boolean nested `[section.sub].key`, falling back when absent (real booleans) */
 export function readSubFieldBool(
   config: ConfigObj,
   section: string,
@@ -210,7 +223,7 @@ export function readSubFieldBool(
   return typeof v === 'boolean' ? v : fallback;
 }
 
-/** Set a boolean nested `[section.sub].key`. */
+/** set a boolean nested `[section.sub].key` */
 export function setSubFieldBool(
   config: ConfigObj,
   section: string,
@@ -221,8 +234,10 @@ export function setSubFieldBool(
   ensureSubSection(config, section, sub)[key] = value;
 }
 
-/** Read a boolean section field, falling back when absent (real booleans; a string
- *  read/set would silently retype them). */
+/**
+ * read a boolean section field, falling back when absent (real booleans; a string
+ * read/set would silently retype them)
+ */
 export function readFieldBool(
   config: ConfigObj,
   section: string,
@@ -234,7 +249,7 @@ export function readFieldBool(
   return typeof v === 'boolean' ? v : fallback;
 }
 
-/** Set a boolean section field. */
+/** set a boolean section field */
 export function setFieldBool(
   config: ConfigObj,
   section: string,
@@ -244,7 +259,7 @@ export function setFieldBool(
   ensureSection(config, section)[key] = value;
 }
 
-/** Read a numeric section field, falling back when absent or non-numeric. */
+/** read a numeric section field, falling back when absent or non-numeric */
 export function readFieldNumber(
   config: ConfigObj,
   section: string,
@@ -256,7 +271,7 @@ export function readFieldNumber(
   return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
 }
 
-/** Set a numeric section field. */
+/** set a numeric section field */
 export function setFieldNumber(
   config: ConfigObj,
   section: string,
@@ -266,15 +281,17 @@ export function setFieldNumber(
   ensureSection(config, section)[key] = value;
 }
 
-/** Read a section field as a string array (non-strings dropped; [] when absent). */
+/** read a section field as a string array (non-strings dropped; [] when absent) */
 export function readFieldList(config: ConfigObj, section: string, key: string): string[] {
   const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
   const v: unknown = s ? s[key] : undefined;
   return Array.isArray(v) ? v.filter((x: unknown): x is string => typeof x === 'string') : [];
 }
 
-/** Set a section field to a string array, dropping blank entries; an empty list removes
- *  the key so the serialized config stays clean. */
+/**
+ * set a section field to a string array, dropping blank entries; an empty list removes
+ * the key so the serialized config stays clean
+ */
 export function setFieldList(
   config: ConfigObj,
   section: string,

@@ -1,4 +1,4 @@
-/** Parse config strings (TOML or YAML) into TrugConfig, fs-free. */
+/** parse config strings (TOML or YAML) into TrugConfig, fs-free */
 
 import toml from '@iarna/toml';
 import * as yaml from 'js-yaml';
@@ -8,7 +8,7 @@ import type { TrugConfig } from './types';
 
 /**
  * Parse a config string directly (for consumers who already have the content).
- * No filesystem dependency; safe for browser/bundled environments.
+ * No filesystem dependency; safe for browser/bundled environments
  * @param content - raw file content
  * @param ext - file extension (e.g. '.toml', '.yaml', '.yml')
  */

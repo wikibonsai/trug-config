@@ -4,7 +4,7 @@ import * as trug from '../../src/index';
 
 interface ScopeCase {
   scope: trug.VaultScope;
-  // the paths of PATHS that stay
+  /** the paths of PATHS that stay */
   expected: string[];
 }
 
@@ -28,7 +28,7 @@ const PATHS: string[] = [
   '.tendr/g.md',
 ];
 
-// every path but `.tendr`, which no scope admits
+/** every path but `.tendr`, which no scope admits */
 const OPEN: string[] = PATHS.slice(0, 9);
 
 describe('contract: every filter agrees on what is in the vault', () => {

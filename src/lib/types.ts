@@ -1,4 +1,4 @@
-/** Config schema types + the enum option lists (the single source the unions derive from). */
+/** config schema types + the enum option lists (the single source the unions derive from) */
 
 // grammar consts are `as const` literals, which type them precisely; the typedef
 // variableDeclaration check is redundant here (kept for params/fields elsewhere).
@@ -7,13 +7,15 @@ import type * as twine from '@wikibonsai/twine-utils';
 
 // vault
 
-/** Index storage mode. */
+/** index storage modes */
 export const INDEX_MODES = ['file', 'cache', 'db'] as const;
+/** one index storage mode from `INDEX_MODES` */
 export type IndexMode = typeof INDEX_MODES[number];
 
-/** Vault identity + scope. `include`/`exclude` filter which files enter processing with
- *  gitignore patterns: `exclude` drops a match, and `include` re-admits a file or folder
- *  `exclude` would drop. A missing `exclude` reads the default list; a set one replaces it. */
+/**
+ * vault identity + scope as gitignore patterns: `exclude` drops a match, `include` re-admits what
+ * `exclude` would drop; a missing `exclude` reads the default list, a set one replaces it
+ */
 export interface VaultConfig {
   name?: string;
   include?: string[];
@@ -23,16 +25,14 @@ export interface VaultConfig {
 
 // jot
 
-/** Where an untargeted jot lands: the `inbox` catch-all file, or today's daily note. */
+/** where an untargeted jot lands: the `inbox` catch-all file, or today's daily note */
 export const JOT_TARGETS = ['inbox', 'daily-note'] as const;
+/** one jot target from `JOT_TARGETS` */
 export type JotTarget = typeof JOT_TARGETS[number];
 
 /**
- * Quick-capture, config `[jot]`. A jot appends one line to a target note; `jot <text>` (or
- * `jot <name> <text>` where `<name>` doesn't resolve) lands in the catch-all chosen by
- * `target`: the `inbox` file, or today's `daily-note`. Each line is composed
- * `<bullet> <prefix> <text>`: `bullet` opts the `[lint].mkdn_bullet` char in/out; `prefix` is
- * a literal marker for findability (e.g. `jot:` or the tag `#jot`).
+ * quick-capture, config `[jot]`: a jot appends one `<bullet> <prefix> <text>` line to a target
+ * note, or to the catch-all `target` picks when no `<name>` resolves (`inbox` or `daily-note`)
  */
 export interface JotConfig {
   target?: JotTarget;  // catch-all destination: 'inbox' (default) | 'daily-note'
@@ -45,17 +45,17 @@ export interface JotConfig {
 // semtree
 
 /**
- * The semtree hierarchy's config: its `root` index file, plus a tree-scope filter
- * (include/exclude, mirroring VaultConfig but for the hierarchy rather than the vault
- * scope). The consumer applies it: picks the root and filters the index files that build
- * the tree. Indentation (how the index list encodes depth) is a linted property in [lint].
+ * the semtree hierarchy's config: its `root` index file and an include/exclude filter over the
+ * index files that build the tree (like VaultConfig's, for the hierarchy); the consumer applies it
  */
 export interface SemTreeConfig {
   root?: string;
   include?: string[];
   exclude?: string[];
-  // `[semtree.roles]`: which doctype plays each tree role: branch (the index files that
-  // seed the tree) and leaf (terminal entries). Values are doctype NAMES; defaults index/entry.
+  /**
+   * `[semtree.roles]`: which doctype plays each tree role: branch (the index files that
+   * seed the tree) and leaf (terminal entries). Values are doctype NAMES; defaults index/entry
+   */
   roles?: { branch?: string; leaf?: string };
 }
 
@@ -64,19 +64,22 @@ export interface SemTreeConfig {
 // The enum option lists are the single source: the union types derive from them and
 // validate.ts checks against them.
 
-/** Which engine (CAML or YAML frontmatter) is authoritative for a vault's attrs. */
+/** which engine (CAML or YAML frontmatter) is authoritative for a vault's attrs */
 export const ENGINES = ['caml', 'yaml'] as const;
+/** one attr engine from `ENGINES` */
 export type AttrEngine = typeof ENGINES[number];
 
-/** CAML whitespace style. */
+/** CAML whitespace style */
 export const CAML_SPACES = ['pretty', 'pad', 'none'] as const;
+/** one CAML whitespace style from `CAML_SPACES` */
 export type CamlSpace = typeof CAML_SPACES[number];
 
-/** CAML list rendering style: markdown bullet list vs inline comma-separated. */
+/** CAML list rendering style: markdown bullet list vs inline comma-separated */
 export const CAML_LISTS = ['mkdn', 'comma'] as const;
+/** one CAML list style from `CAML_LISTS` */
 export type CamlList = typeof CAML_LISTS[number];
 
-/** CAML line style, config `[attr.caml]`: the colon prefix + whitespace + list style. */
+/** CAML line style, config `[attr.caml]`: the colon prefix + whitespace + list style */
 export interface CamlConfig {
   prefix?: boolean;
   space?: CamlSpace;
@@ -84,9 +87,8 @@ export interface CamlConfig {
 }
 
 /**
- * Attribute serialization, config `[attr]`. How a vault's attributes are written:
- * which engine, and (caml-only) the `[attr.caml]` style sub-table, which has no meaning
- * under yaml.
+ * attribute serialization, config `[attr]`: the authoritative engine, and the `[attr.caml]`
+ * style sub-table, which has no meaning under yaml
  */
 export interface AttrConfig {
   engine?: AttrEngine;
@@ -94,9 +96,8 @@ export interface AttrConfig {
 }
 
 /**
- * The parse-relevant slice of config a parser needs: currently just which attr
- * engine is authoritative. The value comes from getAttrEngine(config); absent, parsers
- * default to 'caml'.
+ * the slice of config a parser needs: which attr engine is authoritative, from
+ * getAttrEngine(config); absent, parsers default to 'caml'
  */
 export interface ParseOpts {
   attrEngine?: AttrEngine;  // default: 'caml'
@@ -106,18 +107,19 @@ export interface ParseOpts {
 
 // config's case_* fields reference the one canonical Case union in @wikibonsai/twine-utils.
 
-/** Markdown bullet flavor expected in index files ('none' = bare entries). */
+/** markdown bullet flavor expected in index files ('none' = bare entries) */
 export const MKDN_BULLETS = ['dash', 'asterisk', 'plus', 'none'] as const;
+/** one bullet flavor from `MKDN_BULLETS` */
 export type MkdnBullet = typeof MKDN_BULLETS[number];
 
-/** Indentation whitespace kind for index-file outlines. */
+/** indentation whitespace kind for index-file outlines */
 export const INDENT_KINDS = ['space', 'tab'] as const;
+/** one indent kind from `INDENT_KINDS` */
 export type IndentKind = typeof INDENT_KINDS[number];
 
 /**
- * Lint rules, config `[lint]`. General markdown formatting the linter enforces
- * (and that no single domain lib owns), plus pure quality checks. `case_*` and
- * `indent_*` also apply at write time (wikiref slugs; index-file outlines).
+ * lint rules, config `[lint]`: markdown formatting no single domain lib owns, plus quality checks;
+ * `case_*` and `indent_*` also apply at write time (wikiref slugs, index-file outlines)
  */
 export interface LintConfig {
   case_file?: twine.Case;
@@ -133,6 +135,7 @@ export interface LintConfig {
 
 // root
 
+/** a parsed config: its known sections, plus any other top-level tables */
 export interface TrugConfig {
   vault?: VaultConfig;
   semtree?: SemTreeConfig;

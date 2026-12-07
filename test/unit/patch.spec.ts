@@ -7,7 +7,7 @@
  *  - clearing a key (setField '' deletes it) removes just that line;
  *  - nested [section.sub] edits land in the right block;
  *  - a new key appends INSIDE its existing section; a new section appends at EOF;
- *  - changed arrays are replaced; `#` comments (incl `# [TODO]` scratch) always survive.
+ *  - changed arrays are replaced; `#` comments (incl `# [TODO]` scratch) always survive
  */
 import assert from 'node:assert/strict';
 

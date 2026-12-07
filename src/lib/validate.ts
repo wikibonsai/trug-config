@@ -1,4 +1,4 @@
-/** Config validation: enum-guarded checks over [lint]/[attr] + the check() aggregate. */
+/** config validation: enum-guarded checks over [lint]/[attr] + the check() aggregate */
 
 import * as twine from '@wikibonsai/twine-utils';
 
@@ -14,16 +14,19 @@ import {
 } from './types';
 
 
+/** one validation finding: the rule id and its message */
 export interface CheckMessage {
   rule: string;
   message: string;
 }
 
+/** a validation's findings, split into errors and warnings */
 export interface CheckResult {
   errors: CheckMessage[];
   warnings: CheckMessage[];
 }
 
+/** check() options: `skip` names the sub-validators to leave out */
 export interface CheckOpts {
   skip?: string[];
 }
@@ -48,8 +51,8 @@ const VALID_JOT_TARGET: readonly string[] = JOT_TARGETS;
 const VALID_INDEX_MODE: readonly string[] = INDEX_MODES;
 
 /**
- * Validate [lint] + [attr] values are within allowed enums.
- * Only checks fields that are present.
+ * validate [lint] + [attr] values are within allowed enums.
+ * Only checks fields that are present
  */
 export function validateFormatValues(config: TrugConfig): CheckResult {
   const result: CheckResult = empty();
@@ -145,9 +148,7 @@ export function validateFormatValues(config: TrugConfig): CheckResult {
   return result;
 }
 
-/**
- * Runs all sub-validators.
- */
+/** runs every sub-validator `opts.skip` does not name, and merges their findings */
 export function check(config: TrugConfig, opts?: CheckOpts): CheckResult {
   const skip: Set<string> = new Set(opts?.skip ?? []);
   const results: CheckResult[] = [];

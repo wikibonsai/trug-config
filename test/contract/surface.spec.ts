@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import * as trug from '../../src/index';
 
-// each group as listed in the readme
+/** each group as listed in the readme */
 const SURFACE: Record<string, Record<string, string>> = {
   'load': {
     loadConfig: 'function',

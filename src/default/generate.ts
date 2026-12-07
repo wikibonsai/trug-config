@@ -1,8 +1,8 @@
 /**
- * Pre-compile step: parse default/config.toml ONCE, at build time, and emit
+ * pre-compile step: parse default/config.toml ONCE, at build time, and emit
  * defaults.ts as plain typed constants, so runtime code never touches the
  * filesystem for default values. Run via `yarn gen:defaults`;
- * `yarn verify:defaults` regenerates and fails on drift.
+ * `yarn verify:defaults` regenerates and fails on drift
  */
 
 import fs from 'fs';
@@ -11,7 +11,7 @@ import toml from '@iarna/toml';
 
 import type { TrugConfig } from '../lib/types';
 
-/** Serialize a parsed toml value as stylistic-conformant TS source. */
+/** serialize a parsed toml value as stylistic-conformant TS source */
 function tsLiteral(value: unknown, indent: string): string {
   if (typeof value === 'string') {
     return `'${value.replace(/\\/g, '\\\\').replace(/'/g, '\\\'')}'`;
@@ -39,7 +39,7 @@ function tsLiteral(value: unknown, indent: string): string {
   throw new Error(`generate-defaults: unsupported toml value: ${String(value)}`);
 }
 
-/** Escape raw file text for embedding in a TS template literal. */
+/** escape raw file text for embedding in a TS template literal */
 function templateLiteral(text: string): string {
   const escaped: string = text.replace(/\\/g, '\\\\')
                               .replace(/`/g, '\\`')
@@ -47,7 +47,7 @@ function templateLiteral(text: string): string {
   return '`' + escaped + '`';
 }
 
-/** One exported section constant: `DEFAULT_<SECTION>` over `DEFAULT_CONFIG.<section>`. */
+/** one exported section constant: `DEFAULT_<SECTION>` over `DEFAULT_CONFIG.<section>` */
 function sectionConst(name: string, type: string, section: string, present: boolean): string {
   const value: string = present ? `DEFAULT_CONFIG.${section} ?? {}` : '{}';
   return `/** Default \`[${section}]\` section values. */\n`

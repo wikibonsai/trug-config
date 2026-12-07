@@ -1,8 +1,8 @@
 /**
- * The config-value matrix: every enum-valued config field, each canonical option
+ * the config-value matrix: every enum-valued config field, each canonical option
  * accepted and an out-of-set value rejected (by its rule id). The option lists are
  * imported from the schema source (types.ts consts; twine's CASES for case_*), so a
- * value added there is covered here automatically.
+ * value added there is covered here automatically
  */
 import assert from 'node:assert/strict';
 

@@ -16,16 +16,16 @@ interface Reading {
 
 interface ReadCase {
   config: trug.ConfigObj;
-  // what differs from FALLBACK
+  /** what differs from FALLBACK */
   expected: Partial<Reading>;
 }
 
-// the default `[vault].exclude` list: a config that sets no `exclude` key reads it
+/** the default `[vault].exclude` list: a config that sets no `exclude` key reads it */
 const DEFAULT_EXCLUDE: string[] = [
   '**/.*', '**/node_modules', '**/.tendr', 'config.toml', 't.doc.toml', 't.attr.toml',
 ];
 
-// what a config that sets nothing reads as
+/** what a config that sets nothing reads as */
 const FALLBACK: Reading = {
   engine: 'caml',
   caml: { space: 'pretty', prefix: true, list: 'mkdn' },
