@@ -26,7 +26,6 @@ include     = []
 exclude     = [
   '**/.*',
   '**/node_modules',
-  '**/.tendr',
 ]
 
 [lint]
@@ -70,7 +69,6 @@ export const DEFAULT_CONFIG: TrugConfig = {
     exclude: [
       '**/.*',
       '**/node_modules',
-      '**/.tendr',
     ],
   },
   lint: {

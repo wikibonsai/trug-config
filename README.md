@@ -29,7 +29,6 @@ include     = []
 exclude     = [
   '**/.*',
   '**/node_modules',
-  '**/.tendr',
 ]
 
 [lint]

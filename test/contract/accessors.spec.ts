@@ -22,7 +22,7 @@ interface ReadCase {
 
 /** the default `[vault].exclude` list: a config that sets no `exclude` key reads it */
 const DEFAULT_EXCLUDE: string[] = [
-  '**/.*', '**/node_modules', '**/.tendr',
+  '**/.*', '**/node_modules',
 ];
 
 /** what a config that sets nothing reads as */

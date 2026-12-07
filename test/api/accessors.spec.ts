@@ -95,7 +95,7 @@ describe('accessors', () => {
       assert.deepStrictEqual(getVaultScope({}), {
         include: [],
         exclude: [
-          '**/.*', '**/node_modules', '**/.tendr',
+          '**/.*', '**/node_modules',
         ],
       });
     });
