@@ -27,9 +27,6 @@ exclude     = [
   '**/.*',
   '**/node_modules',
   '**/.tendr',
-  'config.toml',
-  't.doc.toml',
-  't.attr.toml',
 ]
 
 [lint]
@@ -74,9 +71,6 @@ export const DEFAULT_CONFIG: TrugConfig = {
       '**/.*',
       '**/node_modules',
       '**/.tendr',
-      'config.toml',
-      't.doc.toml',
-      't.attr.toml',
     ],
   },
   lint: {

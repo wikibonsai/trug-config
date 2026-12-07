@@ -137,7 +137,7 @@ describe('contract: every filter agrees on what is in the vault', () => {
     it('the scope of the default config', testScope({
       scope: trug.getVaultScope(trug.DEFAULT_CONFIG),
       expected: [
-        'a.md', 'drafts/b.md', 'drafts/deep/c.md', 'notes/d.tmp.md', 'note1.md', 'note12.md',
+        'a.md', 'config.toml', 'drafts/b.md', 'drafts/deep/c.md', 'notes/d.tmp.md', 'note1.md', 'note12.md',
       ],
     }));
 

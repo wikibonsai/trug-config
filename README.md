@@ -30,9 +30,6 @@ exclude     = [
   '**/.*',
   '**/node_modules',
   '**/.tendr',
-  'config.toml',
-  't.doc.toml',
-  't.attr.toml',
 ]
 
 [lint]
@@ -195,7 +192,7 @@ import * as trug from '@wikibonsai/trug-config';
 
 const { data: config, errors }: trug.LoadResult = trug.loadConfig('./config.toml');
 // config = {
-//   vault:   { name: 'wikibonsai', include: [], exclude: ['config.toml', ...] },
+//   vault:   { name: 'wikibonsai', include: [], exclude: ['**/.*', ...] },
 //   semtree: { root: 'i.root', roles: { branch: 'index', leaf: 'entry' } },
 //   attr:    { engine: 'caml', caml: { prefix: true, space: 'pretty', list: 'mkdn' } },
 //   lint:    { case_file: 'kebab-case', indent_size: 2, mkdn_bullet: 'dash', ... },

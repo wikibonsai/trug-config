@@ -121,7 +121,7 @@ describe('contract: what the package exports', () => {
         name: 'wikibonsai',
         include: [],
         exclude: [
-          '**/.*', '**/node_modules', '**/.tendr', 'config.toml', 't.doc.toml', 't.attr.toml',
+          '**/.*', '**/node_modules', '**/.tendr',
         ],
       },
       semtree: { root: 'i.root', roles: { branch: 'index', leaf: 'entry' } },

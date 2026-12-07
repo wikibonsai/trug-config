@@ -73,11 +73,11 @@ describe('inVault', () => {
       ],
     }));
 
-    it('the default exclude list drops the root config files only', testAlwaysOut({
+    it('the default exclude list keeps the config files', testAlwaysOut({
       scope: DEFAULT,
       root: '/vault',
-      kept: ['/vault/docs/config.toml', '/vault/docs/t.doc.toml'],
-      dropped: ['/vault/config.toml', '/vault/t.doc.toml', '/vault/t.attr.toml'],
+      kept: ['/vault/config.toml', '/vault/t.doc.toml', '/vault/t.attr.toml', '/vault/docs/config.toml'],
+      dropped: [],
     }));
 
     it('judges segments below the root only', testAlwaysOut({
