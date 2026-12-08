@@ -29,12 +29,12 @@ prefix      = true           # true | false                                     
 space       = "pretty"       # "pretty" | "pad" | "none"                                 : caml whitespace
 list        = "mkdn"         # "mkdn" | "comma"                                          : caml list rendering
 
-[semtree]
+[knowtree]
 root        = "i.root"
 # include     = []           # only these index files (empty = all)
 # exclude     = []           # index files to exclude e.g. [ 'i.draft', 'i.archive' ]
 
-[semtree.roles]
+[knowtree.roles]
 branch      = "index"        # should match a doctype (see almanac-types)
 leaf        = "entry"        # should match a doctype (see almanac-types)
 

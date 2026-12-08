@@ -30,10 +30,10 @@ const FIXTURE = `#
   indent_size = 2              # integer value
   # [TODO] strict = true       # warnings become errors
 
-[semtree]
+[knowtree]
   root = "i.root"
 
-[semtree.roles]
+[knowtree.roles]
   branch = "index"
   leaf   = "entry"
 `;
@@ -89,21 +89,21 @@ describe('patchConfigString (toml, comment-preserving)', () => {
   }));
 
   it('nested [section.sub] edit lands in the right block', testLineEdit({
-    mutate: (c) => { c.semtree.roles.branch = 'folder'; },
+    mutate: (c) => { c.knowtree.roles.branch = 'folder'; },
     has: ['branch = "folder"', 'leaf   = "entry"'],
     lacks: [],
   }));
 
   it('a new key appends inside its existing section', () => {
     const out: string = edit(FIXTURE, (c) => {
-      c.semtree.root = 'i.root';
-      c.semtree.scope = 'all';
+      c.knowtree.root = 'i.root';
+      c.knowtree.scope = 'all';
     });
-    // appended under [semtree], BEFORE the [semtree.roles] header (still a valid [semtree] key)
-    const semtreeIdx: number = out.indexOf('[semtree]');
-    const rolesIdx: number = out.indexOf('[semtree.roles]');
+    // appended under [knowtree], BEFORE the [knowtree.roles] header (still a valid [knowtree] key)
+    const knowtreeIdx: number = out.indexOf('[knowtree]');
+    const rolesIdx: number = out.indexOf('[knowtree.roles]');
     const scopeIdx: number = out.indexOf('scope = "all"');
-    assert.ok(scopeIdx > semtreeIdx && scopeIdx < rolesIdx, out);
+    assert.ok(scopeIdx > knowtreeIdx && scopeIdx < rolesIdx, out);
   });
 
   it('a brand-new section appends at EOF with its keys', () => {
@@ -136,7 +136,7 @@ describe('patchConfigString (toml, comment-preserving)', () => {
     const reparsed: Record<string, any> = loadConfigFromString(out, '.toml') as Record<string, any>;
     assert.equal(reparsed.lint.case_file, 'snake_case');
     assert.deepEqual(reparsed.vault.exclude, ['x.md']);
-    assert.equal(reparsed.semtree.roles.branch, 'index');
+    assert.equal(reparsed.knowtree.roles.branch, 'index');
   });
 
   it('NO DATA LOSS: every comment / header / untouched key survives a multi-edit save', () => {
@@ -144,14 +144,14 @@ describe('patchConfigString (toml, comment-preserving)', () => {
       c.lint.case_file = 'snake_case';   // scalar change
       c.lint.indent_size = 4;            // number change
       c.vault.exclude = ['drafts/**'];   // array change
-      c.semtree.roles.leaf = 'note';     // nested change
+      c.knowtree.roles.leaf = 'note';    // nested change
       c.jot = { inbox: '_inbox' };       // brand-new section
     });
     // EVERY comment line from the original is still present
     for (const cm of FIXTURE.split('\n').filter((l) => l.trim().startsWith('#'))) {
       assert.ok(out.includes(cm.trim()), `lost comment: ${cm}`);
     }
-    for (const h of ['[vault]', '[lint]', '[semtree]', '[semtree.roles]']) {
+    for (const h of ['[vault]', '[lint]', '[knowtree]', '[knowtree.roles]']) {
       assert.ok(out.includes(h), `lost header: ${h}`);
     }
     // untouched keys (incl. the sibling of an edited nested key) survive verbatim
@@ -163,11 +163,11 @@ describe('patchConfigString (toml, comment-preserving)', () => {
     assert.equal(re.lint.case_file, 'snake_case');
     assert.equal(re.lint.indent_size, 4);
     assert.deepEqual(re.vault.exclude, ['drafts/**']);
-    assert.equal(re.semtree.roles.leaf, 'note');
+    assert.equal(re.knowtree.roles.leaf, 'note');
     assert.equal(re.jot.inbox, '_inbox');
-    assert.equal(re.vault.title, 'wikibonsai');     // untouched
-    assert.equal(re.semtree.root, 'i.root');        // untouched
-    assert.equal(re.semtree.roles.branch, 'index'); // untouched
+    assert.equal(re.vault.title, 'wikibonsai');      // untouched
+    assert.equal(re.knowtree.root, 'i.root');        // untouched
+    assert.equal(re.knowtree.roles.branch, 'index'); // untouched
   });
 
 });

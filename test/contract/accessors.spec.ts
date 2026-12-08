@@ -6,7 +6,7 @@ interface Reading {
   engine: trug.AttrEngine;
   caml: trug.CamlFormat;
   root: string;
-  semtreeScope: trug.VaultScope;
+  knowtreeScope: trug.VaultScope;
   vaultScope: trug.VaultScope;
   roles: { branch: string; leaf: string };
   bullet: string;
@@ -30,7 +30,7 @@ const FALLBACK: Reading = {
   engine: 'caml',
   caml: { space: 'pretty', prefix: true, list: 'mkdn' },
   root: 'i.root',
-  semtreeScope: { include: [], exclude: [] },
+  knowtreeScope: { include: [], exclude: [] },
   vaultScope: { include: [], exclude: DEFAULT_EXCLUDE },
   roles: { branch: 'index', leaf: 'entry' },
   bullet: '-',
@@ -42,10 +42,10 @@ function readAll(config: trug.TrugConfig): Reading {
   return {
     engine: trug.getAttrEngine(config),
     caml: trug.getCamlFormat(config),
-    root: trug.getSemtreeRoot(config),
-    semtreeScope: trug.getSemtreeScope(config),
+    root: trug.getKnowtreeRoot(config),
+    knowtreeScope: trug.getKnowtreeScope(config),
     vaultScope: trug.getVaultScope(config),
-    roles: trug.getSemtreeRoles(config),
+    roles: trug.getKnowtreeRoles(config),
     bullet: trug.getBulletChar(config),
     jot: trug.getJotFormat(config),
     header: trug.getHeaderFormat(config),
@@ -78,7 +78,7 @@ describe('contract: typed reads over a config', () => {
     it('a config with every read field set', testRead({
       config: {
         vault: { include: ['a.md'], exclude: ['b'] },
-        semtree: { root: 'i.bonsai', include: ['i.a'], exclude: ['i.b'], roles: { branch: 'map', leaf: 'card' } },
+        knowtree: { root: 'i.bonsai', include: ['i.a'], exclude: ['i.b'], roles: { branch: 'map', leaf: 'card' } },
         attr: { engine: 'yaml', caml: { space: 'none', prefix: false, list: 'comma' } },
         lint: { mkdn_bullet: 'asterisk', case_header: 'Title Case' },
         jot: { target: 'daily-note', inbox: 'scratch', prefix: '#jot', bullet: true, pad: false },
@@ -87,7 +87,7 @@ describe('contract: typed reads over a config', () => {
         engine: 'yaml',
         caml: { space: 'none', prefix: false, list: 'comma' },
         root: 'i.bonsai',
-        semtreeScope: { include: ['i.a'], exclude: ['i.b'] },
+        knowtreeScope: { include: ['i.a'], exclude: ['i.b'] },
         vaultScope: { include: ['a.md'], exclude: ['b'] },
         roles: { branch: 'map', leaf: 'card' },
         bullet: '*',
@@ -103,7 +103,7 @@ describe('contract: typed reads over a config', () => {
     it('an empty config reads as the fallbacks', testRead({ config: {}, expected: {} }));
 
     it('empty sections read as the fallbacks', testRead({
-      config: { vault: {}, semtree: { roles: {} }, attr: { caml: {} }, lint: {}, jot: {} },
+      config: { vault: {}, knowtree: { roles: {} }, attr: { caml: {} }, lint: {}, jot: {} },
       expected: {},
     }));
 
@@ -149,14 +149,14 @@ describe('contract: typed reads over a config', () => {
       message: /^Error: \[vault\]\.include must be a list of patterns, got number at index 1$/,
     }));
 
-    it('a semtree scope that is not a list throws, naming the key and the type', testThrows({
-      config: { semtree: { include: 'i.a' } },
-      message: /^Error: \[semtree\]\.include must be a list of patterns, got string$/,
+    it('a knowtree scope that is not a list throws, naming the key and the type', testThrows({
+      config: { knowtree: { include: 'i.a' } },
+      message: /^Error: \[knowtree\]\.include must be a list of patterns, got string$/,
     }));
 
-    it('a semtree scope list holding a non-string throws, naming the item', testThrows({
-      config: { semtree: { exclude: ['i.a', 2] } },
-      message: /^Error: \[semtree\]\.exclude must be a list of patterns, got number at index 1$/,
+    it('a knowtree scope list holding a non-string throws, naming the item', testThrows({
+      config: { knowtree: { exclude: ['i.a', 2] } },
+      message: /^Error: \[knowtree\]\.exclude must be a list of patterns, got number at index 1$/,
     }));
 
   });

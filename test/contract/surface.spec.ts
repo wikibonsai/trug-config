@@ -22,10 +22,10 @@ const SURFACE: Record<string, Record<string, string>> = {
   'accessors': {
     getAttrEngine: 'function',
     getCamlFormat: 'function',
-    getSemtreeRoot: 'function',
-    getSemtreeScope: 'function',
+    getKnowtreeRoot: 'function',
+    getKnowtreeScope: 'function',
     getVaultScope: 'function',
-    getSemtreeRoles: 'function',
+    getKnowtreeRoles: 'function',
     getBulletChar: 'function',
     getJotFormat: 'function',
     getHeaderFormat: 'function',
@@ -69,7 +69,7 @@ const SURFACE: Record<string, Record<string, string>> = {
     DEFAULT_CONFIG_TOML: 'string',
     DEFAULT_CONFIG: 'object',
     DEFAULT_VAULT: 'object',
-    DEFAULT_SEMTREE: 'object',
+    DEFAULT_KNOWTREE: 'object',
     DEFAULT_ATTR: 'object',
     DEFAULT_LINT: 'object',
   },
@@ -124,7 +124,7 @@ describe('contract: what the package exports', () => {
           '**/.*', '**/node_modules',
         ],
       },
-      semtree: { root: 'i.root', roles: { branch: 'index', leaf: 'entry' } },
+      knowtree: { root: 'i.root', roles: { branch: 'index', leaf: 'entry' } },
       attr: { engine: 'caml', caml: { prefix: true, space: 'pretty', list: 'mkdn' } },
       lint: {
         case_file: 'kebab-case',
@@ -137,7 +137,7 @@ describe('contract: what the package exports', () => {
     };
     const sections: trug.TrugConfig = {
       vault: trug.DEFAULT_VAULT,
-      semtree: trug.DEFAULT_SEMTREE,
+      knowtree: trug.DEFAULT_KNOWTREE,
       attr: trug.DEFAULT_ATTR,
       lint: trug.DEFAULT_LINT,
       jot: trug.DEFAULT_CONFIG.jot,

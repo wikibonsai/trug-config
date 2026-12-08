@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {
   getAttrEngine,
   getCamlFormat,
-  getSemtreeRoot,
+  getKnowtreeRoot,
   getVaultScope,
-  getSemtreeScope,
-  getSemtreeRoles,
+  getKnowtreeScope,
+  getKnowtreeRoles,
   getBulletChar,
   getJotFormat,
   getHeaderFormat,
@@ -77,14 +77,14 @@ describe('accessors', () => {
 
   });
 
-  describe('getSemtreeRoot', () => {
+  describe('getKnowtreeRoot', () => {
 
     it('defaults to i.root', () => {
-      assert.strictEqual(getSemtreeRoot({}), 'i.root');
+      assert.strictEqual(getKnowtreeRoot({}), 'i.root');
     });
 
     it('reads the configured root', () => {
-      assert.strictEqual(getSemtreeRoot({ semtree: { root: 'i.bonsai' } }), 'i.bonsai');
+      assert.strictEqual(getKnowtreeRoot({ knowtree: { root: 'i.bonsai' } }), 'i.bonsai');
     });
 
   });
@@ -133,15 +133,15 @@ describe('accessors', () => {
 
   });
 
-  describe('getSemtreeScope', () => {
+  describe('getKnowtreeScope', () => {
 
     it('defaults to empty arrays', () => {
-      assert.deepStrictEqual(getSemtreeScope({}), { include: [], exclude: [] });
+      assert.deepStrictEqual(getKnowtreeScope({}), { include: [], exclude: [] });
     });
 
     it('reads arrays', () => {
-      const config: TrugConfig = { semtree: { include: ['a', 'b'], exclude: ['x'] } };
-      assert.deepStrictEqual(getSemtreeScope(config), { include: ['a', 'b'], exclude: ['x'] });
+      const config: TrugConfig = { knowtree: { include: ['a', 'b'], exclude: ['x'] } };
+      assert.deepStrictEqual(getKnowtreeScope(config), { include: ['a', 'b'], exclude: ['x'] });
     });
 
     interface ThrowCase {
@@ -150,40 +150,40 @@ describe('accessors', () => {
     }
 
     const testThrows = (params: ThrowCase) => (): void => {
-      assert.throws((): VaultScope => getSemtreeScope(params.config), params.message);
+      assert.throws((): VaultScope => getKnowtreeScope(params.config), params.message);
     };
 
     it('a non-list exclude throws, naming the key and the type it got', testThrows({
-      config: { semtree: { exclude: 'i.draft' as any } },
-      message: /^Error: \[semtree\]\.exclude must be a list of patterns, got string$/,
+      config: { knowtree: { exclude: 'i.draft' as any } },
+      message: /^Error: \[knowtree\]\.exclude must be a list of patterns, got string$/,
     }));
 
     it('a non-list include throws, naming the key and the type it got', testThrows({
-      config: { semtree: { include: null as any } },
-      message: /^Error: \[semtree\]\.include must be a list of patterns, got null$/,
+      config: { knowtree: { include: null as any } },
+      message: /^Error: \[knowtree\]\.include must be a list of patterns, got null$/,
     }));
 
     it('a list holding a non-string item throws, naming the item and its type', testThrows({
-      config: { semtree: { include: ['i.a'], exclude: ['i.b', 2 as any] } },
-      message: /^Error: \[semtree\]\.exclude must be a list of patterns, got number at index 1$/,
+      config: { knowtree: { include: ['i.a'], exclude: ['i.b', 2 as any] } },
+      message: /^Error: \[knowtree\]\.exclude must be a list of patterns, got number at index 1$/,
     }));
 
   });
 
-  describe('getSemtreeRoles', () => {
+  describe('getKnowtreeRoles', () => {
 
     it('defaults to index/entry', () => {
-      assert.deepStrictEqual(getSemtreeRoles({}), { branch: 'index', leaf: 'entry' });
+      assert.deepStrictEqual(getKnowtreeRoles({}), { branch: 'index', leaf: 'entry' });
     });
 
     it('reads configured doctype names', () => {
-      const config: TrugConfig = { semtree: { roles: { branch: 'map', leaf: 'card' } } };
-      assert.deepStrictEqual(getSemtreeRoles(config), { branch: 'map', leaf: 'card' });
+      const config: TrugConfig = { knowtree: { roles: { branch: 'map', leaf: 'card' } } };
+      assert.deepStrictEqual(getKnowtreeRoles(config), { branch: 'map', leaf: 'card' });
     });
 
     it('falls back per-role when one side is omitted', () => {
       assert.deepStrictEqual(
-        getSemtreeRoles({ semtree: { roles: { branch: 'map' } } }),
+        getKnowtreeRoles({ knowtree: { roles: { branch: 'map' } } }),
         { branch: 'map', leaf: 'entry' },
       );
     });
@@ -256,7 +256,7 @@ describe('accessors', () => {
 
     it('readField returns the value or empty string, coercing scalars', () => {
       assert.strictEqual(readField({ vault: { title: 'T' } }, 'vault', 'title'), 'T');
-      assert.strictEqual(readField({ semtree: { root: 2 } }, 'semtree', 'root'), '2');
+      assert.strictEqual(readField({ knowtree: { root: 2 } }, 'knowtree', 'root'), '2');
       assert.strictEqual(readField({}, 'vault', 'title'), '');
     });
 
@@ -271,30 +271,30 @@ describe('accessors', () => {
     });
 
     it('readSubField reads a nested [section.sub].key, coercing scalars, else empty string', () => {
-      const named: TrugConfig = { semtree: { roles: { branch: 'map' } } };
-      const numbered: TrugConfig = { semtree: { roles: { branch: 2 as any } } };
-      const empty: TrugConfig = { semtree: { roles: {} } };
-      assert.strictEqual(readSubField(named, 'semtree', 'roles', 'branch'), 'map');
-      assert.strictEqual(readSubField(numbered, 'semtree', 'roles', 'branch'), '2');
-      assert.strictEqual(readSubField(empty, 'semtree', 'roles', 'branch'), '');
-      assert.strictEqual(readSubField({ semtree: {} }, 'semtree', 'roles', 'branch'), '');
-      assert.strictEqual(readSubField({}, 'semtree', 'roles', 'branch'), '');
+      const named: TrugConfig = { knowtree: { roles: { branch: 'map' } } };
+      const numbered: TrugConfig = { knowtree: { roles: { branch: 2 as any } } };
+      const empty: TrugConfig = { knowtree: { roles: {} } };
+      assert.strictEqual(readSubField(named, 'knowtree', 'roles', 'branch'), 'map');
+      assert.strictEqual(readSubField(numbered, 'knowtree', 'roles', 'branch'), '2');
+      assert.strictEqual(readSubField(empty, 'knowtree', 'roles', 'branch'), '');
+      assert.strictEqual(readSubField({ knowtree: {} }, 'knowtree', 'roles', 'branch'), '');
+      assert.strictEqual(readSubField({}, 'knowtree', 'roles', 'branch'), '');
     });
 
     it('setSubField creates the nested section; empty prunes key and emptied sub-table', () => {
       const config: ConfigObj = {};
-      setSubField(config, 'semtree', 'roles', 'branch', 'map');
-      assert.strictEqual(config.semtree.roles.branch, 'map');
+      setSubField(config, 'knowtree', 'roles', 'branch', 'map');
+      assert.strictEqual(config.knowtree.roles.branch, 'map');
       // a sibling key in the same sub-table survives a prune of its neighbor
-      setSubField(config, 'semtree', 'roles', 'leaf', 'card');
-      setSubField(config, 'semtree', 'roles', 'branch', '');
-      assert.strictEqual('branch' in config.semtree.roles, false);
-      assert.strictEqual(config.semtree.roles.leaf, 'card');
-      // emptying the last key prunes the sub-table, but leaves the section (e.g. semtree.root)
-      const config2: ConfigObj = { semtree: { root: 'i.root', roles: { branch: 'index' } } };
-      setSubField(config2, 'semtree', 'roles', 'branch', '');
-      assert.strictEqual('roles' in config2.semtree, false);
-      assert.strictEqual(config2.semtree.root, 'i.root');
+      setSubField(config, 'knowtree', 'roles', 'leaf', 'card');
+      setSubField(config, 'knowtree', 'roles', 'branch', '');
+      assert.strictEqual('branch' in config.knowtree.roles, false);
+      assert.strictEqual(config.knowtree.roles.leaf, 'card');
+      // emptying the last key prunes the sub-table, but leaves the section (e.g. knowtree.root)
+      const config2: ConfigObj = { knowtree: { root: 'i.root', roles: { branch: 'index' } } };
+      setSubField(config2, 'knowtree', 'roles', 'branch', '');
+      assert.strictEqual('roles' in config2.knowtree, false);
+      assert.strictEqual(config2.knowtree.root, 'i.root');
     });
 
     it('readFieldBool / setFieldBool preserve real booleans', () => {

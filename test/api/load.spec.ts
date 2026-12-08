@@ -12,7 +12,7 @@ import {
   DEFAULT_CONFIG_TOML,
   DEFAULT_CONFIG,
   DEFAULT_VAULT,
-  DEFAULT_SEMTREE,
+  DEFAULT_KNOWTREE,
   DEFAULT_ATTR,
   DEFAULT_LINT,
 } from '../../src/index';
@@ -49,7 +49,7 @@ describe('load', () => {
 
     it('DEFAULT_CONFIG loaded from config.toml', () => {
       assert.ok(DEFAULT_CONFIG.vault);
-      assert.ok(DEFAULT_CONFIG.semtree);
+      assert.ok(DEFAULT_CONFIG.knowtree);
       assert.ok(DEFAULT_CONFIG.attr);
       assert.ok(DEFAULT_CONFIG.lint);
     });
@@ -59,8 +59,8 @@ describe('load', () => {
       assert.strictEqual(DEFAULT_VAULT.index, undefined);
     });
 
-    it('DEFAULT_SEMTREE root', () => {
-      assert.strictEqual(DEFAULT_SEMTREE.root, 'i.root');
+    it('DEFAULT_KNOWTREE root', () => {
+      assert.strictEqual(DEFAULT_KNOWTREE.root, 'i.root');
     });
 
     it('DEFAULT_ATTR (serialization; caml style nested)', () => {
@@ -97,15 +97,15 @@ describe('load', () => {
         assert.deepStrictEqual(config.vault?.exclude, ['config.toml']);
       });
 
-      it('parses semtree section (root + tree-scope include/exclude)', () => {
-        const content: string = '[semtree]\n'
+      it('parses knowtree section (root + tree-scope include/exclude)', () => {
+        const content: string = '[knowtree]\n'
                               + "root = 'i.bonsai'\n"
                               + "include = ['i.bonsai']\n"
                               + "exclude = ['i.draft', 'i.archive']\n";
         const config: TrugConfig = loadConfigFromString(content, '.toml');
-        assert.strictEqual(config.semtree?.root, 'i.bonsai');
-        assert.deepStrictEqual(config.semtree?.include, ['i.bonsai']);
-        assert.deepStrictEqual(config.semtree?.exclude, ['i.draft', 'i.archive']);
+        assert.strictEqual(config.knowtree?.root, 'i.bonsai');
+        assert.deepStrictEqual(config.knowtree?.include, ['i.bonsai']);
+        assert.deepStrictEqual(config.knowtree?.exclude, ['i.draft', 'i.archive']);
       });
 
       it('parses attr section (serialization; caml style nests under [attr.caml])', () => {
@@ -143,7 +143,7 @@ describe('load', () => {
         const content: string = '[vault]\n'
                               + 'name = "test-vault"\n'
                               + '\n'
-                              + '[semtree]\n'
+                              + '[knowtree]\n'
                               + 'root = "root-node"\n'
                               + '\n'
                               + '[attr]\n'
@@ -153,7 +153,7 @@ describe('load', () => {
                               + 'indent_size = 2\n';
         const config: TrugConfig = loadConfigFromString(content, '.toml');
         assert.strictEqual(config.vault?.name, 'test-vault');
-        assert.strictEqual(config.semtree?.root, 'root-node');
+        assert.strictEqual(config.knowtree?.root, 'root-node');
         assert.strictEqual(config.attr?.engine, 'caml');
         assert.strictEqual(config.lint?.indent_size, 2);
       });

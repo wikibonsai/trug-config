@@ -31,7 +31,7 @@ interface FileErrorCase {
 
 const CONFIG: trug.TrugConfig = {
   vault: { name: 'my-vault', index: 'file', include: ['drafts/keep.md'], exclude: ['drafts'] },
-  semtree: { root: 'i.bonsai', roles: { branch: 'map', leaf: 'card' } },
+  knowtree: { root: 'i.bonsai', roles: { branch: 'map', leaf: 'card' } },
   attr: { engine: 'yaml', caml: { prefix: false, space: 'pad', list: 'comma' } },
   lint: { case_file: 'snake_case', indent_kind: 'tab', indent_size: 4, strict: true },
   jot: { target: 'daily-note', bullet: false },
@@ -42,9 +42,9 @@ const TOML: string = '[vault]\n'
                    + 'index = "file"\n'
                    + 'include = ["drafts/keep.md"]\n'
                    + 'exclude = ["drafts"]\n'
-                   + '[semtree]\n'
+                   + '[knowtree]\n'
                    + 'root = "i.bonsai"\n'
-                   + '[semtree.roles]\n'
+                   + '[knowtree.roles]\n'
                    + 'branch = "map"\n'
                    + 'leaf = "card"\n'
                    + '[attr]\n'
@@ -67,7 +67,7 @@ const YAML: string = 'vault:\n'
                    + '  index: file\n'
                    + '  include: [drafts/keep.md]\n'
                    + '  exclude: [drafts]\n'
-                   + 'semtree:\n'
+                   + 'knowtree:\n'
                    + '  root: i.bonsai\n'
                    + '  roles:\n'
                    + '    branch: map\n'

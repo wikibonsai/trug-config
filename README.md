@@ -46,10 +46,10 @@ prefix      = true
 space       = "pretty"
 list        = "mkdn"
 
-[semtree]
+[knowtree]
 root        = "i.root"
 
-[semtree.roles]
+[knowtree.roles]
 branch      = "index"
 leaf        = "entry"
 
@@ -75,14 +75,14 @@ Vault identity and scope.
 - **`include`** / **`exclude`**: gitignore patterns deciding which files are in the vault. String arrays. `exclude` drops what it matches; `include` re-admits a matched file or folder, never anything under an excluded folder. A config without `exclude` reads the default list above; one that sets it replaces the whole list. A `.tendr` folder is never in the vault, whatever the lists say. See [Vault Scope](#vault-scope) for the pattern rules.
 - **`index`**: index storage mode. `"file"`, `"cache"`, or `"db"`.
 
-##### **`[semtree]`**
+##### **`[knowtree]`**
 
-The semantic-tree hierarchy.
+The knowledge-tree hierarchy.
 
 - **`root`**: root index filename. String, defaults to `"i.root"`.
 - **`include`** / **`exclude`**: tree-scope filter, deciding which index files participate in the hierarchy. String arrays. The filter is "soft" and applied after the `[vault]` scope: an excluded index file's branch drops out of the tree while its notes stay indexed, linkable, and searchable (they surface as orphans).
 
-##### **`[semtree.roles]`**
+##### **`[knowtree.roles]`**
 
 Which doctype plays each tree role.
 
@@ -105,7 +105,7 @@ CAML line style, nested under its engine's name (meaningless under yaml).
 
 ##### **`[lint]`**
 
-General markdown formatting the linter enforces, plus quality checks. `case_*` and `indent_*` are also consumed at write-time by their owning lib (wikirefs slug resolution; semtree tree-depth parsing).
+General markdown formatting the linter enforces, plus quality checks. `case_*` and `indent_*` are also consumed at write-time by their owning lib (wikirefs slug resolution; knowtree tree-depth parsing).
 
 The `case_*` rules lint text inside wikirefs: `case_file` the filename text of `[[wikilinks]]`, `case_header` the `#header` fragment of `[[ref#header]]`. Both accept the full case set from [twine-utils `applyCase`](https://github.com/wikibonsai/twine-utils#applyCase) (`"UPPER CASE"`, `"Title Case"`, `"Train-Case"`, `"Macro_Case"`, `"lower case"`, `"kebab-case"`, `"snake_case"`, `"camelCase"`, `"PascalCase"`, `"none"`). `"none"` means no vault-wide rule: nothing is linted or re-cased.
 
@@ -192,7 +192,7 @@ import * as trug from '@wikibonsai/trug-config';
 const { data: config, errors }: trug.LoadResult = trug.loadConfig('./config.toml');
 // config = {
 //   vault:   { name: 'wikibonsai', include: [], exclude: ['**/.*', ...] },
-//   semtree: { root: 'i.root', roles: { branch: 'index', leaf: 'entry' } },
+//   knowtree: { root: 'i.root', roles: { branch: 'index', leaf: 'entry' } },
 //   attr:    { engine: 'caml', caml: { prefix: true, space: 'pretty', list: 'mkdn' } },
 //   lint:    { case_file: 'kebab-case', indent_size: 2, mkdn_bullet: 'dash', ... },
 // }
@@ -326,28 +326,28 @@ The CAML write shape from `[attr]`.
 - `config`: the parsed config.
 - returns: `{ space, prefix, list }`, enum-guarded and defaulted (`pretty` / `true` / `mkdn`).
 
-### `getSemtreeRoot()`
+### `getKnowtreeRoot()`
 
 ```ts
-getSemtreeRoot(config: TrugConfig): string
+getKnowtreeRoot(config: TrugConfig): string
 ```
 
-`[semtree].root`, the root index filename.
+`[knowtree].root`, the root index filename.
 
 - `config`: the parsed config.
 - returns: the root filename; defaults to `'i.root'`.
 
-### `getSemtreeScope()`
+### `getKnowtreeScope()`
 
 ```ts
-getSemtreeScope(config: TrugConfig): { include: string[]; exclude: string[] }
+getKnowtreeScope(config: TrugConfig): { include: string[]; exclude: string[] }
 ```
 
-`[semtree].include` / `exclude`, the tree-scope filter.
+`[knowtree].include` / `exclude`, the tree-scope filter.
 
 - `config`: the parsed config.
 - returns: the include/exclude lists. An absent key is empty.
-- throws: an `Error` naming the key and the type it got when `include` or `exclude` is not a list of strings (`[semtree].exclude must be a list of patterns, got string`).
+- throws: an `Error` naming the key and the type it got when `include` or `exclude` is not a list of strings (`[knowtree].exclude must be a list of patterns, got string`).
 
 ### `getVaultScope()`
 
@@ -361,13 +361,13 @@ getVaultScope(config: TrugConfig): { include: string[]; exclude: string[] }
 - returns: the include/exclude lists. A config without an `exclude` key reads the default list; one that sets the key replaces the whole list. An absent `include` is empty.
 - throws: an `Error` naming the key and the type it got when `include` or `exclude` is not a list of strings (`[vault].exclude must be a list of patterns, got string`).
 
-### `getSemtreeRoles()`
+### `getKnowtreeRoles()`
 
 ```ts
-getSemtreeRoles(config: TrugConfig): { branch: string; leaf: string }
+getKnowtreeRoles(config: TrugConfig): { branch: string; leaf: string }
 ```
 
-`[semtree.roles]`: which doctype name plays each tree role. `branch` is the index files that seed the tree; `leaf` is the terminal entries.
+`[knowtree.roles]`: which doctype name plays each tree role. `branch` is the index files that seed the tree; `leaf` is the terminal entries.
 
 - `config`: the parsed config.
 - returns: the role names; defaults are `branch: 'index'`, `leaf: 'entry'`.
@@ -650,7 +650,7 @@ Default values (plain constants, generated from `default/config.toml` at build t
 import * as trug from '@wikibonsai/trug-config';
 
 trug.DEFAULT_VAULT.name;         // 'wikibonsai'
-trug.DEFAULT_SEMTREE.root;       // 'i.root'
+trug.DEFAULT_KNOWTREE.root;      // 'i.root'
 trug.DEFAULT_ATTR.engine;        // 'caml'
 trug.DEFAULT_LINT.indent_size;   // 2
 ```

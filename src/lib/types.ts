@@ -42,18 +42,18 @@ export interface JotConfig {
   pad?: boolean;       // pad a blank line above the jotted line; default true
 }
 
-// semtree
+// knowtree
 
 /**
- * the semtree hierarchy's config: its `root` index file and an include/exclude filter over the
+ * the knowtree hierarchy's config: its `root` index file and an include/exclude filter over the
  * index files that build the tree (like VaultConfig's, for the hierarchy); the consumer applies it
  */
-export interface SemTreeConfig {
+export interface KnowtreeConfig {
   root?: string;
   include?: string[];
   exclude?: string[];
   /**
-   * `[semtree.roles]`: which doctype plays each tree role: branch (the index files that
+   * `[knowtree.roles]`: which doctype plays each tree role: branch (the index files that
    * seed the tree) and leaf (terminal entries). Values are doctype NAMES; defaults index/entry
    */
   roles?: { branch?: string; leaf?: string };
@@ -138,7 +138,7 @@ export interface LintConfig {
 /** a parsed config: its known sections, plus any other top-level tables */
 export interface TrugConfig {
   vault?: VaultConfig;
-  semtree?: SemTreeConfig;
+  knowtree?: KnowtreeConfig;
   attr?: AttrConfig;
   lint?: LintConfig;
   jot?: JotConfig;

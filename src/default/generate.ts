@@ -74,7 +74,7 @@ function main(): void {
     'import type {',
     '  TrugConfig,',
     '  VaultConfig,',
-    '  SemTreeConfig,',
+    '  KnowtreeConfig,',
     '  AttrConfig,',
     '  LintConfig,',
     '} from \'../lib/types\';',
@@ -91,7 +91,7 @@ function main(): void {
     `export const DEFAULT_CONFIG: TrugConfig = ${tsLiteral(parsed, '')};`,
     '',
     sectionConst('DEFAULT_VAULT', 'VaultConfig', 'vault', parsed.vault !== undefined),
-    sectionConst('DEFAULT_SEMTREE', 'SemTreeConfig', 'semtree', parsed.semtree !== undefined),
+    sectionConst('DEFAULT_KNOWTREE', 'KnowtreeConfig', 'knowtree', parsed.knowtree !== undefined),
     sectionConst('DEFAULT_ATTR', 'AttrConfig', 'attr', parsed.attr !== undefined),
     sectionConst('DEFAULT_LINT', 'LintConfig', 'lint', parsed.lint !== undefined),
   ].join('\n');

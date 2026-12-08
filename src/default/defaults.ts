@@ -6,7 +6,7 @@
 import type {
   TrugConfig,
   VaultConfig,
-  SemTreeConfig,
+  KnowtreeConfig,
   AttrConfig,
   LintConfig,
 } from '../lib/types';
@@ -43,12 +43,12 @@ prefix      = true           # true | false                                     
 space       = "pretty"       # "pretty" | "pad" | "none"                                 : caml whitespace
 list        = "mkdn"         # "mkdn" | "comma"                                          : caml list rendering
 
-[semtree]
+[knowtree]
 root        = "i.root"
 # include     = []           # only these index files (empty = all)
 # exclude     = []           # index files to exclude e.g. [ 'i.draft', 'i.archive' ]
 
-[semtree.roles]
+[knowtree.roles]
 branch      = "index"        # should match a doctype (see almanac-types)
 leaf        = "entry"        # should match a doctype (see almanac-types)
 
@@ -86,7 +86,7 @@ export const DEFAULT_CONFIG: TrugConfig = {
       list: 'mkdn',
     },
   },
-  semtree: {
+  knowtree: {
     root: 'i.root',
     roles: {
       branch: 'index',
@@ -105,8 +105,8 @@ export const DEFAULT_CONFIG: TrugConfig = {
 /** Default `[vault]` section values. */
 export const DEFAULT_VAULT: VaultConfig = DEFAULT_CONFIG.vault ?? {};
 
-/** Default `[semtree]` section values. */
-export const DEFAULT_SEMTREE: SemTreeConfig = DEFAULT_CONFIG.semtree ?? {};
+/** Default `[knowtree]` section values. */
+export const DEFAULT_KNOWTREE: KnowtreeConfig = DEFAULT_CONFIG.knowtree ?? {};
 
 /** Default `[attr]` section values. */
 export const DEFAULT_ATTR: AttrConfig = DEFAULT_CONFIG.attr ?? {};

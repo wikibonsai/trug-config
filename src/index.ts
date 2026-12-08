@@ -15,7 +15,7 @@ export {
   DEFAULT_CONFIG_TOML,
   DEFAULT_CONFIG,
   DEFAULT_VAULT,
-  DEFAULT_SEMTREE,
+  DEFAULT_KNOWTREE,
   DEFAULT_ATTR,
   DEFAULT_LINT,
 } from './default/defaults';
@@ -43,10 +43,10 @@ export {
 export {
   getAttrEngine,
   getCamlFormat,
-  getSemtreeRoot,
+  getKnowtreeRoot,
   getVaultScope,
-  getSemtreeScope,
-  getSemtreeRoles,
+  getKnowtreeScope,
+  getKnowtreeRoles,
   getBulletChar,
   getJotFormat,
   getHeaderFormat,
@@ -90,7 +90,7 @@ export type {
 export type {
   TrugConfig,
   VaultConfig,
-  SemTreeConfig,
+  KnowtreeConfig,
   AttrConfig,
   AttrEngine,
   CamlConfig,

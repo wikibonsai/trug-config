@@ -14,7 +14,7 @@ import {
   check,
   getAttrEngine,
   getCamlFormat,
-  getSemtreeRoot,
+  getKnowtreeRoot,
   getVaultScope,
   setField,
   setSubField,
@@ -39,20 +39,20 @@ describe('api: config lifecycle', () => {
     // read: accessors answer the planted values
     assert.strictEqual(getAttrEngine(config), 'caml');
     assert.deepStrictEqual(getCamlFormat(config), { space: 'pretty', prefix: true, list: 'mkdn' });
-    assert.strictEqual(getSemtreeRoot(config), 'i.root');
+    assert.strictEqual(getKnowtreeRoot(config), 'i.root');
   });
 
   it('edit → patch → reload: a settings-ui edit lands in the file and round-trips', () => {
     const original: string = DEFAULT_CONFIG_TOML;
     const config: TrugConfig = loadConfigFromString(original, '.toml');
     // the settings ui edits the OBJECT (string + nested + boolean paths)...
-    setField(config, 'semtree', 'root', 'i.bonsai');
+    setField(config, 'knowtree', 'root', 'i.bonsai');
     setSubField(config, 'attr', 'caml', 'space', 'pad');
     setSubFieldBool(config, 'attr', 'caml', 'prefix', false);
     // ...and patches the FILE (comment-preserving), then the next session reloads it
     const patched: string = patchConfigString(original, config, 'toml');
     const reloaded: TrugConfig = loadConfigFromString(patched, '.toml');
-    assert.strictEqual(getSemtreeRoot(reloaded), 'i.bonsai');
+    assert.strictEqual(getKnowtreeRoot(reloaded), 'i.bonsai');
     assert.deepStrictEqual(getCamlFormat(reloaded), { space: 'pad', prefix: false, list: 'mkdn' });
     assert.strictEqual(readSubField(reloaded, 'attr', 'caml', 'space'), 'pad');
     // the planted comments survive the patch (it edits values, not the template)
@@ -85,11 +85,11 @@ describe('api: config lifecycle', () => {
 
   it('yaml speaks the same api: load, validate, accessors are format-transparent', () => {
     const config: TrugConfig = loadConfigFromString(
-      'attr:\n  engine: yaml\n  caml:\n    space: pad\nsemtree:\n  root: i.bonsai\n', '.yaml');
+      'attr:\n  engine: yaml\n  caml:\n    space: pad\nknowtree:\n  root: i.bonsai\n', '.yaml');
     assert.deepStrictEqual(check(config).errors, []);
     assert.strictEqual(getAttrEngine(config), 'yaml');
     assert.strictEqual(getCamlFormat(config).space, 'pad');
-    assert.strictEqual(getSemtreeRoot(config), 'i.bonsai');
+    assert.strictEqual(getKnowtreeRoot(config), 'i.bonsai');
     // and dumps back out as yaml
     assert.match(dumpConfigToString(config, 'yaml'), /engine: yaml/);
   });

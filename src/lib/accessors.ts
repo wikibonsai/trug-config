@@ -7,7 +7,7 @@ import { DEFAULT_VAULT } from '../default/defaults';
 import type {
   TrugConfig,
   VaultConfig,
-  SemTreeConfig,
+  KnowtreeConfig,
   AttrEngine,
   CamlSpace,
   CamlList,
@@ -37,9 +37,9 @@ export function getCamlFormat(config: TrugConfig): CamlFormat {
   };
 }
 
-/** `[semtree].root`: the root index filename. Defaults to `i.root` */
-export function getSemtreeRoot(config: TrugConfig): string {
-  return config.semtree?.root || 'i.root';
+/** `[knowtree].root`: the root index filename. Defaults to `i.root` */
+export function getKnowtreeRoot(config: TrugConfig): string {
+  return config.knowtree?.root || 'i.root';
 }
 
 /**
@@ -47,7 +47,7 @@ export function getSemtreeRoot(config: TrugConfig): string {
  * non-string, throws an Error naming the key and the type it got
  */
 function asPatterns(
-  section: 'vault' | 'semtree',
+  section: 'vault' | 'knowtree',
   key: 'include' | 'exclude',
   v: unknown,
 ): string[] {
@@ -80,27 +80,27 @@ export function getVaultScope(config: TrugConfig): { include: string[]; exclude:
 }
 
 /**
- * `[semtree].include` / `exclude`: the tree-scope filter. An absent key is empty. A key that
+ * `[knowtree].include` / `exclude`: the tree-scope filter. An absent key is empty. A key that
  * is not a list of strings throws, naming the key and the type it got
  */
-export function getSemtreeScope(config: TrugConfig): { include: string[]; exclude: string[] } {
-  const semtree: SemTreeConfig | undefined = config.semtree;
-  const include: unknown = semtree?.include === undefined ? [] : semtree.include;
-  const exclude: unknown = semtree?.exclude === undefined ? [] : semtree.exclude;
+export function getKnowtreeScope(config: TrugConfig): { include: string[]; exclude: string[] } {
+  const knowtree: KnowtreeConfig | undefined = config.knowtree;
+  const include: unknown = knowtree?.include === undefined ? [] : knowtree.include;
+  const exclude: unknown = knowtree?.exclude === undefined ? [] : knowtree.exclude;
   return {
-    include: asPatterns('semtree', 'include', include),
-    exclude: asPatterns('semtree', 'exclude', exclude),
+    include: asPatterns('knowtree', 'include', include),
+    exclude: asPatterns('knowtree', 'exclude', exclude),
   };
 }
 
 /**
- * `[semtree.roles]`: which doctype NAME plays each tree role: `branch` (index files that seed
+ * `[knowtree.roles]`: which doctype NAME plays each tree role: `branch` (index files that seed
  * the tree) / `leaf` (terminal entries). Defaults: branch 'index', leaf 'entry'
  */
-export function getSemtreeRoles(config: TrugConfig): { branch: string; leaf: string } {
+export function getKnowtreeRoles(config: TrugConfig): { branch: string; leaf: string } {
   return {
-    branch: config.semtree?.roles?.branch || 'index',
-    leaf: config.semtree?.roles?.leaf || 'entry',
+    branch: config.knowtree?.roles?.branch || 'index',
+    leaf: config.knowtree?.roles?.leaf || 'entry',
   };
 }
 
