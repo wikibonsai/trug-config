@@ -522,8 +522,7 @@ describe('contract: an edited config saves back to its file', () => {
       error: /config save refused: the patched toml changes vault\.name$/,
     }));
 
-    // bug: patchConfigString matches yaml by substring, so 'json' is patched and written as toml
-    it.skip('an unsupported format throws, naming it', testPatchRefusal({
+    it('an unsupported format throws, naming it', testPatchRefusal({
       original: '[vault]\n'
               + 'name = "den"\n',
       config: { vault: { name: 'grove' } },
@@ -605,8 +604,7 @@ describe('contract: a config becomes text', () => {
       error: /^Error: Array values can't have mixed types$/,
     }));
 
-    // bug: dumpConfigToString matches yaml by substring, so 'json' is dumped as toml
-    it.skip('an unsupported format throws, naming it', testDumpError({
+    it('an unsupported format throws, naming it', testDumpError({
       config: { vault: { name: 'den' } },
       ext: 'json',
       error: /^Error: unsupported config format "json", expected toml, yaml or yml$/,

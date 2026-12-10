@@ -408,15 +408,15 @@ function assertSaves(patched: string, config: Cfg): void {
  * formatting for everything that didn't change. TOML only; YAML uses the (lossy) dump.
  * `original` is the current on-disk file text; `ext` is 'toml' (default) | 'yaml' | 'yml'
  * (leading dot ok)
- * @throws when the patched TOML would not load back as `config`
+ * @throws when the patched TOML would not load back as `config`, or `ext` is not toml, yaml or yml
  */
 export function patchConfigString(
   original: string,
   config: TrugConfig,
   ext: string = 'toml',
 ): string {
-  const e: string = ext.toLowerCase().replace(/^\./, '');
-  if (e.includes('yaml') || e.includes('yml')) return dumpConfigToString(config, ext);
+  // yaml is dumped whole, and the dump refuses a format it does not know
+  if (ext.toLowerCase().replace(/^\./, '') !== 'toml') return dumpConfigToString(config, ext);
   const patched: string = patchToml(original, config as Cfg);
   assertSaves(patched, config as Cfg);
   return patched;

@@ -234,6 +234,7 @@ Serialize a config object back to a string: the inverse of [`loadConfigFromStrin
 - `config`: the config object.
 - `ext`: the target format, `'toml'` (default) or `'yaml'` / `'yml'` (a leading dot is fine).
 - returns: the serialized config string.
+- throws: when `ext` names any other format.
 
 ### `patchConfigString()`
 
@@ -247,7 +248,7 @@ Serialize an edited config back to its file text, rewriting only the lines whose
 - `config`: the edited config object.
 - `ext`: `'toml'` (default), `'yaml'`, or `'yml'`; a leading dot is accepted.
 - returns: the patched file text.
-- throws: when the patched TOML would not load back as `config`; the message names the key, or the parse error.
+- throws: when the patched TOML would not load back as `config`; the message names the key, or the parse error. Also when `ext` names a format other than toml, yaml or yml.
 
 ### `check()`
 
