@@ -473,8 +473,7 @@ describe('contract: an edited config saves back to its file', () => {
               + 'name = "den"\n',
     }));
 
-    // bug: an emptied array of tables writes no line, so the save refuses it as a change to bed
-    it.skip('an emptied array of tables saves as an empty list', testPatchLoads({
+    it('an emptied array of tables saves as an empty list', testPatchLoads({
       original: '[[bed]]\n'
               + 'name = "a"\n',
       edit: (config: trug.ConfigObj): void => { config.bed = []; },

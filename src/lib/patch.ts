@@ -340,7 +340,11 @@ function patchToml(original: string, config: Cfg): string {
       const p: string[] = [...path, k];
       if (v === undefined || v === null || isTable(v) || owned.has(pathKey(p))) continue;
       const len: number | undefined = aotLen.get(pathKey(p));
-      if (len === undefined || !Array.isArray(v)) { place(path, raw, k, v); continue; }
+      // an emptied array of tables has no entry to head a block, so it is written as `k = []`
+      if (len === undefined || !Array.isArray(v) || v.length === 0) {
+        place(path, raw, k, v);
+        continue;
+      }
       v.forEach((entry: unknown, n: number): void => {
         if (!isTable(entry)) return; // not an entry toml can write: the guard refuses it
         const at: string[] = [...p, String(n)];
