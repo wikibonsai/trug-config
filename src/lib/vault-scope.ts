@@ -1,5 +1,5 @@
 /**
- * vault scope: which files enter processing. `[vault].include` / `exclude` hold gitignore
+ * vault scope: which files enter processing. `[vault].include` / `exclude` are gitignore
  * patterns over paths RELATIVE to the vault root (the pattern rules are in the README):
  *   - a file is in the vault by default;
  *   - every pattern starts at the vault root: `drafts` and `*.log` match root entries only,

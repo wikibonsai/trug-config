@@ -99,7 +99,7 @@ describe('contract: registry text becomes starter entries', () => {
       },
     }));
 
-    it('a bed list holding a string has no entries and a malformed error', testRegistry({
+    it('a bed list containing a string has no entries and a malformed error', testRegistry({
       content: 'bed = ["minima"]\n',
       expected: {
         data: [],

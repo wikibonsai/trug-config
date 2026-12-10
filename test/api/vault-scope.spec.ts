@@ -258,7 +258,7 @@ describe('inVault', () => {
 
   it('include alone does not drop the files it does not name', testScope({
     scope: { include: ['pinned.md'], exclude: [] },
-    kept: ['pinned.md', 'other.md'],   // default-in still holds
+    kept: ['pinned.md', 'other.md'],   // default-in still applies
     dropped: [],
   }));
 
@@ -311,7 +311,7 @@ describe('filterInVault', () => {
     assert.deepEqual(Object.keys(filterInVault(files, ROOT, DEFAULT)), ['/vault/a.md']);
   });
 
-  // FILES filtered by scope: `expected` holds the surviving entries, keys and values unchanged
+  // FILES filtered by scope: `expected` has the surviving entries, keys and values unchanged
   interface FilterCase {
     root: string;
     scope: VaultScope;

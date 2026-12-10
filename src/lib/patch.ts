@@ -51,7 +51,7 @@ function skipBlank(src: string, i: number): number {
   }
 }
 
-/** the end of the line holding `i`, before its line break */
+/** the end of the line containing `i`, before its line break */
 function lineEnd(src: string, i: number): number {
   const nl: number = src.indexOf('\n', i);
   if (nl === -1) return src.length;
@@ -173,7 +173,7 @@ function isTable(v: unknown): v is Cfg {
   return v !== null && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Date);
 }
 
-/** an undefined value, or a table holding only those: toml has no text for it */
+/** an undefined value, or a table containing only those: toml has no text for it */
 function isAbsent(v: unknown): boolean {
   return v === undefined || (isTable(v) && Object.values(v).every(isAbsent));
 }
@@ -295,7 +295,7 @@ function patchToml(original: string, config: Cfg): string {
   // rewrite each changed value in place; drop cleared keys and removed array-of-tables entries
   const kept: Block[] = [];
   for (const b of blocks) {
-    // a table inside an array-of-tables entry goes when the config no longer holds it
+    // a table inside an array-of-tables entry goes when the config no longer contains it
     if (inEntry(b.path) && !isTable(getPath(config, b.path))) continue;
     const items: Stmt[] = [];
     for (const s of b.items) {

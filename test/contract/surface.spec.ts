@@ -89,7 +89,7 @@ describe('contract: what the package exports', () => {
       assert.deepStrictEqual(actual, expected);
     });
 
-    it('the option lists and default paths hold the readme values', () => {
+    it('the option lists and default paths match the readme values', () => {
       assert.deepStrictEqual({
         engines: trug.ENGINES,
         camlSpaces: trug.CAML_SPACES,

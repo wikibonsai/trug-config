@@ -180,12 +180,12 @@ describe('contract: typed reads over a config', () => {
       message: /^Error: \[vault\]\.exclude must be a list of patterns, got null$/,
     }));
 
-    it('a vault include list holding a non-string throws, naming the item', testThrows({
+    it('a vault include list containing a non-string throws, naming the item', testThrows({
       config: { vault: { include: ['a.md', 2] } },
       message: /^Error: \[vault\]\.include must be a list of patterns, got number at index 1$/,
     }));
 
-    it('a vault exclude list holding a non-string throws, naming the item', testThrows({
+    it('a vault exclude list containing a non-string throws, naming the item', testThrows({
       config: { vault: { exclude: ['drafts', true] } },
       message: /^Error: \[vault\]\.exclude must be a list of patterns, got boolean at index 1$/,
     }));
@@ -200,12 +200,12 @@ describe('contract: typed reads over a config', () => {
       message: /^Error: \[knowtree\]\.exclude must be a list of patterns, got string$/,
     }));
 
-    it('a knowtree include list holding a non-string throws, naming the item', testThrows({
+    it('a knowtree include list containing a non-string throws, naming the item', testThrows({
       config: { knowtree: { include: ['i.a', 2] } },
       message: /^Error: \[knowtree\]\.include must be a list of patterns, got number at index 1$/,
     }));
 
-    it('a knowtree exclude list holding a non-string throws, naming the item', testThrows({
+    it('a knowtree exclude list containing a non-string throws, naming the item', testThrows({
       config: { knowtree: { exclude: ['i.a', 2] } },
       message: /^Error: \[knowtree\]\.exclude must be a list of patterns, got number at index 1$/,
     }));

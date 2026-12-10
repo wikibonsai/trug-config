@@ -61,7 +61,7 @@ bullet      = true
 pad         = true
 ```
 
-The config holds what every tool must agree on to read and write a vault's files the same way: vault scope, tree scope, attr serialization, and lint. Doctypes and attrtypes are declared in their own files (`t.doc.toml` / `t.attr.toml`).
+The config contains what every tool must agree on to read and write a vault's files the same way: vault scope, tree scope, attr serialization, and lint. Doctypes and attrtypes are declared in their own files (`t.doc.toml` / `t.attr.toml`).
 
 #### Sections
 
@@ -135,7 +135,7 @@ Quick capture. A jot appends one line to a target note, composed as `<bullet> <p
 %% wb:role green = reads state
 %% wb:role blue = stateless compute
 flowchart TB
-    schema["<b>schema</b><br/>what a config holds<br/>owns: the types, the option lists, the defaults<hr/><i>src/lib/types.ts, src/lib/defaults.ts, src/default/defaults.ts</i>"]
+    schema["<b>schema</b><br/>what a config contains<br/>owns: the types, the option lists, the defaults<hr/><i>src/lib/types.ts, src/lib/defaults.ts, src/default/defaults.ts</i>"]
 
     subgraph work[" "]
         load["<b>load</b><br/>text to config<br/>owns: nothing<hr/><i>src/lib/load.ts</i>"]
@@ -184,7 +184,7 @@ Load a config file from the given path. Requires Node.js fs at call time (the re
 
 - `uri`: the config file path (`.toml`, `.yaml`, `.yml`); defaults to `DEFAULT_CONFIG_PATH`.
 - returns: `{ data, errors }`. `data` is the parsed `TrugConfig`. A missing file is `{}` with no errors. A file that is present but unreadable is `{}` with an error naming it.
-- throws: when the file reads but does not parse, holds yaml whose top level is not a mapping, or has an extension other than `.toml`, `.yaml` or `.yml` (in any case).
+- throws: when the file reads but does not parse, has yaml whose top level is not a mapping, or has an extension other than `.toml`, `.yaml` or `.yml` (in any case).
 
 ```typescript
 import * as trug from '@wikibonsai/trug-config';
@@ -641,8 +641,8 @@ Schema enum option lists (the single source; the union types derive from them, `
 
 Default paths (fs-free, root entry):
 
-- `CONFIG_FILE`: `'config.toml'`; as a load target it means whichever config the vault holds.
-- `CONFIG_FILES`: the config files a vault may hold, in resolution order: `config.toml`, `config.yaml`, `config.yml`, each with its `format` and `ext`.
+- `CONFIG_FILE`: `'config.toml'`; as a load target it means whichever config the vault has.
+- `CONFIG_FILES`: the config files a vault may contain, in resolution order: `config.toml`, `config.yaml`, `config.yml`, each with its `format` and `ext`.
 - `DEFAULT_CONFIG_PATH`: `'./config.toml'`, where `loadConfig()` looks when no uri is given.
 
 Default values (plain constants, generated from `default/config.toml` at build time; `yarn verify:defaults` gates drift). `DEFAULT_CONFIG_TOML` is the raw COMMENTED template text (option lists + explanations preserved) for planting a fresh user config; `DEFAULT_CONFIG` is the parsed whole and the per-section constants are its sections; a spec pins that template and values can never skew:
