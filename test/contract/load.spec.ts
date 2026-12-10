@@ -175,23 +175,20 @@ describe('contract: config text becomes a config', () => {
       error: /\(\d+:\d+\)/,
     }));
 
-    // bug: yaml whose top level is a string comes back as the config ('vault') instead of throwing
-    it.skip('yaml whose top level is a string throws, naming the type', testTextError({
+    it('yaml whose top level is a string throws, naming the type', testTextError({
       content: 'vault\n',
       ext: '.yaml',
       error: /^Error: a yaml config must be a mapping at the top level, got string$/,
     }));
 
-    // bug: yaml whose top level is a list comes back as the config (an array) instead of throwing
-    it.skip('yaml whose top level is a list throws, naming the type', testTextError({
+    it('yaml whose top level is a list throws, naming the type', testTextError({
       content: '- vault\n'
              + '- lint\n',
       ext: '.yml',
       error: /^Error: a yaml config must be a mapping at the top level, got list$/,
     }));
 
-    // bug: yaml whose top level is a date comes back as the config (a Date) instead of throwing
-    it.skip('yaml whose top level is a date throws, naming the type', testTextError({
+    it('yaml whose top level is a date throws, naming the type', testTextError({
       content: '2024-01-01\n',
       ext: '.yaml',
       error: /^Error: a yaml config must be a mapping at the top level, got date$/,
@@ -321,8 +318,7 @@ describe('contract: a config file becomes a config', () => {
       error: /\(\d+:\d+\)/,
     }));
 
-    // bug: a yaml file whose top level is a string loads as the config instead of throwing
-    it.skip('a yaml file whose top level is not a mapping throws', testFileError({
+    it('a yaml file whose top level is not a mapping throws', testFileError({
       file: 'config.yaml',
       content: 'vault\n',
       error: /^Error: a yaml config must be a mapping at the top level, got string$/,
