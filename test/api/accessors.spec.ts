@@ -126,7 +126,7 @@ describe('accessors', () => {
       message: /^Error: \[vault\]\.include must be a list of patterns, got object$/,
     }));
 
-    it('a list containing a non-string item throws, naming the item and its type', testThrows({
+    it('a list holding a non-string item throws, naming the item and its type', testThrows({
       config: { vault: { include: ['keep.md'], exclude: ['drafts', 2 as any] } },
       message: /^Error: \[vault\]\.exclude must be a list of patterns, got number at index 1$/,
     }));
@@ -163,7 +163,7 @@ describe('accessors', () => {
       message: /^Error: \[knowtree\]\.include must be a list of patterns, got null$/,
     }));
 
-    it('a list containing a non-string item throws, naming the item and its type', testThrows({
+    it('a list holding a non-string item throws, naming the item and its type', testThrows({
       config: { knowtree: { include: ['i.a'], exclude: ['i.b', 2 as any] } },
       message: /^Error: \[knowtree\]\.exclude must be a list of patterns, got number at index 1$/,
     }));

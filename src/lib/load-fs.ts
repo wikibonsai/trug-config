@@ -14,7 +14,7 @@ export interface LoadResult {
  * Load a config file from the given path (or default).
  * Supports TOML (.toml) and YAML (.yaml, .yml).
  * A missing file is an empty config with no errors. A file that is present but unreadable
- * returns `errors` naming it. A file that does not parse, has yaml whose top level is not a
+ * returns `errors` naming it. A file that does not parse, holds yaml whose top level is not a
  * mapping, or has an extension other than .toml, .yaml or .yml (in any case), throws.
  *
  * Requires Node.js fs; not available in browser environments.

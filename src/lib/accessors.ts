@@ -43,7 +43,7 @@ export function getKnowtreeRoot(config: TrugConfig): string {
 }
 
 /**
- * `[<section>].<key>` as a pattern list. A value that is not a list, or a list with a
+ * `[<section>].<key>` as a pattern list. A value that is not a list, or a list holding a
  * non-string, throws an Error naming the key and the type it got
  */
 function asPatterns(
