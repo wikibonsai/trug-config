@@ -141,16 +141,14 @@ describe('contract: config text becomes a config', () => {
       expected: { vault: { name: 'v' }, mine: { key: [1, 2] } },
     }));
 
-    // bug: the extension is matched exactly, so '.TOML' parses as an empty config
-    it.skip('an upper case extension parses as its format', testText({
+    it('an upper case extension parses as its format', testText({
       content: '[vault]\n'
              + 'name = "v"\n',
       ext: '.TOML',
       expected: { vault: { name: 'v' } },
     }));
 
-    // bug: the extension is matched exactly, so 'toml' with no dot parses as an empty config
-    it.skip('an extension with no leading dot parses as its format', testText({
+    it('an extension with no leading dot parses as its format', testText({
       content: '[vault]\n'
              + 'name = "v"\n',
       ext: 'toml',
@@ -194,8 +192,7 @@ describe('contract: config text becomes a config', () => {
       error: /^Error: a yaml config must be a mapping at the top level, got date$/,
     }));
 
-    // bug: an unknown extension ('.json') parses as an empty config instead of throwing
-    it.skip('an extension other than .toml, .yaml or .yml throws, naming it', testTextError({
+    it('an extension other than .toml, .yaml or .yml throws, naming it', testTextError({
       content: '[vault]\n'
              + 'name = "v"\n',
       ext: '.json',
@@ -282,8 +279,7 @@ describe('contract: a config file becomes a config', () => {
       expected: {},
     }));
 
-    // bug: the extension is matched exactly, so config.YAML loads as an empty config
-    it.skip('a file with an upper case extension loads as its format', testFile({
+    it('a file with an upper case extension loads as its format', testFile({
       file: 'config.YAML',
       content: 'vault:\n'
              + '  name: v\n',
@@ -324,16 +320,14 @@ describe('contract: a config file becomes a config', () => {
       error: /^Error: a yaml config must be a mapping at the top level, got string$/,
     }));
 
-    // bug: a file with an unknown extension, config.json, loads as an empty config
-    it.skip('a file with an extension other than .toml, .yaml or .yml throws', testFileError({
+    it('a file with an extension other than .toml, .yaml or .yml throws', testFileError({
       file: 'config.json',
       content: '[vault]\n'
              + 'name = "v"\n',
       error: /unsupported config extension "\.json"/,
     }));
 
-    // bug: a file with no extension loads as an empty config instead of throwing
-    it.skip('a file with no extension throws, naming the empty extension', testFileError({
+    it('a file with no extension throws, naming the empty extension', testFileError({
       file: 'config',
       content: '[vault]\n'
              + 'name = "v"\n',

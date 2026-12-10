@@ -9,20 +9,22 @@ import type { TrugConfig } from './types';
 /**
  * Parse a config string directly (for consumers who already have the content).
  * No filesystem dependency; safe for browser/bundled environments. Malformed content throws,
- * as does yaml whose top level is not a mapping
+ * as does yaml whose top level is not a mapping, or an extension other than .toml, .yaml or .yml
  * @param content - raw file content
- * @param ext - file extension (e.g. '.toml', '.yaml', '.yml')
+ * @param ext - file extension (e.g. '.toml', '.yaml', '.yml'), any case, leading dot optional
  */
 export function loadConfigFromString(content: string, ext: string): TrugConfig {
   return parseConfigString(content, ext);
 }
 
 function parseConfigString(content: string, ext: string): TrugConfig {
-  if (ext === '.toml') {
+  // an extension in any case, with or without its leading dot, as dump takes it
+  const format: string = ext.toLowerCase().replace(/^\./, '');
+  if (format === 'toml') {
     const data: any = toml.parse(content);
-    if (data !== undefined && data !== null) { return data as TrugConfig; }
+    return data as TrugConfig;
   }
-  if (ext === '.yaml' || ext === '.yml') {
+  if (format === 'yaml' || format === 'yml') {
     const data: unknown = yaml.load(content);
     if (data === undefined || data === null) { return {}; }
     if (typeof data !== 'object' || Array.isArray(data) || data instanceof Date) {
@@ -33,5 +35,5 @@ function parseConfigString(content: string, ext: string): TrugConfig {
     }
     return data as TrugConfig;
   }
-  return {};
+  throw new Error(`unsupported config extension "${ext}", expected .toml, .yaml or .yml`);
 }

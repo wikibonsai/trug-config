@@ -207,9 +207,11 @@ describe('load', () => {
 
     describe('unsupported extension', () => {
 
-      it('returns empty object', () => {
-        const config: TrugConfig = loadConfigFromString('some content', '.json');
-        assert.deepStrictEqual(config, {});
+      it('throws, naming the extension', () => {
+        assert.throws(
+          () => loadConfigFromString('some content', '.json'),
+          { message: 'unsupported config extension ".json", expected .toml, .yaml or .yml' },
+        );
       });
 
     });

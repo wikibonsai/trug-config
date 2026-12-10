@@ -184,7 +184,7 @@ Load a config file from the given path. Requires Node.js fs at call time (the re
 
 - `uri`: the config file path (`.toml`, `.yaml`, `.yml`); defaults to `DEFAULT_CONFIG_PATH`.
 - returns: `{ data, errors }`. `data` is the parsed `TrugConfig`. A missing file is `{}` with no errors. A file that is present but unreadable is `{}` with an error naming it.
-- throws: when the file reads but does not parse, or holds yaml whose top level is not a mapping.
+- throws: when the file reads but does not parse, holds yaml whose top level is not a mapping, or has an extension other than `.toml`, `.yaml` or `.yml` (in any case).
 
 ```typescript
 import * as trug from '@wikibonsai/trug-config';
@@ -207,8 +207,8 @@ loadConfigFromString(content: string, ext: string): TrugConfig
 Parse a config string directly (fs-free; safe in browser/bundled contexts).
 
 - `content`: the raw config text.
-- `ext`: the file extension (`.toml`, `.yaml`, `.yml`) selecting the parser.
-- returns: the parsed `TrugConfig`. Malformed content throws; a parse error is not an empty config. Yaml whose top level is not a mapping throws too.
+- `ext`: the file extension (`.toml`, `.yaml`, `.yml`, in any case, the leading dot optional) selecting the parser.
+- returns: the parsed `TrugConfig`. Malformed content throws; a parse error is not an empty config. Yaml whose top level is not a mapping throws too, and so does an `ext` other than `.toml`, `.yaml` or `.yml`.
 
 ```typescript
 import * as trug from '@wikibonsai/trug-config';
