@@ -16,13 +16,32 @@ interface PatchErrorCase {
 interface PatchRefusalCase {
   original: string;
   config: trug.ConfigObj;
+  ext?: string;
   error: RegExp;
+}
+
+interface PatchConfigCase {
+  original: string;
+  config: trug.TrugConfig;
+  ext: string | undefined;
+  expected: string;
+}
+
+interface PatchLoadsCase {
+  original: string;
+  edit: (config: trug.ConfigObj) => void;
 }
 
 interface DumpCase {
   config: trug.TrugConfig;
   ext: string | undefined;
   expected: string;
+}
+
+interface DumpErrorCase {
+  config: trug.TrugConfig;
+  ext: string | undefined;
+  error: RegExp;
 }
 
 interface RoundTripCase {
@@ -57,10 +76,27 @@ describe('contract: an edited config saves back to its file', () => {
   };
 
   const testPatchRefusal = (params: PatchRefusalCase) => (): void => {
-    assert.throws(() => trug.patchConfigString(params.original, params.config), params.error);
+    assert.throws(
+      () => trug.patchConfigString(params.original, params.config, params.ext),
+      params.error,
+    );
   };
 
-  describe('success', () => {
+  // a config given whole, not edited from the original
+  const testPatchConfig = (params: PatchConfigCase) => (): void => {
+    const actual: string = trug.patchConfigString(params.original, params.config, params.ext);
+    assert.strictEqual(actual, params.expected);
+  };
+
+  // the saved text loads back as the edited config
+  const testPatchLoads = (params: PatchLoadsCase) => (): void => {
+    const config: trug.TrugConfig = trug.loadConfigFromString(params.original, '.toml');
+    params.edit(config);
+    const actual: string = trug.patchConfigString(params.original, config);
+    assert.deepStrictEqual(trug.loadConfigFromString(actual, '.toml'), config);
+  };
+
+  describe('happy path', () => {
 
     it('no edit changes no byte', testPatch({
       original: FILE,
@@ -88,8 +124,15 @@ describe('contract: an edited config saves back to its file', () => {
 
     it('a changed list is rewritten in place', testPatch({
       original: FILE,
-      edit: (config: trug.ConfigObj): void => trug.setFieldList(config, 'vault', 'exclude', ['a', 'b']),
-      expected: FILE.replace("[\n  'drafts', # wip\n]", '["a", "b"]'),
+      edit: (config: trug.ConfigObj): void => {
+        trug.setFieldList(config, 'vault', 'exclude', ['a', 'b']);
+      },
+      expected: FILE.replace(
+        '[\n'
+      + "  'drafts', # wip\n"
+      + ']',
+        '["a", "b"]',
+      ),
     }));
 
     it('a removed key drops its line', testPatch({
@@ -101,13 +144,26 @@ describe('contract: an edited config saves back to its file', () => {
     it('a removed list drops every line it spans', testPatch({
       original: FILE,
       edit: (config: trug.ConfigObj): void => trug.setFieldList(config, 'vault', 'exclude', []),
-      expected: FILE.replace("exclude = [\n  'drafts', # wip\n]\n", ''),
+      expected: FILE.replace(
+        'exclude = [\n'
+      + "  'drafts', # wip\n"
+      + ']\n',
+        '',
+      ),
     }));
 
     it('a new key joins its section', testPatch({
       original: FILE,
       edit: (config: trug.ConfigObj): void => trug.setField(config, 'vault', 'index', 'db'),
-      expected: FILE.replace(']\n\n[lint]', ']\nindex = "db"\n\n[lint]'),
+      expected: FILE.replace(
+        ']\n'
+      + '\n'
+      + '[lint]',
+        ']\n'
+      + 'index = "db"\n'
+      + '\n'
+      + '[lint]',
+      ),
     }));
 
     it('a new section goes at the end', testPatch({
@@ -118,101 +174,151 @@ describe('contract: an edited config saves back to its file', () => {
 
     it('a new nested section goes at the end', testPatch({
       original: FILE,
-      edit: (config: trug.ConfigObj): void => trug.setSubFieldBool(config, 'attr', 'caml', 'prefix', false),
+      edit: (config: trug.ConfigObj): void => {
+        trug.setSubFieldBool(config, 'attr', 'caml', 'prefix', false);
+      },
       expected: `${FILE}\n[attr.caml]\n  prefix = false\n`,
     }));
 
     it('a string changed to a number keeps the new type', testPatch({
-      original: '[lint]\nindent_size = "2"\n',
+      original: '[lint]\n'
+              + 'indent_size = "2"\n',
       edit: (config: trug.ConfigObj): void => trug.setFieldNumber(config, 'lint', 'indent_size', 2),
-      expected: '[lint]\nindent_size = 2\n',
+      expected: '[lint]\n'
+              + 'indent_size = 2\n',
     }));
 
     it('a string changed to a boolean keeps the new type', testPatch({
-      original: '[jot]\npad = "true"\n',
+      original: '[jot]\n'
+              + 'pad = "true"\n',
       edit: (config: trug.ConfigObj): void => trug.setFieldBool(config, 'jot', 'pad', true),
-      expected: '[jot]\npad = true\n',
+      expected: '[jot]\n'
+              + 'pad = true\n',
     }));
 
     it('a changed dotted key rewrites its line', testPatch({
-      original: '[attr]\ncaml.prefix = true # p\n',
-      edit: (config: trug.ConfigObj): void => trug.setSubFieldBool(config, 'attr', 'caml', 'prefix', false),
-      expected: '[attr]\ncaml.prefix = false # p\n',
+      original: '[attr]\n'
+              + 'caml.prefix = true # p\n',
+      edit: (config: trug.ConfigObj): void => {
+        trug.setSubFieldBool(config, 'attr', 'caml', 'prefix', false);
+      },
+      expected: '[attr]\n'
+              + 'caml.prefix = false # p\n',
     }));
 
     it('a new key in a dotted table joins it as a dotted key', testPatch({
-      original: '[attr]\ncaml.prefix = true\n',
-      edit: (config: trug.ConfigObj): void => trug.setSubField(config, 'attr', 'caml', 'space', 'pad'),
-      expected: '[attr]\ncaml.prefix = true\ncaml.space = "pad"\n',
+      original: '[attr]\n'
+              + 'caml.prefix = true\n',
+      edit: (config: trug.ConfigObj): void => {
+        trug.setSubField(config, 'attr', 'caml', 'space', 'pad');
+      },
+      expected: '[attr]\n'
+              + 'caml.prefix = true\n'
+              + 'caml.space = "pad"\n',
     }));
 
     it('a changed key in an inline table rewrites the table', testPatch({
-      original: '[attr]\ncaml = { prefix = true } # p\n',
-      edit: (config: trug.ConfigObj): void => trug.setSubFieldBool(config, 'attr', 'caml', 'prefix', false),
-      expected: '[attr]\ncaml = { prefix = false } # p\n',
+      original: '[attr]\n'
+              + 'caml = { prefix = true } # p\n',
+      edit: (config: trug.ConfigObj): void => {
+        trug.setSubFieldBool(config, 'attr', 'caml', 'prefix', false);
+      },
+      expected: '[attr]\n'
+              + 'caml = { prefix = false } # p\n',
     }));
 
     it('a new key with a space is quoted', testPatch({
-      original: '[vault]\nname = "den"\n',
+      original: '[vault]\n'
+              + 'name = "den"\n',
       edit: (config: trug.ConfigObj): void => trug.setField(config, 'vault', 'my key', 'x'),
-      expected: '[vault]\nname = "den"\n"my key" = "x"\n',
+      expected: '[vault]\n'
+              + 'name = "den"\n'
+              + '"my key" = "x"\n',
     }));
 
     it('a new section with a space is quoted', testPatch({
-      original: '[vault]\nname = "den"\n',
+      original: '[vault]\n'
+              + 'name = "den"\n',
       edit: (config: trug.ConfigObj): void => trug.setField(config, 'my sec', 'a', 'x'),
-      expected: '[vault]\nname = "den"\n\n["my sec"]\n  a = "x"\n',
+      expected: '[vault]\n'
+              + 'name = "den"\n'
+              + '\n'
+              + '["my sec"]\n'
+              + '  a = "x"\n',
     }));
 
     it('a changed entry in an array of tables rewrites its line', testPatch({
-      original: '[[bed]]\nname = "a"\n\n[[bed]]\nname = "b"\n',
+      original: '[[bed]]\n'
+              + 'name = "a"\n'
+              + '\n'
+              + '[[bed]]\n'
+              + 'name = "b"\n',
       edit: (config: trug.ConfigObj): void => { config.bed[1].name = 'c'; },
-      expected: '[[bed]]\nname = "a"\n\n[[bed]]\nname = "c"\n',
+      expected: '[[bed]]\n'
+              + 'name = "a"\n'
+              + '\n'
+              + '[[bed]]\n'
+              + 'name = "c"\n',
     }));
 
     it('a new entry in an array of tables goes at the end', testPatch({
-      original: '[[bed]]\nname = "a"\n',
+      original: '[[bed]]\n'
+              + 'name = "a"\n',
       edit: (config: trug.ConfigObj): void => { config.bed.push({ name: 'b' }); },
-      expected: '[[bed]]\nname = "a"\n\n[[bed]]\n  name = "b"\n',
+      expected: '[[bed]]\n'
+              + 'name = "a"\n'
+              + '\n'
+              + '[[bed]]\n'
+              + '  name = "b"\n',
     }));
 
     it('a removed entry in an array of tables drops its block', testPatch({
-      original: '[[bed]]\nname = "a"\n\n[[bed]]\nname = "b"\n',
+      original: '[[bed]]\n'
+              + 'name = "a"\n'
+              + '\n'
+              + '[[bed]]\n'
+              + 'name = "b"\n',
       edit: (config: trug.ConfigObj): void => { config.bed.pop(); },
-      expected: '[[bed]]\nname = "a"\n\n',
+      expected: '[[bed]]\n'
+              + 'name = "a"\n'
+              + '\n',
     }));
 
     it('a removed entry in an array of tables takes its subtables', testPatch({
-      original: '[[bed]]\nname = "a"\n[bed.sub]\nk = 1\n\n[[bed]]\nname = "b"\n',
+      original: '[[bed]]\n'
+              + 'name = "a"\n'
+              + '[bed.sub]\n'
+              + 'k = 1\n'
+              + '\n'
+              + '[[bed]]\n'
+              + 'name = "b"\n',
       edit: (config: trug.ConfigObj): void => { config.bed.shift(); },
-      expected: '[[bed]]\nname = "b"\n',
+      expected: '[[bed]]\n'
+              + 'name = "b"\n',
     }));
 
     it('a new key in an array of tables entry joins its block', testPatch({
-      original: '[[bed]]\nname = "a"\n\n[[bed]]\nname = "b"\n',
+      original: '[[bed]]\n'
+              + 'name = "a"\n'
+              + '\n'
+              + '[[bed]]\n'
+              + 'name = "b"\n',
       edit: (config: trug.ConfigObj): void => { config.bed[0].path = 'p'; },
-      expected: '[[bed]]\nname = "a"\npath = "p"\n\n[[bed]]\nname = "b"\n',
+      expected: '[[bed]]\n'
+              + 'name = "a"\n'
+              + 'path = "p"\n'
+              + '\n'
+              + '[[bed]]\n'
+              + 'name = "b"\n',
     }));
 
-  });
-
-  describe('error', () => {
-
-    it('a malformed original throws, naming the row', testPatchError({
-      original: '[vault]\nname = \n',
-      error: /row 2/,
-    }));
-
-    it('text that would not parse is refused', testPatchRefusal({
-      original: '[vault]\nexclude = ["a"]\n',
-      config: { vault: { exclude: ['a', 1] } },
-      error: /config save refused: the patched toml does not parse: .*row 2/,
-    }));
-
-    it('a null value is refused, naming the key', testPatchRefusal({
-      original: '[vault]\nname = "den"\n',
-      config: { vault: { name: null } },
-      error: /config save refused: the patched toml changes vault\.name$/,
+    it('a new subtable in an array of tables entry joins its block as a dotted key', testPatch({
+      original: '[[bed]]\n'
+              + 'name = "a"\n',
+      edit: (config: trug.ConfigObj): void => { config.bed[0].sub = { k: 1 }; },
+      expected: '[[bed]]\n'
+              + 'name = "a"\n'
+              + 'sub.k = 1\n',
     }));
 
   });
@@ -222,109 +328,208 @@ describe('contract: an edited config saves back to its file', () => {
     it('windows line endings are kept', testPatch({
       original: FILE.replace(/\n/g, '\r\n'),
       edit: (config: trug.ConfigObj): void => trug.setField(config, 'vault', 'index', 'db'),
-      expected: FILE.replace(']\n\n[lint]', ']\nindex = "db"\n\n[lint]').replace(/\n/g, '\r\n'),
+      expected: FILE.replace(
+        ']\n'
+      + '\n'
+      + '[lint]',
+        ']\n'
+      + 'index = "db"\n'
+      + '\n'
+      + '[lint]',
+      ).replace(/\n/g, '\r\n'),
     }));
 
     it('a file with no final newline gains none', testPatch({
-      original: '[vault]\nname = "den"',
+      original: '[vault]\n'
+              + 'name = "den"',
       edit: (config: trug.ConfigObj): void => trug.setField(config, 'vault', 'name', 'grove'),
-      expected: '[vault]\nname = "grove"',
+      expected: '[vault]\n'
+              + 'name = "grove"',
     }));
 
     it('a comment mark inside a value is not a comment', testPatch({
-      original: '[jot]\nprefix = "#jot" # tag\n',
+      original: '[jot]\n'
+              + 'prefix = "#jot" # tag\n',
       edit: (config: trug.ConfigObj): void => trug.setField(config, 'jot', 'prefix', '#note'),
-      expected: '[jot]\nprefix = "#note" # tag\n',
+      expected: '[jot]\n'
+              + 'prefix = "#note" # tag\n',
     }));
 
     it('quotes and backslashes in a new value are escaped', testPatch({
-      original: '[jot]\nprefix = "jot:"\n',
+      original: '[jot]\n'
+              + 'prefix = "jot:"\n',
       edit: (config: trug.ConfigObj): void => trug.setField(config, 'jot', 'prefix', 'a "b" \\c'),
-      expected: '[jot]\nprefix = "a \\"b\\" \\\\c"\n',
+      expected: '[jot]\n'
+              + 'prefix = "a \\"b\\" \\\\c"\n',
     }));
 
     it('a bracket inside a quoted string in a list is not the list end', testPatch({
-      original: '[vault]\nexclude = ["q\\"]", "b"] # wip\n',
+      original: '[vault]\n'
+              + 'exclude = ["q\\"]", "b"] # wip\n',
       edit: (config: trug.ConfigObj): void => trug.setFieldList(config, 'vault', 'exclude', ['a']),
-      expected: '[vault]\nexclude = ["a"] # wip\n',
+      expected: '[vault]\n'
+              + 'exclude = ["a"] # wip\n',
     }));
 
     it('a quoted key survives an edit to another key', testPatch({
-      original: '[vault]\n"my key" = 1\nname = "den"\n',
+      original: '[vault]\n'
+              + '"my key" = 1\n'
+              + 'name = "den"\n',
       edit: (config: trug.ConfigObj): void => trug.setField(config, 'vault', 'name', 'grove'),
-      expected: '[vault]\n"my key" = 1\nname = "grove"\n',
+      expected: '[vault]\n'
+              + '"my key" = 1\n'
+              + 'name = "grove"\n',
     }));
 
     it('a quoted section header survives a save with no edit', testPatch({
-      original: '["my sec"]\na = 1\n',
+      original: '["my sec"]\n'
+              + 'a = 1\n',
       edit: () => {},
-      expected: '["my sec"]\na = 1\n',
+      expected: '["my sec"]\n'
+              + 'a = 1\n',
     }));
 
     it('a dotted key survives a save with no edit', testPatch({
-      original: '[a]\ncaml.space = "pad" # s\n',
+      original: '[a]\n'
+              + 'caml.space = "pad" # s\n',
       edit: () => {},
-      expected: '[a]\ncaml.space = "pad" # s\n',
+      expected: '[a]\n'
+              + 'caml.space = "pad" # s\n',
     }));
 
     it('an inline table survives a save with no edit', testPatch({
-      original: '[attr]\ncaml = { space = "pad" } # s\n',
+      original: '[attr]\n'
+              + 'caml = { space = "pad" } # s\n',
       edit: () => {},
-      expected: '[attr]\ncaml = { space = "pad" } # s\n',
+      expected: '[attr]\n'
+              + 'caml = { space = "pad" } # s\n',
     }));
 
     it('an array of tables survives a save with no edit', testPatch({
-      original: '[[bed]]\nname = "a"\n\n[[bed]]\nname = "b"\n',
+      original: '[[bed]]\n'
+              + 'name = "a"\n'
+              + '\n'
+              + '[[bed]]\n'
+              + 'name = "b"\n',
       edit: () => {},
-      expected: '[[bed]]\nname = "a"\n\n[[bed]]\nname = "b"\n',
+      expected: '[[bed]]\n'
+              + 'name = "a"\n'
+              + '\n'
+              + '[[bed]]\n'
+              + 'name = "b"\n',
     }));
 
     it('dates survive an edit to another key', testPatch({
-      original: '[a]\nd = 2024-01-01\nt = 1979-05-27T07:32:00Z\nn = 1\n',
+      original: '[a]\n'
+              + 'd = 2024-01-01\n'
+              + 't = 1979-05-27T07:32:00Z\n'
+              + 'n = 1\n',
       edit: (config: trug.ConfigObj): void => trug.setFieldNumber(config, 'a', 'n', 2),
-      expected: '[a]\nd = 2024-01-01\nt = 1979-05-27T07:32:00Z\nn = 2\n',
+      expected: '[a]\n'
+              + 'd = 2024-01-01\n'
+              + 't = 1979-05-27T07:32:00Z\n'
+              + 'n = 2\n',
     }));
 
     it('a multi-line string survives an edit to another key', testPatch({
-      original: '[a]\ns = """\nx # y\n[b]\n"""\nn = 1\n',
+      original: '[a]\n'
+              + 's = """\n'
+              + 'x # y\n'
+              + '[b]\n'
+              + '"""\n'
+              + 'n = 1\n',
       edit: (config: trug.ConfigObj): void => trug.setFieldNumber(config, 'a', 'n', 2),
-      expected: '[a]\ns = """\nx # y\n[b]\n"""\nn = 2\n',
+      expected: '[a]\n'
+              + 's = """\n'
+              + 'x # y\n'
+              + '[b]\n'
+              + '"""\n'
+              + 'n = 2\n',
     }));
 
-    it('an undefined value writes nothing', () => {
-      const original: string = '[vault]\nname = "den"\n';
-      const actual: string = trug.patchConfigString(original, { vault: { name: 'den', index: undefined } });
-      assert.strictEqual(actual, original);
-    });
+    it('an undefined value writes nothing', testPatchConfig({
+      original: '[vault]\n'
+              + 'name = "den"\n',
+      config: { vault: { name: 'den', index: undefined } },
+      ext: undefined,
+      expected: '[vault]\n'
+              + 'name = "den"\n',
+    }));
 
-    it('an emptied section keeps its header', () => {
-      const actual: string = trug.patchConfigString('[jot]\npad = true\n', {});
-      assert.strictEqual(actual, '[jot]\n');
-    });
+    it('an emptied section keeps its header', testPatchConfig({
+      original: '[jot]\n'
+              + 'pad = true\n',
+      config: {},
+      ext: undefined,
+      expected: '[jot]\n',
+    }));
 
-    it('a new empty section writes nothing', () => {
-      const original: string = '[vault]\nname = "den"\n';
-      const actual: string = trug.patchConfigString(original, { vault: { name: 'den' }, jot: {} });
-      assert.strictEqual(actual, original);
-    });
+    it('a new empty section writes nothing', testPatchConfig({
+      original: '[vault]\n'
+              + 'name = "den"\n',
+      config: { vault: { name: 'den' }, jot: {} },
+      ext: undefined,
+      expected: '[vault]\n'
+              + 'name = "den"\n',
+    }));
 
-    it('yaml is dumped whole', () => {
-      const actual: string = trug.patchConfigString(
-        'vault:\n  name: den # the name\n',
-        { vault: { name: 'grove' } },
-        'yaml',
-      );
-      assert.strictEqual(actual, 'vault:\n  name: grove\n');
-    });
+    // bug: an emptied array of tables writes no line, so the save refuses it as a change to bed
+    it.skip('an emptied array of tables saves as an empty list', testPatchLoads({
+      original: '[[bed]]\n'
+              + 'name = "a"\n',
+      edit: (config: trug.ConfigObj): void => { config.bed = []; },
+    }));
 
-    it('an extension may lead with a dot', () => {
-      const actual: string = trug.patchConfigString(
-        '[vault]\nname = "den" # the name\n',
-        { vault: { name: 'grove' } },
-        '.toml',
-      );
-      assert.strictEqual(actual, '[vault]\nname = "grove" # the name\n');
-    });
+    it('yaml is dumped whole, dropping its comments', testPatchConfig({
+      original: 'vault:\n'
+              + '  name: den # the name\n',
+      config: { vault: { name: 'grove' } },
+      ext: 'yaml',
+      expected: 'vault:\n'
+              + '  name: grove\n',
+    }));
+
+    it('an extension may lead with a dot', testPatchConfig({
+      original: '[vault]\n'
+              + 'name = "den" # the name\n',
+      config: { vault: { name: 'grove' } },
+      ext: '.toml',
+      expected: '[vault]\n'
+              + 'name = "grove" # the name\n',
+    }));
+
+  });
+
+  describe('error', () => {
+
+    it('a malformed original throws, naming the row', testPatchError({
+      original: '[vault]\n'
+              + 'name = \n',
+      error: /row 2/,
+    }));
+
+    it('text that would not parse is refused', testPatchRefusal({
+      original: '[vault]\n'
+              + 'exclude = ["a"]\n',
+      config: { vault: { exclude: ['a', 1] } },
+      error: /config save refused: the patched toml does not parse: .*row 2/,
+    }));
+
+    it('a null value is refused, naming the key', testPatchRefusal({
+      original: '[vault]\n'
+              + 'name = "den"\n',
+      config: { vault: { name: null } },
+      error: /config save refused: the patched toml changes vault\.name$/,
+    }));
+
+    // bug: patchConfigString matches yaml by substring, so 'json' is patched and written as toml
+    it.skip('an unsupported format throws, naming it', testPatchRefusal({
+      original: '[vault]\n'
+              + 'name = "den"\n',
+      config: { vault: { name: 'grove' } },
+      ext: 'json',
+      error: /^Error: unsupported config format "json", expected toml, yaml or yml$/,
+    }));
 
   });
 
@@ -336,30 +541,37 @@ describe('contract: a config becomes text', () => {
     assert.strictEqual(trug.dumpConfigToString(params.config, params.ext), params.expected);
   };
 
+  const testDumpError = (params: DumpErrorCase) => (): void => {
+    assert.throws(() => trug.dumpConfigToString(params.config, params.ext), params.error);
+  };
+
   const testRoundTrip = (params: RoundTripCase) => (): void => {
     const content: string = trug.dumpConfigToString(trug.DEFAULT_CONFIG, params.ext);
     const actual: trug.TrugConfig = trug.loadConfigFromString(content, params.loadExt);
     assert.deepStrictEqual(actual, trug.DEFAULT_CONFIG);
   };
 
-  describe('success', () => {
+  describe('happy path', () => {
 
-    it('toml is the default format', testDump({
+    it('toml when no format is given', testDump({
       config: { vault: { name: 'den' } },
       ext: undefined,
-      expected: '[vault]\nname = "den"\n',
+      expected: '[vault]\n'
+              + 'name = "den"\n',
     }));
 
-    it('yaml when asked', testDump({
+    it('yaml when the format is yaml', testDump({
       config: { vault: { name: 'den' } },
       ext: 'yaml',
-      expected: 'vault:\n  name: den\n',
+      expected: 'vault:\n'
+              + '  name: den\n',
     }));
 
-    it('yml when asked', testDump({
+    it('yaml when the format is yml', testDump({
       config: { vault: { name: 'den' } },
       ext: 'yml',
-      expected: 'vault:\n  name: den\n',
+      expected: 'vault:\n'
+              + '  name: den\n',
     }));
 
     it('the default config loads back from toml', testRoundTrip({ ext: 'toml', loadExt: '.toml' }));
@@ -373,7 +585,31 @@ describe('contract: a config becomes text', () => {
     it('an extension may lead with a dot', testDump({
       config: { vault: { name: 'den' } },
       ext: '.yml',
-      expected: 'vault:\n  name: den\n',
+      expected: 'vault:\n'
+              + '  name: den\n',
+    }));
+
+    it('an empty config is empty toml', testDump({
+      config: {},
+      ext: undefined,
+      expected: '',
+    }));
+
+  });
+
+  describe('error', () => {
+
+    it('toml refuses a list that mixes strings and numbers', testDumpError({
+      config: { mine: { key: ['a', 1] } },
+      ext: 'toml',
+      error: /^Error: Array values can't have mixed types$/,
+    }));
+
+    // bug: dumpConfigToString matches yaml by substring, so 'json' is dumped as toml
+    it.skip('an unsupported format throws, naming it', testDumpError({
+      config: { vault: { name: 'den' } },
+      ext: 'json',
+      error: /^Error: unsupported config format "json", expected toml, yaml or yml$/,
     }));
 
   });

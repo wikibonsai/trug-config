@@ -20,6 +20,11 @@ interface ReadCase {
   expected: Partial<Reading>;
 }
 
+interface ThrowCase {
+  config: trug.ConfigObj;
+  message: RegExp;
+}
+
 /** the default `[vault].exclude` list: a config that sets no `exclude` key reads it */
 const DEFAULT_EXCLUDE: string[] = [
   '**/.*', '**/node_modules',
@@ -58,9 +63,13 @@ describe('contract: typed reads over a config', () => {
     assert.deepStrictEqual(readAll(params.config), { ...FALLBACK, ...params.expected });
   };
 
-  describe('success', () => {
+  const testThrows = (params: ThrowCase) => (): void => {
+    assert.throws((): Reading => readAll(params.config), params.message);
+  };
 
-    it('the default config', testRead({
+  describe('happy path', () => {
+
+    it('the default config reads as the fallbacks, with its own jot prefix', testRead({
       config: trug.DEFAULT_CONFIG,
       expected: {
         vaultScope: { include: [], exclude: DEFAULT_EXCLUDE },
@@ -75,10 +84,15 @@ describe('contract: typed reads over a config', () => {
       },
     }));
 
-    it('a config with every read field set', testRead({
+    it('a config with every read field set reads each one', testRead({
       config: {
         vault: { include: ['a.md'], exclude: ['b'] },
-        knowtree: { root: 'i.bonsai', include: ['i.a'], exclude: ['i.b'], roles: { branch: 'map', leaf: 'card' } },
+        knowtree: {
+          root: 'i.bonsai',
+          include: ['i.a'],
+          exclude: ['i.b'],
+          roles: { branch: 'map', leaf: 'card' },
+        },
         attr: { engine: 'yaml', caml: { space: 'none', prefix: false, list: 'comma' } },
         lint: { mkdn_bullet: 'asterisk', case_header: 'Title Case' },
         jot: { target: 'daily-note', inbox: 'scratch', prefix: '#jot', bullet: true, pad: false },
@@ -107,6 +121,23 @@ describe('contract: typed reads over a config', () => {
       expected: {},
     }));
 
+    it('sections left empty in yaml, so null, read as the fallbacks', testRead({
+      config: trug.loadConfigFromString(
+        'vault:\n'
+      + 'knowtree:\n'
+      + 'attr:\n'
+      + 'lint:\n'
+      + 'jot:\n',
+        '.yaml',
+      ),
+      expected: {},
+    }));
+
+    it('empty text for the root, the roles and the jot inbox reads as the fallbacks', testRead({
+      config: { knowtree: { root: '', roles: { branch: '', leaf: '' } }, jot: { inbox: '' } },
+      expected: {},
+    }));
+
     it('values outside the allowed ones read as the fallbacks', testRead({
       config: {
         attr: { engine: 'json', caml: { space: 'loose', list: 'bullets' } },
@@ -128,33 +159,53 @@ describe('contract: typed reads over a config', () => {
 
   });
 
-  describe('failure', () => {
+  describe('error', () => {
 
-    interface ThrowCase {
-      config: trug.ConfigObj;
-      message: RegExp;
-    }
+    it('a vault include that is not a list throws, naming the key and the type', testThrows({
+      config: { vault: { include: 'a.md' } },
+      message: /^Error: \[vault\]\.include must be a list of patterns, got string$/,
+    }));
 
-    const testThrows = (params: ThrowCase) => (): void => {
-      assert.throws((): Reading => readAll(params.config), params.message);
-    };
-
-    it('a vault scope that is not a list throws, naming the key and the type', testThrows({
+    it('a vault exclude that is not a list throws, naming the key and the type', testThrows({
       config: { vault: { exclude: 'drafts' } },
       message: /^Error: \[vault\]\.exclude must be a list of patterns, got string$/,
     }));
 
-    it('a vault scope list holding a non-string throws, naming the item', testThrows({
+    it('a vault exclude left empty in yaml, so null, throws, naming null', testThrows({
+      config: trug.loadConfigFromString(
+        'vault:\n'
+      + '  exclude:\n',
+        '.yaml',
+      ),
+      message: /^Error: \[vault\]\.exclude must be a list of patterns, got null$/,
+    }));
+
+    it('a vault include list holding a non-string throws, naming the item', testThrows({
       config: { vault: { include: ['a.md', 2] } },
       message: /^Error: \[vault\]\.include must be a list of patterns, got number at index 1$/,
     }));
 
-    it('a knowtree scope that is not a list throws, naming the key and the type', testThrows({
+    it('a vault exclude list holding a non-string throws, naming the item', testThrows({
+      config: { vault: { exclude: ['drafts', true] } },
+      message: /^Error: \[vault\]\.exclude must be a list of patterns, got boolean at index 1$/,
+    }));
+
+    it('a knowtree include that is not a list throws, naming the key and the type', testThrows({
       config: { knowtree: { include: 'i.a' } },
       message: /^Error: \[knowtree\]\.include must be a list of patterns, got string$/,
     }));
 
-    it('a knowtree scope list holding a non-string throws, naming the item', testThrows({
+    it('a knowtree exclude that is not a list throws, naming the key and the type', testThrows({
+      config: { knowtree: { exclude: 'i.b' } },
+      message: /^Error: \[knowtree\]\.exclude must be a list of patterns, got string$/,
+    }));
+
+    it('a knowtree include list holding a non-string throws, naming the item', testThrows({
+      config: { knowtree: { include: ['i.a', 2] } },
+      message: /^Error: \[knowtree\]\.include must be a list of patterns, got number at index 1$/,
+    }));
+
+    it('a knowtree exclude list holding a non-string throws, naming the item', testThrows({
       config: { knowtree: { exclude: ['i.a', 2] } },
       message: /^Error: \[knowtree\]\.exclude must be a list of patterns, got number at index 1$/,
     }));

@@ -36,7 +36,14 @@ function readAll(config: trug.ConfigObj): FieldReading {
 
 describe('contract: reading one field', () => {
 
-  const ABSENT: FieldReading = { field: '', bool: true, number: 7, list: [], sub: '', subBool: true };
+  const ABSENT: FieldReading = {
+    field: '',
+    bool: true,
+    number: 7,
+    list: [],
+    sub: '',
+    subBool: true,
+  };
 
   const testRead = (params: ReadCase) => (): void => {
     const before: trug.ConfigObj = structuredClone(params.config);
@@ -44,34 +51,34 @@ describe('contract: reading one field', () => {
     assert.deepStrictEqual(params.config, before);
   };
 
-  describe('success', () => {
+  describe('happy path', () => {
 
-    it('a string', testRead({
+    it('a string reads as text, and the typed readers fall back', testRead({
       config: { s: { k: 'v' } },
       expected: { ...ABSENT, field: 'v' },
     }));
 
-    it('a boolean', testRead({
+    it('a boolean reads as itself and as text', testRead({
       config: { s: { k: false } },
       expected: { ...ABSENT, field: 'false', bool: false },
     }));
 
-    it('a number', testRead({
+    it('a number reads as itself and as text', testRead({
       config: { s: { k: 4 } },
       expected: { ...ABSENT, field: '4', number: 4 },
     }));
 
-    it('a nested string', testRead({
+    it('a nested string reads as text', testRead({
       config: { s: { t: { k: 'v' } } },
       expected: { ...ABSENT, sub: 'v' },
     }));
 
-    it('a nested boolean', testRead({
+    it('a nested boolean reads as itself and as text', testRead({
       config: { s: { t: { k: false } } },
       expected: { ...ABSENT, sub: 'false', subBool: false },
     }));
 
-    it('a list', () => {
+    it('a list of text reads as itself', () => {
       assert.deepStrictEqual(trug.readFieldList({ s: { k: ['a', 'b'] } }, 's', 'k'), ['a', 'b']);
     });
 
@@ -79,30 +86,53 @@ describe('contract: reading one field', () => {
 
   describe('edge', () => {
 
-    it('no section', testRead({ config: {}, expected: ABSENT }));
+    it('no section reads as the fallbacks', testRead({ config: {}, expected: ABSENT }));
 
-    it('no key', testRead({ config: { s: {} }, expected: ABSENT }));
+    it('no key reads as the fallbacks', testRead({ config: { s: {} }, expected: ABSENT }));
 
-    it('no nested key', testRead({ config: { s: { t: {} } }, expected: ABSENT }));
+    it('no nested key reads as the fallbacks', testRead({
+      config: { s: { t: {} } },
+      expected: ABSENT,
+    }));
 
-    it('zero and empty text are values', testRead({
+    it('zero and empty text read as values', testRead({
       config: { s: { k: 0, t: { k: '' } } },
       expected: { ...ABSENT, field: '0', number: 0 },
     }));
 
-    it('text that looks like a boolean is not one', testRead({
+    it('text that looks like a boolean does not read as one', testRead({
       config: { s: { k: 'false', t: { k: 'false' } } },
       expected: { ...ABSENT, field: 'false', sub: 'false' },
     }));
 
-    it('text that looks like a number is not one', testRead({
+    it('text that looks like a number does not read as one', testRead({
       config: { s: { k: '4' } },
       expected: { ...ABSENT, field: '4' },
     }));
 
-    it('a list drops what is not text', () => {
+    it('reading a list drops what is not text', () => {
       assert.deepStrictEqual(trug.readFieldList({ s: { k: ['a', 3, true] } }, 's', 'k'), ['a']);
     });
+
+    it('a field left empty in yaml, so null, reads as the fallbacks', testRead({
+      config: trug.loadConfigFromString(
+        's:\n'
+      + '  k:\n'
+      + '  t:\n'
+      + '    k:\n',
+        '.yaml',
+      ),
+      expected: ABSENT,
+    }));
+
+    it('a number that is not finite reads as the number fallback', testRead({
+      config: trug.loadConfigFromString(
+        '[s]\n'
+      + 'k = nan\n',
+        '.toml',
+      ),
+      expected: { ...ABSENT, field: 'NaN' },
+    }));
 
   });
 
@@ -116,7 +146,7 @@ describe('contract: editing one field', () => {
     assert.deepStrictEqual(config, params.expected);
   };
 
-  describe('success', () => {
+  describe('happy path', () => {
 
     it('setField replaces a value and leaves its neighbours', testEdit({
       config: { s: { k: 'old', n: 1 }, z: { k: 'old' } },
@@ -150,7 +180,9 @@ describe('contract: editing one field', () => {
 
     it('setFieldList stores trimmed entries, without the blank ones', testEdit({
       config: {},
-      edit: (config: trug.ConfigObj): void => trug.setFieldList(config, 's', 'k', [' a ', '  ', 'b']),
+      edit: (config: trug.ConfigObj): void => {
+        trug.setFieldList(config, 's', 'k', [' a ', '  ', 'b']);
+      },
       expected: { s: { k: ['a', 'b'] } },
     }));
 
@@ -209,6 +241,12 @@ describe('contract: editing one field', () => {
     it('setSubField to empty on an absent sub-table changes nothing', testEdit({
       config: { s: { n: 1 } },
       edit: (config: trug.ConfigObj): void => trug.setSubField(config, 's', 't', 'k', ''),
+      expected: { s: { n: 1 } },
+    }));
+
+    it('setFieldList with only blank entries removes the key', testEdit({
+      config: { s: { k: ['a'], n: 1 } },
+      edit: (config: trug.ConfigObj): void => trug.setFieldList(config, 's', 'k', ['', '  ']),
       expected: { s: { n: 1 } },
     }));
 

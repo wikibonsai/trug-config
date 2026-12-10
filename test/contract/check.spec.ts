@@ -24,7 +24,7 @@ describe('contract: a config is checked against the allowed values', () => {
     assert.deepStrictEqual(trug.validateFormatValues(params.config), params.expected);
   };
 
-  describe('success', () => {
+  describe('happy path', () => {
 
     it('the default config is clean', testBoth({ config: trug.DEFAULT_CONFIG, expected: CLEAN }));
 
@@ -43,131 +43,6 @@ describe('contract: a config is checked against the allowed values', () => {
         jot: { target: 'daily-note' },
       },
       expected: CLEAN,
-    }));
-
-  });
-
-  describe('error', () => {
-
-    it('vault.index', testBoth({
-      config: { vault: { index: 'sqlite' } },
-      expected: {
-        errors: [{
-          rule: 'vault-index',
-          message: 'index "sqlite" must be one of: file, cache, db',
-        }],
-        warnings: [],
-      },
-    }));
-
-    it('lint.case_file', testBoth({
-      config: { lint: { case_file: 'INVALID' } },
-      expected: {
-        errors: [{
-          rule: 'lint-case-file',
-          message: `case_file "INVALID" must be one of: ${CASES}`,
-        }],
-        warnings: [],
-      },
-    }));
-
-    it('lint.case_header', testBoth({
-      config: { lint: { case_header: 'INVALID' } },
-      expected: {
-        errors: [{
-          rule: 'lint-case-header',
-          message: `case_header "INVALID" must be one of: ${CASES}`,
-        }],
-        warnings: [],
-      },
-    }));
-
-    it('lint.mkdn_bullet', testBoth({
-      config: { lint: { mkdn_bullet: 'arrow' } },
-      expected: {
-        errors: [{
-          rule: 'lint-mkdn-bullet',
-          message: 'mkdn_bullet "arrow" must be one of: dash, asterisk, plus, none',
-        }],
-        warnings: [],
-      },
-    }));
-
-    it('lint.indent_kind', testBoth({
-      config: { lint: { indent_kind: 'dots' } },
-      expected: {
-        errors: [{
-          rule: 'lint-indent-kind',
-          message: 'indent_kind "dots" must be one of: space, tab',
-        }],
-        warnings: [],
-      },
-    }));
-
-    it('lint.indent_size', testBoth({
-      config: { lint: { indent_size: 1.5 } },
-      expected: {
-        errors: [{
-          rule: 'lint-indent-size',
-          message: 'indent_size must be a positive integer, got 1.5',
-        }],
-        warnings: [],
-      },
-    }));
-
-    it('lint.col_width', testBoth({
-      config: { lint: { col_width: 0 } },
-      expected: {
-        errors: [{
-          rule: 'lint-col-width',
-          message: 'col_width must be a positive integer, got 0',
-        }],
-        warnings: [],
-      },
-    }));
-
-    it('attr.engine', testBoth({
-      config: { attr: { engine: 'json' } },
-      expected: {
-        errors: [{
-          rule: 'attr-engine',
-          message: 'engine "json" must be one of: caml, yaml',
-        }],
-        warnings: [],
-      },
-    }));
-
-    it('attr.caml.space', testBoth({
-      config: { attr: { caml: { space: 'loose' } } },
-      expected: {
-        errors: [{
-          rule: 'attr-caml-space',
-          message: 'caml.space "loose" must be one of: pretty, pad, none',
-        }],
-        warnings: [],
-      },
-    }));
-
-    it('attr.caml.list', testBoth({
-      config: { attr: { caml: { list: 'bullets' } } },
-      expected: {
-        errors: [{
-          rule: 'attr-caml-list',
-          message: 'caml.list "bullets" must be one of: mkdn, comma',
-        }],
-        warnings: [],
-      },
-    }));
-
-    it('jot.target', testBoth({
-      config: { jot: { target: 'outbox' } },
-      expected: {
-        errors: [{
-          rule: 'jot-target',
-          message: 'target "outbox" must be one of: inbox, daily-note',
-        }],
-        warnings: [],
-      },
     }));
 
   });
@@ -199,6 +74,153 @@ describe('contract: a config is checked against the allowed values', () => {
         errors: [{
           rule: 'attr-engine',
           message: 'engine "json" must be one of: caml, yaml',
+        }],
+        warnings: [],
+      },
+    }));
+
+  });
+
+  describe('error', () => {
+
+    it('a vault index outside the options is an error', testBoth({
+      config: { vault: { index: 'sqlite' } },
+      expected: {
+        errors: [{
+          rule: 'vault-index',
+          message: 'index "sqlite" must be one of: file, cache, db',
+        }],
+        warnings: [],
+      },
+    }));
+
+    it('a lint case_file outside the cases is an error', testBoth({
+      config: { lint: { case_file: 'INVALID' } },
+      expected: {
+        errors: [{
+          rule: 'lint-case-file',
+          message: `case_file "INVALID" must be one of: ${CASES}`,
+        }],
+        warnings: [],
+      },
+    }));
+
+    it('a lint case_header outside the cases is an error', testBoth({
+      config: { lint: { case_header: 'INVALID' } },
+      expected: {
+        errors: [{
+          rule: 'lint-case-header',
+          message: `case_header "INVALID" must be one of: ${CASES}`,
+        }],
+        warnings: [],
+      },
+    }));
+
+    it('a lint mkdn_bullet outside the options is an error', testBoth({
+      config: { lint: { mkdn_bullet: 'arrow' } },
+      expected: {
+        errors: [{
+          rule: 'lint-mkdn-bullet',
+          message: 'mkdn_bullet "arrow" must be one of: dash, asterisk, plus, none',
+        }],
+        warnings: [],
+      },
+    }));
+
+    it('a lint indent_kind outside the options is an error', testBoth({
+      config: { lint: { indent_kind: 'dots' } },
+      expected: {
+        errors: [{
+          rule: 'lint-indent-kind',
+          message: 'indent_kind "dots" must be one of: space, tab',
+        }],
+        warnings: [],
+      },
+    }));
+
+    it('a lint indent_size that is not a whole number is an error', testBoth({
+      config: { lint: { indent_size: 1.5 } },
+      expected: {
+        errors: [{
+          rule: 'lint-indent-size',
+          message: 'indent_size must be a positive integer, got 1.5',
+        }],
+        warnings: [],
+      },
+    }));
+
+    it('a lint indent_size that is not positive is an error', testBoth({
+      config: { lint: { indent_size: -1 } },
+      expected: {
+        errors: [{
+          rule: 'lint-indent-size',
+          message: 'indent_size must be a positive integer, got -1',
+        }],
+        warnings: [],
+      },
+    }));
+
+    it('a lint col_width that is not positive is an error', testBoth({
+      config: { lint: { col_width: 0 } },
+      expected: {
+        errors: [{
+          rule: 'lint-col-width',
+          message: 'col_width must be a positive integer, got 0',
+        }],
+        warnings: [],
+      },
+    }));
+
+    it('a lint col_width that is not a whole number is an error', testBoth({
+      config: { lint: { col_width: 1.5 } },
+      expected: {
+        errors: [{
+          rule: 'lint-col-width',
+          message: 'col_width must be a positive integer, got 1.5',
+        }],
+        warnings: [],
+      },
+    }));
+
+    it('an attr engine outside the options is an error', testBoth({
+      config: { attr: { engine: 'json' } },
+      expected: {
+        errors: [{
+          rule: 'attr-engine',
+          message: 'engine "json" must be one of: caml, yaml',
+        }],
+        warnings: [],
+      },
+    }));
+
+    it('an attr caml.space outside the options is an error', testBoth({
+      config: { attr: { caml: { space: 'loose' } } },
+      expected: {
+        errors: [{
+          rule: 'attr-caml-space',
+          message: 'caml.space "loose" must be one of: pretty, pad, none',
+        }],
+        warnings: [],
+      },
+    }));
+
+    it('an attr caml.list outside the options is an error', testBoth({
+      config: { attr: { caml: { list: 'bullets' } } },
+      expected: {
+        errors: [{
+          rule: 'attr-caml-list',
+          message: 'caml.list "bullets" must be one of: mkdn, comma',
+        }],
+        warnings: [],
+      },
+    }));
+
+    it('a jot target outside the options is an error', testBoth({
+      config: { jot: { target: 'outbox' } },
+      expected: {
+        errors: [{
+          rule: 'jot-target',
+          message: 'target "outbox" must be one of: inbox, daily-note',
         }],
         warnings: [],
       },
