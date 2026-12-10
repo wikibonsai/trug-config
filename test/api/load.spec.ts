@@ -33,7 +33,7 @@ describe('load', () => {
       assert.match(DEFAULT_CONFIG_TOML, /\[attr\]/);
       assert.match(DEFAULT_CONFIG_TOML, /# "caml" \| "yaml"/);
       // the two generated artifacts can never skew: text parses to the values
-      assert.deepStrictEqual(loadConfigFromString(DEFAULT_CONFIG_TOML, '.toml'), DEFAULT_CONFIG);
+      assert.deepStrictEqual(loadConfigFromString('.toml', DEFAULT_CONFIG_TOML), DEFAULT_CONFIG);
     });
 
     it('[TODO] scratchpad lines stay in the source but are stripped from both artifacts', () => {
@@ -90,7 +90,7 @@ describe('load', () => {
                               + 'index = "file"\n'
                               + "include = ['a']\n"
                               + "exclude = ['config.toml']\n";
-        const config: TrugConfig = loadConfigFromString(content, '.toml');
+        const config: TrugConfig = loadConfigFromString('.toml', content);
         assert.strictEqual(config.vault?.name, 'my-vault');
         assert.strictEqual(config.vault?.index, 'file');
         assert.deepStrictEqual(config.vault?.include, ['a']);
@@ -102,7 +102,7 @@ describe('load', () => {
                               + "root = 'i.bonsai'\n"
                               + "include = ['i.bonsai']\n"
                               + "exclude = ['i.draft', 'i.archive']\n";
-        const config: TrugConfig = loadConfigFromString(content, '.toml');
+        const config: TrugConfig = loadConfigFromString('.toml', content);
         assert.strictEqual(config.knowtree?.root, 'i.bonsai');
         assert.deepStrictEqual(config.knowtree?.include, ['i.bonsai']);
         assert.deepStrictEqual(config.knowtree?.exclude, ['i.draft', 'i.archive']);
@@ -115,7 +115,7 @@ describe('load', () => {
                               + 'prefix = false\n'
                               + 'space = "pad"\n'
                               + 'list = "comma"\n';
-        const config: TrugConfig = loadConfigFromString(content, '.toml');
+        const config: TrugConfig = loadConfigFromString('.toml', content);
         assert.strictEqual(config.attr?.engine, 'yaml');
         assert.strictEqual(config.attr?.caml?.prefix, false);
         assert.strictEqual(config.attr?.caml?.space, 'pad');
@@ -130,7 +130,7 @@ describe('load', () => {
                               + 'indent_kind = "tab"\n'
                               + 'indent_size = 4\n'
                               + 'col_width = 80\n';
-        const config: TrugConfig = loadConfigFromString(content, '.toml');
+        const config: TrugConfig = loadConfigFromString('.toml', content);
         assert.strictEqual(config.lint?.case_file, 'snake_case');
         assert.strictEqual(config.lint?.case_header, 'lower case');
         assert.strictEqual(config.lint?.mkdn_bullet, 'asterisk');
@@ -151,7 +151,7 @@ describe('load', () => {
                               + '\n'
                               + '[lint]\n'
                               + 'indent_size = 2\n';
-        const config: TrugConfig = loadConfigFromString(content, '.toml');
+        const config: TrugConfig = loadConfigFromString('.toml', content);
         assert.strictEqual(config.vault?.name, 'test-vault');
         assert.strictEqual(config.knowtree?.root, 'root-node');
         assert.strictEqual(config.attr?.engine, 'caml');
@@ -159,7 +159,7 @@ describe('load', () => {
       });
 
       it('returns empty object for empty string', () => {
-        const config: TrugConfig = loadConfigFromString('', '.toml');
+        const config: TrugConfig = loadConfigFromString('.toml', '');
         assert.deepStrictEqual(config, {});
       });
 
@@ -171,7 +171,7 @@ describe('load', () => {
         const content: string = 'vault:\n'
                               + '  name: my-vault\n'
                               + '  index: file\n';
-        const config: TrugConfig = loadConfigFromString(content, '.yaml');
+        const config: TrugConfig = loadConfigFromString('.yaml', content);
         assert.strictEqual(config.vault?.name, 'my-vault');
         assert.strictEqual(config.vault?.index, 'file');
       });
@@ -184,7 +184,7 @@ describe('load', () => {
                               + 'lint:\n'
                               + '  case_file: snake_case\n'
                               + '  indent_size: 4\n';
-        const config: TrugConfig = loadConfigFromString(content, '.yaml');
+        const config: TrugConfig = loadConfigFromString('.yaml', content);
         assert.strictEqual(config.attr?.engine, 'yaml');
         assert.strictEqual(config.attr?.caml?.space, 'pad');
         assert.strictEqual(config.lint?.case_file, 'snake_case');
@@ -194,12 +194,12 @@ describe('load', () => {
       it('supports .yml extension', () => {
         const content: string = 'vault:\n'
                               + '  name: yml-vault\n';
-        const config: TrugConfig = loadConfigFromString(content, '.yml');
+        const config: TrugConfig = loadConfigFromString('.yml', content);
         assert.strictEqual(config.vault?.name, 'yml-vault');
       });
 
       it('returns empty object for empty string', () => {
-        const config: TrugConfig = loadConfigFromString('', '.yaml');
+        const config: TrugConfig = loadConfigFromString('.yaml', '');
         assert.deepStrictEqual(config, {});
       });
 
@@ -209,7 +209,7 @@ describe('load', () => {
 
       it('throws, naming the extension', () => {
         assert.throws(
-          () => loadConfigFromString('some content', '.json'),
+          () => loadConfigFromString('.json', 'some content'),
           { message: 'unsupported config extension ".json", expected .toml, .yaml or .yml' },
         );
       });
@@ -234,7 +234,7 @@ describe('load', () => {
       const existsStub: sinon.SinonStub = sinon.stub(fs, 'existsSync').throws(new Error('fs.existsSync called'));
       try {
         const content: string = '[vault]\nname = "browser-safe"\n';
-        const config: TrugConfig = loadConfigFromString(content, '.toml');
+        const config: TrugConfig = loadConfigFromString('.toml', content);
         assert.strictEqual(config.vault?.name, 'browser-safe');
       } finally {
         readStub.restore();
@@ -260,7 +260,7 @@ describe('load', () => {
       );
       for (const f of CONFIG_FILES) {
         const content: string = f.format === 'toml' ? 'a = 1' : 'a: 1';
-        assert.strictEqual(loadConfigFromString(content, f.ext).a, 1);
+        assert.strictEqual(loadConfigFromString(f.ext, content).a, 1);
       }
     });
 

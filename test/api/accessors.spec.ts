@@ -12,12 +12,8 @@ import {
   getHeaderFormat,
   readField,
   setField,
-  readSubField,
-  setSubField,
   readFieldBool,
   setFieldBool,
-  readSubFieldBool,
-  setSubFieldBool,
   readFieldNumber,
   setFieldNumber,
   readFieldList,
@@ -255,95 +251,95 @@ describe('accessors', () => {
   describe('section field editors', () => {
 
     it('readField returns the value or empty string, coercing scalars', () => {
-      assert.strictEqual(readField({ vault: { title: 'T' } }, 'vault', 'title'), 'T');
-      assert.strictEqual(readField({ knowtree: { root: 2 } }, 'knowtree', 'root'), '2');
-      assert.strictEqual(readField({}, 'vault', 'title'), '');
+      assert.strictEqual(readField('title', 'vault', { vault: { title: 'T' } }), 'T');
+      assert.strictEqual(readField('root', 'knowtree', { knowtree: { root: 2 } }), '2');
+      assert.strictEqual(readField('title', 'vault', {}), '');
     });
 
     it('setField creates the section; empty prunes and leaves siblings', () => {
       const config: ConfigObj = {};
-      setField(config, 'lint', 'mkdn_bullet', 'asterisk');
+      setField('mkdn_bullet', 'asterisk', 'lint', config);
       assert.strictEqual(config.lint.mkdn_bullet, 'asterisk');
       const config2: ConfigObj = { attr: { engine: 'caml', caml: { space: 'pretty' } } };
-      setField(config2, 'attr', 'engine', '');
+      setField('engine', '', 'attr', config2);
       assert.strictEqual('engine' in config2.attr, false);
       assert.strictEqual(config2.attr.caml.space, 'pretty');
     });
 
-    it('readSubField reads a nested [section.sub].key, coercing scalars, else empty string', () => {
+    it('readField reads a dotted [section.sub].key, coercing scalars, else empty string', () => {
       const named: TrugConfig = { knowtree: { roles: { branch: 'map' } } };
       const numbered: TrugConfig = { knowtree: { roles: { branch: 2 as any } } };
       const empty: TrugConfig = { knowtree: { roles: {} } };
-      assert.strictEqual(readSubField(named, 'knowtree', 'roles', 'branch'), 'map');
-      assert.strictEqual(readSubField(numbered, 'knowtree', 'roles', 'branch'), '2');
-      assert.strictEqual(readSubField(empty, 'knowtree', 'roles', 'branch'), '');
-      assert.strictEqual(readSubField({ knowtree: {} }, 'knowtree', 'roles', 'branch'), '');
-      assert.strictEqual(readSubField({}, 'knowtree', 'roles', 'branch'), '');
+      assert.strictEqual(readField('branch', 'knowtree.roles', named), 'map');
+      assert.strictEqual(readField('branch', 'knowtree.roles', numbered), '2');
+      assert.strictEqual(readField('branch', 'knowtree.roles', empty), '');
+      assert.strictEqual(readField('branch', 'knowtree.roles', { knowtree: {} }), '');
+      assert.strictEqual(readField('branch', 'knowtree.roles', {}), '');
     });
 
-    it('setSubField creates the nested section; empty prunes key and emptied sub-table', () => {
+    it('setField creates a dotted section; empty prunes key and emptied sub-table', () => {
       const config: ConfigObj = {};
-      setSubField(config, 'knowtree', 'roles', 'branch', 'map');
+      setField('branch', 'map', 'knowtree.roles', config);
       assert.strictEqual(config.knowtree.roles.branch, 'map');
       // a sibling key in the same sub-table survives a prune of its neighbor
-      setSubField(config, 'knowtree', 'roles', 'leaf', 'card');
-      setSubField(config, 'knowtree', 'roles', 'branch', '');
+      setField('leaf', 'card', 'knowtree.roles', config);
+      setField('branch', '', 'knowtree.roles', config);
       assert.strictEqual('branch' in config.knowtree.roles, false);
       assert.strictEqual(config.knowtree.roles.leaf, 'card');
       // emptying the last key prunes the sub-table, but leaves the section (e.g. knowtree.root)
       const config2: ConfigObj = { knowtree: { root: 'i.root', roles: { branch: 'index' } } };
-      setSubField(config2, 'knowtree', 'roles', 'branch', '');
+      setField('branch', '', 'knowtree.roles', config2);
       assert.strictEqual('roles' in config2.knowtree, false);
       assert.strictEqual(config2.knowtree.root, 'i.root');
     });
 
     it('readFieldBool / setFieldBool preserve real booleans', () => {
-      assert.strictEqual(readFieldBool({ jot: { bullet: false } }, 'jot', 'bullet', true), false);
-      assert.strictEqual(readFieldBool({ jot: {} }, 'jot', 'bullet', true), true);
+      assert.strictEqual(readFieldBool('bullet', true, 'jot', { jot: { bullet: false } }), false);
+      assert.strictEqual(readFieldBool('bullet', true, 'jot', { jot: {} }), true);
       const config: ConfigObj = {};
-      setFieldBool(config, 'jot', 'bullet', false);
+      setFieldBool('bullet', false, 'jot', config);
       assert.strictEqual(config.jot.bullet, false);
     });
 
-    it('readSubFieldBool / setSubFieldBool preserve real booleans on a nested sub-table', () => {
+    it('readFieldBool / setFieldBool preserve real booleans on a dotted section', () => {
       const off: TrugConfig = { attr: { caml: { prefix: false } } };
       const unset: TrugConfig = { attr: { caml: {} } };
-      assert.strictEqual(readSubFieldBool(off, 'attr', 'caml', 'prefix', true), false);
-      assert.strictEqual(readSubFieldBool(unset, 'attr', 'caml', 'prefix', true), true);
-      assert.strictEqual(readSubFieldBool({ attr: {} }, 'attr', 'caml', 'prefix', true), true);
-      assert.strictEqual(readSubFieldBool({}, 'attr', 'caml', 'prefix', true), true);
+      assert.strictEqual(readFieldBool('prefix', true, 'attr.caml', off), false);
+      assert.strictEqual(readFieldBool('prefix', true, 'attr.caml', unset), true);
+      assert.strictEqual(readFieldBool('prefix', true, 'attr.caml', { attr: {} }), true);
+      assert.strictEqual(readFieldBool('prefix', true, 'attr.caml', {}), true);
       const config: ConfigObj = {};
-      setSubFieldBool(config, 'attr', 'caml', 'prefix', false);
+      setFieldBool('prefix', false, 'attr.caml', config);
       assert.strictEqual(config.attr.caml.prefix, false);
     });
 
     it('readFieldNumber / setFieldNumber preserve numbers, fall back on non-numeric', () => {
       const four: TrugConfig = { lint: { indent_size: 4 } };
       const text: TrugConfig = { lint: { indent_size: 'x' as any } };
-      assert.strictEqual(readFieldNumber(four, 'lint', 'indent_size', 2), 4);
-      assert.strictEqual(readFieldNumber(text, 'lint', 'indent_size', 2), 2);
+      assert.strictEqual(readFieldNumber('indent_size', 2, 'lint', four), 4);
+      assert.strictEqual(readFieldNumber('indent_size', 2, 'lint', text), 2);
       const config: ConfigObj = {};
-      setFieldNumber(config, 'lint', 'indent_size', 3);
+      setFieldNumber('indent_size', 3, 'lint', config);
       assert.strictEqual(config.lint.indent_size, 3);
     });
 
     it('readFieldList reads string arrays, [] when absent, drops non-strings', () => {
       const two: TrugConfig = { vault: { exclude: ['a', 'b'] } };
-      assert.deepStrictEqual(readFieldList(two, 'vault', 'exclude'), ['a', 'b']);
-      assert.deepStrictEqual(readFieldList({}, 'vault', 'exclude'), []);
+      assert.deepStrictEqual(readFieldList('exclude', 'vault', two), ['a', 'b']);
+      assert.deepStrictEqual(readFieldList('exclude', 'vault', {}), []);
       const mixed: TrugConfig = { vault: { exclude: ['a', 3 as any] } };
-      assert.deepStrictEqual(readFieldList(mixed, 'vault', 'exclude'), ['a']);
+      assert.deepStrictEqual(readFieldList('exclude', 'vault', mixed), ['a']);
     });
 
     it('setFieldList writes a trimmed array, dropping blanks', () => {
       const config: ConfigObj = {};
-      setFieldList(config, 'vault', 'exclude', [' drafts ', '', 'secret.md']);
+      setFieldList('exclude', [' drafts ', '', 'secret.md'], 'vault', config);
       assert.deepStrictEqual(config.vault.exclude, ['drafts', 'secret.md']);
     });
 
     it('setFieldList with an all-blank/empty list prunes the key (clean config)', () => {
       const config: ConfigObj = { vault: { exclude: ['x'], name: 'v' } };
-      setFieldList(config, 'vault', 'exclude', ['  ', '']);
+      setFieldList('exclude', ['  ', ''], 'vault', config);
       assert.strictEqual('exclude' in config.vault, false);
       assert.strictEqual(config.vault.name, 'v');   // sibling keys untouched
     });

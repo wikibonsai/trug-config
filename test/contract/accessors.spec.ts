@@ -123,12 +123,12 @@ describe('contract: typed reads over a config', () => {
 
     it('sections left empty in yaml, so null, read as the fallbacks', testRead({
       config: trug.loadConfigFromString(
+        '.yaml',
         'vault:\n'
       + 'knowtree:\n'
       + 'attr:\n'
       + 'lint:\n'
       + 'jot:\n',
-        '.yaml',
       ),
       expected: {},
     }));
@@ -173,9 +173,9 @@ describe('contract: typed reads over a config', () => {
 
     it('a vault exclude left empty in yaml, so null, throws, naming null', testThrows({
       config: trug.loadConfigFromString(
+        '.yaml',
         'vault:\n'
       + '  exclude:\n',
-        '.yaml',
       ),
       message: /^Error: \[vault\]\.exclude must be a list of patterns, got null$/,
     }));

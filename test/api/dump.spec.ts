@@ -14,17 +14,17 @@ describe('dump', () => {
       // new-format sections round-trip cleanly (they are not migrated)
       const config = { attr: { engine: 'caml' as const }, lint: { indent_size: 2 } };
       const s: string = dumpConfigToString(config);
-      assert.deepStrictEqual(loadConfigFromString(s, '.toml'), config);
+      assert.deepStrictEqual(loadConfigFromString('.toml', s), config);
     });
 
     it('dumps yaml when the ext asks for it', () => {
       const s: string = dumpConfigToString({ vault: { name: 'T' } }, 'yaml');
-      assert.deepStrictEqual(loadConfigFromString(s, '.yaml'), { vault: { name: 'T' } });
+      assert.deepStrictEqual(loadConfigFromString('.yaml', s), { vault: { name: 'T' } });
     });
 
     it('tolerates a leading dot in ext', () => {
       const s: string = dumpConfigToString({ vault: { name: 'T' } }, '.yaml');
-      assert.deepStrictEqual(loadConfigFromString(s, '.yaml'), { vault: { name: 'T' } });
+      assert.deepStrictEqual(loadConfigFromString('.yaml', s), { vault: { name: 'T' } });
     });
 
   });

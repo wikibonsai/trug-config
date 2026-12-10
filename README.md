@@ -201,13 +201,13 @@ const { data: config, errors }: trug.LoadResult = trug.loadConfig('./config.toml
 ### `loadConfigFromString()`
 
 ```ts
-loadConfigFromString(content: string, ext: string): TrugConfig
+loadConfigFromString(ext: string, content: string): TrugConfig
 ```
 
 Parse a config string directly (fs-free; safe in browser/bundled contexts).
 
-- `content`: the raw config text.
 - `ext`: the file extension (`.toml`, `.yaml`, `.yml`, in any case, the leading dot optional) selecting the parser.
+- `content`: the raw config text.
 - returns: the parsed `TrugConfig`. Malformed content throws; a parse error is not an empty config. Yaml whose top level is not a mapping throws too, and so does an `ext` other than `.toml`, `.yaml` or `.yml`.
 
 ```typescript
@@ -215,7 +215,7 @@ import * as trug from '@wikibonsai/trug-config';
 
 const content: string = '[vault]\n'
                       + 'name = "my-vault"\n';
-const config: trug.TrugConfig = trug.loadConfigFromString(content, '.toml');
+const config: trug.TrugConfig = trug.loadConfigFromString('.toml', content);
 // config = {
 //   vault: { name: 'my-vault' },
 // }
@@ -408,148 +408,119 @@ What a header completion inserts, derived from `[lint].case_header`.
 
 ### Field Editors
 
-Generic `[section].key` read/write over a config object (`ConfigObj`), used by config-editor UIs. String setters prune a key set to `''` so the serialized config stays clean; boolean and number variants keep their types (a string read/set would silently retype them).
+Generic `[section].key` read/write over a config object (`ConfigObj`), used by config-editor UIs. A dotted section names a sub-table the way its TOML header does: `'knowtree.roles'` is `[knowtree.roles]`, and a setter creates each table on the way. String setters prune a key set to `''`, and a sub-table the prune empties, so the serialized config stays clean; the section itself stays for its other keys. Boolean and number variants keep their types (a string read/set would silently retype them). Every editor takes the config last.
+
+```typescript
+import * as trug from '@wikibonsai/trug-config';
+
+const config: trug.ConfigObj = {};
+trug.setField('branch', 'map', 'knowtree.roles', config);
+// config = {
+//   knowtree: { roles: { branch: 'map' } },
+// }
+trug.setField('branch', '', 'knowtree.roles', config);
+// config = {
+//   knowtree: {},
+// }
+```
 
 ### `readField()`
 
 ```ts
-readField(config: ConfigObj, section: string, key: string): string
+readField(key: string, section: string, config: ConfigObj): string
 ```
 
 Read a section field as a string.
 
+- `key` / `section`: the `[section].key` address; a dotted section names a sub-table.
 - `config`: the config object.
-- `section` / `key`: the `[section].key` address.
 - returns: the value as a string; `''` when absent (scalars are coerced).
 
 ### `setField()`
 
 ```ts
-setField(config: ConfigObj, section: string, key: string, value: string): void
+setField(key: string, value: string, section: string, config: ConfigObj): void
 ```
 
 Set a section field.
 
+- `key` / `section`: the `[section].key` address; a dotted section names a sub-table.
+- `value`: the new value; `''` removes the key, and a sub-table it empties.
 - `config`: the config object (mutated).
-- `section` / `key`: the `[section].key` address.
-- `value`: the new value; `''` removes the key.
 
 ### `readFieldBool()`
 
 ```ts
-readFieldBool(config: ConfigObj, section: string, key: string, fallback: boolean): boolean
+readFieldBool(key: string, fallback: boolean, section: string, config: ConfigObj): boolean
 ```
 
 Read a boolean section field.
 
-- `config`: the config object.
-- `section` / `key`: the `[section].key` address.
+- `key` / `section`: the `[section].key` address; a dotted section names a sub-table.
 - `fallback`: returned when the field is absent or not a real boolean.
+- `config`: the config object.
 - returns: the boolean value.
 
 ### `setFieldBool()`
 
 ```ts
-setFieldBool(config: ConfigObj, section: string, key: string, value: boolean): void
+setFieldBool(key: string, value: boolean, section: string, config: ConfigObj): void
 ```
 
 Set a boolean section field.
 
-- `config`: the config object (mutated).
-- `section` / `key`: the `[section].key` address.
+- `key` / `section`: the `[section].key` address; a dotted section names a sub-table.
 - `value`: the new boolean value.
+- `config`: the config object (mutated).
 
 ### `readFieldNumber()`
 
 ```ts
-readFieldNumber(config: ConfigObj, section: string, key: string, fallback: number): number
+readFieldNumber(key: string, fallback: number, section: string, config: ConfigObj): number
 ```
 
 Read a numeric section field.
 
-- `config`: the config object.
-- `section` / `key`: the `[section].key` address.
+- `key` / `section`: the `[section].key` address; a dotted section names a sub-table.
 - `fallback`: returned when the field is absent or non-numeric.
+- `config`: the config object.
 - returns: the numeric value.
 
 ### `setFieldNumber()`
 
 ```ts
-setFieldNumber(config: ConfigObj, section: string, key: string, value: number): void
+setFieldNumber(key: string, value: number, section: string, config: ConfigObj): void
 ```
 
 Set a numeric section field.
 
-- `config`: the config object (mutated).
-- `section` / `key`: the `[section].key` address.
+- `key` / `section`: the `[section].key` address; a dotted section names a sub-table.
 - `value`: the new numeric value.
-
-### `readSubField()`
-
-```ts
-readSubField(config: ConfigObj, section: string, sub: string, key: string): string
-```
-
-Read a nested `[section.sub].key` as a string; scalars are coerced.
-
-- `config`, `section`, `sub`, `key`: the config object and the nested field address.
-- returns: the value as a string, `''` when absent.
-
-### `setSubField()`
-
-```ts
-setSubField(config: ConfigObj, section: string, sub: string, key: string, value: string): void
-```
-
-Set a nested `[section.sub].key`. An empty value removes the key, and an emptied sub-table is removed too; the section stays for its other keys.
-
-- `config`, `section`, `sub`, `key`: the config object and the nested field address.
-- `value`: the new value; `''` prunes.
-
-### `readSubFieldBool()`
-
-```ts
-readSubFieldBool(config: ConfigObj, section: string, sub: string, key: string, fallback: boolean): boolean
-```
-
-Read a boolean nested `[section.sub].key`.
-
-- `config`, `section`, `sub`, `key`: the config object and the nested field address.
-- `fallback`: returned when the key is absent or not a boolean.
-- returns: the boolean.
-
-### `setSubFieldBool()`
-
-```ts
-setSubFieldBool(config: ConfigObj, section: string, sub: string, key: string, value: boolean): void
-```
-
-Set a boolean nested `[section.sub].key`, creating the section and sub-table as needed.
-
-- `config`, `section`, `sub`, `key`: the config object and the nested field address.
-- `value`: the boolean to store.
+- `config`: the config object (mutated).
 
 ### `readFieldList()`
 
 ```ts
-readFieldList(config: ConfigObj, section: string, key: string): string[]
+readFieldList(key: string, section: string, config: ConfigObj): string[]
 ```
 
 Read a section field as a string array; non-string entries are dropped.
 
-- `config`, `section`, `key`: the config object and the field address.
+- `key` / `section`: the `[section].key` address; a dotted section names a sub-table.
+- `config`: the config object.
 - returns: the strings, `[]` when absent.
 
 ### `setFieldList()`
 
 ```ts
-setFieldList(config: ConfigObj, section: string, key: string, values: string[]): void
+setFieldList(key: string, values: string[], section: string, config: ConfigObj): void
 ```
 
-Set a section field to a string array, trimming entries and dropping blank ones. An empty list removes the key so the serialized config stays clean.
+Set a section field to a string array, trimming entries and dropping blank ones. An empty list removes the key, and a sub-table it empties, so the serialized config stays clean.
 
-- `config`, `section`, `key`: the config object and the field address.
+- `key` / `section`: the `[section].key` address; a dotted section names a sub-table.
 - `values`: the strings to store.
+- `config`: the config object (mutated).
 
 ### Vault Scope
 

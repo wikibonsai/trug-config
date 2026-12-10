@@ -148,90 +148,72 @@ export function getHeaderFormat(config: TrugConfig): 'html-id' | 'Markdown Text'
 }
 
 // Generic section-field editors: read/write a `[section].key` on a config object, pruning
-// a key when set to '' so the serialized config stays clean.
+// a key when set to '' so the serialized config stays clean. A dotted section names a
+// sub-table the way its TOML header does: `'knowtree.roles'` is `[knowtree.roles]`.
 
 /** a config object the section-field editors read and write */
 export type ConfigObj = Record<string, any>;
 
-function ensureSection(config: ConfigObj, section: string): ConfigObj {
-  if (!config[section] || typeof config[section] !== 'object') config[section] = {};
-  return config[section] as ConfigObj;
+/** the table a dotted section names, or undefined when a table on the way is absent */
+function findTable(section: string, config: ConfigObj): ConfigObj | undefined {
+  let table: unknown = config;
+  for (const name of section.split('.')) {
+    if (!table || typeof table !== 'object') return undefined;
+    table = (table as ConfigObj)[name];
+  }
+  return (table && typeof table === 'object') ? table as ConfigObj : undefined;
+}
+
+/** the table a dotted section names, creating each absent table on the way */
+function ensureTable(section: string, config: ConfigObj): ConfigObj {
+  let table: ConfigObj = config;
+  for (const name of section.split('.')) {
+    if (!table[name] || typeof table[name] !== 'object') table[name] = {};
+    table = table[name] as ConfigObj;
+  }
+  return table;
+}
+
+/**
+ * remove a key, then each sub-table the removal empties; the section itself stays for its
+ * other keys. An absent table changes nothing
+ */
+function removeKey(key: string, section: string, config: ConfigObj): void {
+  const names: string[] = section.split('.');
+  const tables: ConfigObj[] = [];
+  let table: unknown = config;
+  for (const name of names) {
+    if (!table || typeof table !== 'object') return;
+    table = (table as ConfigObj)[name];
+    tables.push(table as ConfigObj);
+  }
+  if (!table || typeof table !== 'object') return;
+  delete (table as ConfigObj)[key];
+  for (let i: number = tables.length - 1; i > 0; i--) {
+    if (Object.keys(tables[i]).length > 0) return;
+    delete tables[i - 1][names[i]];
+  }
+}
+
+/** the raw value at a section field, or undefined when absent */
+function readRaw(key: string, section: string, config: ConfigObj): unknown {
+  const table: ConfigObj | undefined = findTable(section, config);
+  return table ? table[key] : undefined;
 }
 
 /** read a section field as a string ('' when absent); scalars are coerced */
-export function readField(config: ConfigObj, section: string, key: string): string {
-  const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
-  const v: unknown = s ? s[key] : undefined;
-  return v === undefined || v === null ? '' : String(v);
-}
-
-/** set a section field; an empty value removes the key so the config stays clean */
-export function setField(config: ConfigObj, section: string, key: string, value: string): void {
-  const s: ConfigObj = ensureSection(config, section);
-  if (value === '') delete s[key];
-  else s[key] = value;
-}
-
-function ensureSubSection(config: ConfigObj, section: string, sub: string): ConfigObj {
-  const s: ConfigObj = ensureSection(config, section);
-  if (!s[sub] || typeof s[sub] !== 'object') s[sub] = {};
-  return s[sub] as ConfigObj;
-}
-
-/** read a nested `[section.sub].key` field as a string ('' when absent); scalars are coerced */
-export function readSubField(config: ConfigObj, section: string, sub: string, key: string): string {
-  const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
-  const ss: ConfigObj | undefined = s ? (s[sub] as ConfigObj | undefined) : undefined;
-  const v: unknown = ss ? ss[key] : undefined;
+export function readField(key: string, section: string, config: ConfigObj): string {
+  const v: unknown = readRaw(key, section, config);
   return v === undefined || v === null ? '' : String(v);
 }
 
 /**
- * set a nested `[section.sub].key`; an empty value removes the key, and an emptied
- * sub-table is removed too (the section stays for its other keys) so the config stays clean
+ * set a section field; an empty value removes the key, and a sub-table it empties, so the
+ * config stays clean
  */
-export function setSubField(
-  config: ConfigObj,
-  section: string,
-  sub: string,
-  key: string,
-  value: string,
-): void {
-  if (value === '') {
-    const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
-    const ss: ConfigObj | undefined = s ? (s[sub] as ConfigObj | undefined) : undefined;
-    if (ss) {
-      delete ss[key];
-      if (Object.keys(ss).length === 0) delete (s as ConfigObj)[sub];
-    }
-    return;
-  }
-  ensureSubSection(config, section, sub)[key] = value;
-}
-
-/** read a boolean nested `[section.sub].key`, falling back when absent (real booleans) */
-export function readSubFieldBool(
-  config: ConfigObj,
-  section: string,
-  sub: string,
-  key: string,
-  fallback: boolean,
-): boolean {
-  const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
-  const ss: ConfigObj | undefined = s ? (s[sub] as ConfigObj | undefined) : undefined;
-  const v: unknown = ss ? ss[key] : undefined;
-  return typeof v === 'boolean' ? v : fallback;
-}
-
-/** set a boolean nested `[section.sub].key` */
-export function setSubFieldBool(
-  config: ConfigObj,
-  section: string,
-  sub: string,
-  key: string,
-  value: boolean,
-): void {
-  ensureSubSection(config, section, sub)[key] = value;
+export function setField(key: string, value: string, section: string, config: ConfigObj): void {
+  if (value === '') removeKey(key, section, config);
+  else ensureTable(section, config)[key] = value;
 }
 
 /**
@@ -239,68 +221,64 @@ export function setSubFieldBool(
  * read/set would silently retype them)
  */
 export function readFieldBool(
-  config: ConfigObj,
-  section: string,
   key: string,
   fallback: boolean,
+  section: string,
+  config: ConfigObj,
 ): boolean {
-  const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
-  const v: unknown = s ? s[key] : undefined;
+  const v: unknown = readRaw(key, section, config);
   return typeof v === 'boolean' ? v : fallback;
 }
 
 /** set a boolean section field */
 export function setFieldBool(
-  config: ConfigObj,
-  section: string,
   key: string,
   value: boolean,
+  section: string,
+  config: ConfigObj,
 ): void {
-  ensureSection(config, section)[key] = value;
+  ensureTable(section, config)[key] = value;
 }
 
 /** read a numeric section field, falling back when absent or non-numeric */
 export function readFieldNumber(
-  config: ConfigObj,
-  section: string,
   key: string,
   fallback: number,
+  section: string,
+  config: ConfigObj,
 ): number {
-  const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
-  const v: unknown = s ? s[key] : undefined;
+  const v: unknown = readRaw(key, section, config);
   return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
 }
 
 /** set a numeric section field */
 export function setFieldNumber(
-  config: ConfigObj,
-  section: string,
   key: string,
   value: number,
+  section: string,
+  config: ConfigObj,
 ): void {
-  ensureSection(config, section)[key] = value;
+  ensureTable(section, config)[key] = value;
 }
 
 /** read a section field as a string array (non-strings dropped; [] when absent) */
-export function readFieldList(config: ConfigObj, section: string, key: string): string[] {
-  const s: ConfigObj | undefined = config[section] as ConfigObj | undefined;
-  const v: unknown = s ? s[key] : undefined;
+export function readFieldList(key: string, section: string, config: ConfigObj): string[] {
+  const v: unknown = readRaw(key, section, config);
   return Array.isArray(v) ? v.filter((x: unknown): x is string => typeof x === 'string') : [];
 }
 
 /**
  * set a section field to a string array, dropping blank entries; an empty list removes
- * the key so the serialized config stays clean
+ * the key, and a sub-table it empties, so the serialized config stays clean
  */
 export function setFieldList(
-  config: ConfigObj,
-  section: string,
   key: string,
   values: string[],
+  section: string,
+  config: ConfigObj,
 ): void {
   const clean: string[] = values.map((v: string): string => v.trim())
                                 .filter((v: string): boolean => v !== '');
-  const s: ConfigObj = ensureSection(config, section);
-  if (clean.length === 0) delete s[key];
-  else s[key] = clean;
+  if (clean.length === 0) removeKey(key, section, config);
+  else ensureTable(section, config)[key] = clean;
 }

@@ -90,12 +90,12 @@ const YAML: string = 'vault:\n'
 describe('contract: config text becomes a config', () => {
 
   const testText = (params: TextCase) => (): void => {
-    const actual: trug.TrugConfig = trug.loadConfigFromString(params.content, params.ext);
+    const actual: trug.TrugConfig = trug.loadConfigFromString(params.ext, params.content);
     assert.deepStrictEqual(actual, params.expected);
   };
 
   const testTextError = (params: TextErrorCase) => (): void => {
-    assert.throws(() => trug.loadConfigFromString(params.content, params.ext), params.error);
+    assert.throws(() => trug.loadConfigFromString(params.ext, params.content), params.error);
   };
 
   describe('happy path', () => {

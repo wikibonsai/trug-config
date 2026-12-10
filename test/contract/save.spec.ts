@@ -64,11 +64,11 @@ const FILE: string = '# my config\n'
 describe('contract: an edited config saves back to its file', () => {
 
   const testPatch = (params: PatchCase) => (): void => {
-    const config: trug.TrugConfig = trug.loadConfigFromString(params.original, '.toml');
+    const config: trug.TrugConfig = trug.loadConfigFromString('.toml', params.original);
     params.edit(config);
     const actual: string = trug.patchConfigString(params.original, config);
     assert.strictEqual(actual, params.expected);
-    assert.deepStrictEqual(trug.loadConfigFromString(actual, '.toml'), config);
+    assert.deepStrictEqual(trug.loadConfigFromString('.toml', actual), config);
   };
 
   const testPatchError = (params: PatchErrorCase) => (): void => {
@@ -90,10 +90,10 @@ describe('contract: an edited config saves back to its file', () => {
 
   // the saved text loads back as the edited config
   const testPatchLoads = (params: PatchLoadsCase) => (): void => {
-    const config: trug.TrugConfig = trug.loadConfigFromString(params.original, '.toml');
+    const config: trug.TrugConfig = trug.loadConfigFromString('.toml', params.original);
     params.edit(config);
     const actual: string = trug.patchConfigString(params.original, config);
-    assert.deepStrictEqual(trug.loadConfigFromString(actual, '.toml'), config);
+    assert.deepStrictEqual(trug.loadConfigFromString('.toml', actual), config);
   };
 
   describe('happy path', () => {
@@ -112,20 +112,20 @@ describe('contract: an edited config saves back to its file', () => {
 
     it('a changed value rewrites its line and keeps its comment', testPatch({
       original: FILE,
-      edit: (config: trug.ConfigObj): void => trug.setField(config, 'vault', 'name', 'grove'),
+      edit: (config: trug.ConfigObj): void => trug.setField('name', 'grove', 'vault', config),
       expected: FILE.replace('"den"', '"grove"'),
     }));
 
     it('a changed number keeps its type', testPatch({
       original: FILE,
-      edit: (config: trug.ConfigObj): void => trug.setFieldNumber(config, 'lint', 'indent_size', 4),
+      edit: (config: trug.ConfigObj): void => trug.setFieldNumber('indent_size', 4, 'lint', config),
       expected: FILE.replace('indent_size = 2', 'indent_size = 4'),
     }));
 
     it('a changed list is rewritten in place', testPatch({
       original: FILE,
       edit: (config: trug.ConfigObj): void => {
-        trug.setFieldList(config, 'vault', 'exclude', ['a', 'b']);
+        trug.setFieldList('exclude', ['a', 'b'], 'vault', config);
       },
       expected: FILE.replace(
         '[\n'
@@ -137,13 +137,13 @@ describe('contract: an edited config saves back to its file', () => {
 
     it('a removed key drops its line', testPatch({
       original: FILE,
-      edit: (config: trug.ConfigObj): void => trug.setField(config, 'vault', 'name', ''),
+      edit: (config: trug.ConfigObj): void => trug.setField('name', '', 'vault', config),
       expected: FILE.replace('name    = "den"   # the name\n', ''),
     }));
 
     it('a removed list drops every line it spans', testPatch({
       original: FILE,
-      edit: (config: trug.ConfigObj): void => trug.setFieldList(config, 'vault', 'exclude', []),
+      edit: (config: trug.ConfigObj): void => trug.setFieldList('exclude', [], 'vault', config),
       expected: FILE.replace(
         'exclude = [\n'
       + "  'drafts', # wip\n"
@@ -154,7 +154,7 @@ describe('contract: an edited config saves back to its file', () => {
 
     it('a new key joins its section', testPatch({
       original: FILE,
-      edit: (config: trug.ConfigObj): void => trug.setField(config, 'vault', 'index', 'db'),
+      edit: (config: trug.ConfigObj): void => trug.setField('index', 'db', 'vault', config),
       expected: FILE.replace(
         ']\n'
       + '\n'
@@ -168,14 +168,14 @@ describe('contract: an edited config saves back to its file', () => {
 
     it('a new section goes at the end', testPatch({
       original: FILE,
-      edit: (config: trug.ConfigObj): void => trug.setFieldBool(config, 'jot', 'pad', false),
+      edit: (config: trug.ConfigObj): void => trug.setFieldBool('pad', false, 'jot', config),
       expected: `${FILE}\n[jot]\n  pad = false\n`,
     }));
 
     it('a new nested section goes at the end', testPatch({
       original: FILE,
       edit: (config: trug.ConfigObj): void => {
-        trug.setSubFieldBool(config, 'attr', 'caml', 'prefix', false);
+        trug.setFieldBool('prefix', false, 'attr.caml', config);
       },
       expected: `${FILE}\n[attr.caml]\n  prefix = false\n`,
     }));
@@ -183,7 +183,7 @@ describe('contract: an edited config saves back to its file', () => {
     it('a string changed to a number keeps the new type', testPatch({
       original: '[lint]\n'
               + 'indent_size = "2"\n',
-      edit: (config: trug.ConfigObj): void => trug.setFieldNumber(config, 'lint', 'indent_size', 2),
+      edit: (config: trug.ConfigObj): void => trug.setFieldNumber('indent_size', 2, 'lint', config),
       expected: '[lint]\n'
               + 'indent_size = 2\n',
     }));
@@ -191,7 +191,7 @@ describe('contract: an edited config saves back to its file', () => {
     it('a string changed to a boolean keeps the new type', testPatch({
       original: '[jot]\n'
               + 'pad = "true"\n',
-      edit: (config: trug.ConfigObj): void => trug.setFieldBool(config, 'jot', 'pad', true),
+      edit: (config: trug.ConfigObj): void => trug.setFieldBool('pad', true, 'jot', config),
       expected: '[jot]\n'
               + 'pad = true\n',
     }));
@@ -200,7 +200,7 @@ describe('contract: an edited config saves back to its file', () => {
       original: '[attr]\n'
               + 'caml.prefix = true # p\n',
       edit: (config: trug.ConfigObj): void => {
-        trug.setSubFieldBool(config, 'attr', 'caml', 'prefix', false);
+        trug.setFieldBool('prefix', false, 'attr.caml', config);
       },
       expected: '[attr]\n'
               + 'caml.prefix = false # p\n',
@@ -210,7 +210,7 @@ describe('contract: an edited config saves back to its file', () => {
       original: '[attr]\n'
               + 'caml.prefix = true\n',
       edit: (config: trug.ConfigObj): void => {
-        trug.setSubField(config, 'attr', 'caml', 'space', 'pad');
+        trug.setField('space', 'pad', 'attr.caml', config);
       },
       expected: '[attr]\n'
               + 'caml.prefix = true\n'
@@ -221,7 +221,7 @@ describe('contract: an edited config saves back to its file', () => {
       original: '[attr]\n'
               + 'caml = { prefix = true } # p\n',
       edit: (config: trug.ConfigObj): void => {
-        trug.setSubFieldBool(config, 'attr', 'caml', 'prefix', false);
+        trug.setFieldBool('prefix', false, 'attr.caml', config);
       },
       expected: '[attr]\n'
               + 'caml = { prefix = false } # p\n',
@@ -230,7 +230,7 @@ describe('contract: an edited config saves back to its file', () => {
     it('a new key with a space is quoted', testPatch({
       original: '[vault]\n'
               + 'name = "den"\n',
-      edit: (config: trug.ConfigObj): void => trug.setField(config, 'vault', 'my key', 'x'),
+      edit: (config: trug.ConfigObj): void => trug.setField('my key', 'x', 'vault', config),
       expected: '[vault]\n'
               + 'name = "den"\n'
               + '"my key" = "x"\n',
@@ -239,7 +239,7 @@ describe('contract: an edited config saves back to its file', () => {
     it('a new section with a space is quoted', testPatch({
       original: '[vault]\n'
               + 'name = "den"\n',
-      edit: (config: trug.ConfigObj): void => trug.setField(config, 'my sec', 'a', 'x'),
+      edit: (config: trug.ConfigObj): void => trug.setField('a', 'x', 'my sec', config),
       expected: '[vault]\n'
               + 'name = "den"\n'
               + '\n'
@@ -327,7 +327,7 @@ describe('contract: an edited config saves back to its file', () => {
 
     it('windows line endings are kept', testPatch({
       original: FILE.replace(/\n/g, '\r\n'),
-      edit: (config: trug.ConfigObj): void => trug.setField(config, 'vault', 'index', 'db'),
+      edit: (config: trug.ConfigObj): void => trug.setField('index', 'db', 'vault', config),
       expected: FILE.replace(
         ']\n'
       + '\n'
@@ -342,7 +342,7 @@ describe('contract: an edited config saves back to its file', () => {
     it('a file with no final newline gains none', testPatch({
       original: '[vault]\n'
               + 'name = "den"',
-      edit: (config: trug.ConfigObj): void => trug.setField(config, 'vault', 'name', 'grove'),
+      edit: (config: trug.ConfigObj): void => trug.setField('name', 'grove', 'vault', config),
       expected: '[vault]\n'
               + 'name = "grove"',
     }));
@@ -350,7 +350,7 @@ describe('contract: an edited config saves back to its file', () => {
     it('a comment mark inside a value is not a comment', testPatch({
       original: '[jot]\n'
               + 'prefix = "#jot" # tag\n',
-      edit: (config: trug.ConfigObj): void => trug.setField(config, 'jot', 'prefix', '#note'),
+      edit: (config: trug.ConfigObj): void => trug.setField('prefix', '#note', 'jot', config),
       expected: '[jot]\n'
               + 'prefix = "#note" # tag\n',
     }));
@@ -358,7 +358,7 @@ describe('contract: an edited config saves back to its file', () => {
     it('quotes and backslashes in a new value are escaped', testPatch({
       original: '[jot]\n'
               + 'prefix = "jot:"\n',
-      edit: (config: trug.ConfigObj): void => trug.setField(config, 'jot', 'prefix', 'a "b" \\c'),
+      edit: (config: trug.ConfigObj): void => trug.setField('prefix', 'a "b" \\c', 'jot', config),
       expected: '[jot]\n'
               + 'prefix = "a \\"b\\" \\\\c"\n',
     }));
@@ -366,7 +366,7 @@ describe('contract: an edited config saves back to its file', () => {
     it('a bracket inside a quoted string in a list is not the list end', testPatch({
       original: '[vault]\n'
               + 'exclude = ["q\\"]", "b"] # wip\n',
-      edit: (config: trug.ConfigObj): void => trug.setFieldList(config, 'vault', 'exclude', ['a']),
+      edit: (config: trug.ConfigObj): void => trug.setFieldList('exclude', ['a'], 'vault', config),
       expected: '[vault]\n'
               + 'exclude = ["a"] # wip\n',
     }));
@@ -375,7 +375,7 @@ describe('contract: an edited config saves back to its file', () => {
       original: '[vault]\n'
               + '"my key" = 1\n'
               + 'name = "den"\n',
-      edit: (config: trug.ConfigObj): void => trug.setField(config, 'vault', 'name', 'grove'),
+      edit: (config: trug.ConfigObj): void => trug.setField('name', 'grove', 'vault', config),
       expected: '[vault]\n'
               + '"my key" = 1\n'
               + 'name = "grove"\n',
@@ -424,7 +424,7 @@ describe('contract: an edited config saves back to its file', () => {
               + 'd = 2024-01-01\n'
               + 't = 1979-05-27T07:32:00Z\n'
               + 'n = 1\n',
-      edit: (config: trug.ConfigObj): void => trug.setFieldNumber(config, 'a', 'n', 2),
+      edit: (config: trug.ConfigObj): void => trug.setFieldNumber('n', 2, 'a', config),
       expected: '[a]\n'
               + 'd = 2024-01-01\n'
               + 't = 1979-05-27T07:32:00Z\n'
@@ -438,7 +438,7 @@ describe('contract: an edited config saves back to its file', () => {
               + '[b]\n'
               + '"""\n'
               + 'n = 1\n',
-      edit: (config: trug.ConfigObj): void => trug.setFieldNumber(config, 'a', 'n', 2),
+      edit: (config: trug.ConfigObj): void => trug.setFieldNumber('n', 2, 'a', config),
       expected: '[a]\n'
               + 's = """\n'
               + 'x # y\n'
@@ -545,7 +545,7 @@ describe('contract: a config becomes text', () => {
 
   const testRoundTrip = (params: RoundTripCase) => (): void => {
     const content: string = trug.dumpConfigToString(trug.DEFAULT_CONFIG, params.ext);
-    const actual: trug.TrugConfig = trug.loadConfigFromString(content, params.loadExt);
+    const actual: trug.TrugConfig = trug.loadConfigFromString(params.loadExt, content);
     assert.deepStrictEqual(actual, trug.DEFAULT_CONFIG);
   };
 

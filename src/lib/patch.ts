@@ -251,7 +251,7 @@ function insertLine(b: Block, text: string): void {
 }
 
 function patchToml(original: string, config: Cfg): string {
-  const old: Cfg = loadConfigFromString(original, '.toml') as Cfg;
+  const old: Cfg = loadConfigFromString('.toml', original) as Cfg;
   const nl: string = original.includes('\r\n') ? '\r\n' : '\n';
   const endsNl: boolean = original === '' || /\n$/.test(original);
 
@@ -396,7 +396,7 @@ function firstDiff(a: unknown, b: unknown, path: string[]): string | undefined {
 function assertSaves(patched: string, config: Cfg): void {
   let loaded: Cfg;
   try {
-    loaded = loadConfigFromString(patched, '.toml') as Cfg;
+    loaded = loadConfigFromString('.toml', patched) as Cfg;
   } catch (e) {
     const { message }: Error = e as Error;
     throw new Error(`config save refused: the patched toml does not parse: ${message}`, { cause: e });

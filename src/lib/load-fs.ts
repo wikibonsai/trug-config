@@ -38,5 +38,5 @@ export function loadConfig(uri?: string): LoadResult {
       errors: [{ rule: 'unreadable', message: `failed to read ${useUri}: ${detail}` }],
     };
   }
-  return { data: loadConfigFromString(content, path.extname(useUri)), errors: [] };
+  return { data: loadConfigFromString(path.extname(useUri), content), errors: [] };
 }

@@ -39,7 +39,7 @@ const FIXTURE = `#
 `;
 
 function edit(src: string, mutate: (c: Record<string, any>) => void): string {
-  const config: Record<string, any> = loadConfigFromString(src, '.toml') as Record<string, any>;
+  const config: Record<string, any> = loadConfigFromString('.toml', src) as Record<string, any>;
   mutate(config);
   return patchConfigString(src, config, 'toml');
 }
@@ -133,7 +133,7 @@ describe('patchConfigString (toml, comment-preserving)', () => {
       c.lint.case_file = 'snake_case';
       c.vault.exclude = ['x.md'];
     });
-    const reparsed: Record<string, any> = loadConfigFromString(out, '.toml') as Record<string, any>;
+    const reparsed: Record<string, any> = loadConfigFromString('.toml', out) as Record<string, any>;
     assert.equal(reparsed.lint.case_file, 'snake_case');
     assert.deepEqual(reparsed.vault.exclude, ['x.md']);
     assert.equal(reparsed.knowtree.roles.branch, 'index');
@@ -159,7 +159,7 @@ describe('patchConfigString (toml, comment-preserving)', () => {
     assert.ok(out.includes('branch = "index"'));
     assert.ok(out.includes('  title   = "wikibonsai"'));
     // every edit applied, and nothing else changed
-    const re: Record<string, any> = loadConfigFromString(out, '.toml') as Record<string, any>;
+    const re: Record<string, any> = loadConfigFromString('.toml', out) as Record<string, any>;
     assert.equal(re.lint.case_file, 'snake_case');
     assert.equal(re.lint.indent_size, 4);
     assert.deepEqual(re.vault.exclude, ['drafts/**']);

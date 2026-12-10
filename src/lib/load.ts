@@ -10,14 +10,14 @@ import type { TrugConfig } from './types';
  * Parse a config string directly (for consumers who already have the content).
  * No filesystem dependency; safe for browser/bundled environments. Malformed content throws,
  * as does yaml whose top level is not a mapping, or an extension other than .toml, .yaml or .yml
- * @param content - raw file content
  * @param ext - file extension (e.g. '.toml', '.yaml', '.yml'), any case, leading dot optional
+ * @param content - raw file content
  */
-export function loadConfigFromString(content: string, ext: string): TrugConfig {
-  return parseConfigString(content, ext);
+export function loadConfigFromString(ext: string, content: string): TrugConfig {
+  return parseConfigString(ext, content);
 }
 
-function parseConfigString(content: string, ext: string): TrugConfig {
+function parseConfigString(ext: string, content: string): TrugConfig {
   // an extension in any case, with or without its leading dot, as dump takes it
   const format: string = ext.toLowerCase().replace(/^\./, '');
   if (format === 'toml') {

@@ -17,11 +17,11 @@ describe('failure', () => {
   describe('loadConfigFromString()', () => {
 
     it('malformed toml; parse error propagates (throws; not swallowed)', () => {
-      assert.throws(() => loadConfigFromString('[vault\ntitle=', '.toml'));
+      assert.throws(() => loadConfigFromString('.toml', '[vault\ntitle='));
     });
 
     it('malformed yaml; parse error propagates (throws; not swallowed)', () => {
-      assert.throws(() => loadConfigFromString('vault:\n  title: "unclosed\n bad', '.yaml'));
+      assert.throws(() => loadConfigFromString('.yaml', 'vault:\n  title: "unclosed\n bad'));
     });
 
   });
