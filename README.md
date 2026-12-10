@@ -299,7 +299,7 @@ parseRegistry(content: string): RegistryResult
 Parse a starter-registry TOML string into its `[[bed]]` entries.
 
 - `content`: the raw registry text.
-- returns: `{ data, errors }`. `data` is the `RegistryEntry[]` (`{ name, description, audience? }`). Empty or bed-less content yields no entries and no errors. Malformed TOML yields no entries and one `malformed` error carrying the parser's message, so a corrupt registry never reads as "no starters".
+- returns: `{ data, errors }`. `data` is the `RegistryEntry[]` (`{ name, description, audience? }`). Empty or bed-less content yields no entries and no errors. Malformed TOML yields no entries and one `malformed` error carrying the parser's message. A `bed` that is not an array of tables yields no entries and one `malformed` error too, so a corrupt registry never reads as "no starters".
 
 ### Accessors
 

@@ -76,8 +76,7 @@ describe('contract: registry text becomes starter entries', () => {
       },
     }));
 
-    // bug: parseRegistry hands back a bed that is a string as its entries, with no error
-    it.skip('a bed that is a string has no entries and a malformed error', testRegistry({
+    it('a bed that is a string has no entries and a malformed error', testRegistry({
       content: 'bed = "minima"\n',
       expected: {
         data: [],
@@ -88,8 +87,7 @@ describe('contract: registry text becomes starter entries', () => {
       },
     }));
 
-    // bug: parseRegistry hands back a bed that is one table as its entries, with no error
-    it.skip('a bed that is one table has no entries and a malformed error', testRegistry({
+    it('a bed that is one table has no entries and a malformed error', testRegistry({
       content: '[bed]\n'
              + 'name = "minima"\n',
       expected: {
@@ -101,8 +99,7 @@ describe('contract: registry text becomes starter entries', () => {
       },
     }));
 
-    // bug: parseRegistry hands back a bed list holding a string as its entries, with no error
-    it.skip('a bed list holding a string has no entries and a malformed error', testRegistry({
+    it('a bed list holding a string has no entries and a malformed error', testRegistry({
       content: 'bed = ["minima"]\n',
       expected: {
         data: [],

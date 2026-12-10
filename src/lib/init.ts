@@ -19,17 +19,28 @@ export interface RegistryResult {
 
 /**
  * parse a starter-registry TOML string into its `[[bed]]` entries. Empty or bed-less
- * content yields no entries and no errors. Malformed TOML yields no entries and a `malformed`
- * error carrying the parser's message, so a corrupt registry never reads as "no starters"
+ * content yields no entries and no errors. Malformed TOML, or a `bed` that is not an array
+ * of tables, yields no entries and a `malformed` error, so a corrupt registry never reads
+ * as "no starters"
  */
 export function parseRegistry(content: string): RegistryResult {
   if (!content.trim()) return { data: [], errors: [] };
-  let data: { bed?: RegistryEntry[] };
+  let data: { bed?: unknown };
   try {
-    data = toml.parse(content) as unknown as { bed?: RegistryEntry[] };
+    data = toml.parse(content) as { bed?: unknown };
   } catch (e) {
     const message: string = `malformed starter registry toml: ${twine.errMsg(e)}`;
     return { data: [], errors: [{ rule: 'malformed', message }] };
   }
-  return { data: data.bed ?? [], errors: [] };
+  const bed: unknown = data.bed ?? [];
+  const tables: boolean = Array.isArray(bed) && bed.every(
+    (entry: unknown): boolean => (typeof entry === 'object')
+                              && !Array.isArray(entry)
+                              && !(entry instanceof Date),
+  );
+  if (!tables) {
+    const message: string = 'malformed starter registry: bed must be an array of tables';
+    return { data: [], errors: [{ rule: 'malformed', message }] };
+  }
+  return { data: bed as RegistryEntry[], errors: [] };
 }
