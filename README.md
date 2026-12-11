@@ -598,25 +598,97 @@ Whether a path is one of the garden's config files: one of `CONFIG_FILES`, or a 
 - `path`: the file path.
 - returns: `true` for a config file.
 
-### Constants
+### Option Lists
 
-Schema enum option lists (the single source; the union types derive from them, `check()` validates against them, and settings UIs import them for dropdowns):
+The schema's enum option lists are the single source: the union types derive from them, `check()` validates against them, and settings UIs import them for dropdowns.
 
-- `ENGINES`: `['caml', 'yaml']`
-- `CAML_SPACES`: `['pretty', 'pad', 'none']`
-- `CAML_LISTS`: `['mkdn', 'comma']`
-- `MKDN_BULLETS`: `['dash', 'asterisk', 'plus', 'none']`
-- `INDENT_KINDS`: `['space', 'tab']`
-- `JOT_TARGETS`: `['inbox', 'daily-note']`
-- `INDEX_MODES`: `['file', 'cache', 'db']`
+### `ENGINES`
 
-Default paths (fs-free, root entry):
+```ts
+ENGINES: readonly ['caml', 'yaml']
+```
 
-- `CONFIG_FILE`: `'config.toml'`; as a load target it means whichever config the vault holds.
-- `CONFIG_FILES`: the config files a vault may hold, in resolution order: `config.toml`, `config.yaml`, `config.yml`, each with its `format` and `ext`.
-- `DEFAULT_CONFIG_PATH`: `'./config.toml'`, where `loadConfig()` looks when no uri is given.
+The attr engines, one of which is authoritative for a vault's attrs (`[attr].engine`). `AttrEngine` derives from it.
 
-Default values (plain constants, generated from `default/config.toml` at build time; `yarn verify:defaults` gates drift). `DEFAULT_CONFIG_TOML` is the raw COMMENTED template text (option lists + explanations preserved) for planting a fresh user config; `DEFAULT_CONFIG` is the parsed whole and the per-section constants are its sections; a spec pins that template and values can never skew:
+### `CAML_SPACES`
+
+```ts
+CAML_SPACES: readonly ['pretty', 'pad', 'none']
+```
+
+The CAML whitespace styles (`[attr.caml].space`). `CamlSpace` derives from it.
+
+### `CAML_LISTS`
+
+```ts
+CAML_LISTS: readonly ['mkdn', 'comma']
+```
+
+The CAML list renderings: a markdown bullet list or an inline comma-separated one (`[attr.caml].list`). `CamlList` derives from it.
+
+### `MKDN_BULLETS`
+
+```ts
+MKDN_BULLETS: readonly ['dash', 'asterisk', 'plus', 'none']
+```
+
+The markdown bullet flavors an index file takes, `'none'` for bare entries (`[lint].mkdn_bullet`). `MkdnBullet` derives from it.
+
+### `INDENT_KINDS`
+
+```ts
+INDENT_KINDS: readonly ['space', 'tab']
+```
+
+The indentation kinds for index-file outlines (`[lint].indent_kind`). `IndentKind` derives from it.
+
+### `JOT_TARGETS`
+
+```ts
+JOT_TARGETS: readonly ['inbox', 'daily-note']
+```
+
+Where an untargeted jot lands: the `inbox` catch-all file, or today's daily note (`[jot].target`). `JotTarget` derives from it.
+
+### `INDEX_MODES`
+
+```ts
+INDEX_MODES: readonly ['file', 'cache', 'db']
+```
+
+The index storage modes (`[vault].index`). `IndexMode` derives from it.
+
+### Default Paths
+
+Where a vault's config lives, fs-free, from the root entry.
+
+### `CONFIG_FILE`
+
+```ts
+CONFIG_FILE: string
+```
+
+`'config.toml'`; as a load target it means whichever config the vault holds.
+
+### `CONFIG_FILES`
+
+```ts
+CONFIG_FILES: readonly ConfigFile[]
+```
+
+The config files a vault may hold, in resolution order: `config.toml`, `config.yaml`, `config.yml`, each with its `format` and `ext`.
+
+### `DEFAULT_CONFIG_PATH`
+
+```ts
+DEFAULT_CONFIG_PATH: string
+```
+
+`'./config.toml'`, where `loadConfig()` looks when no uri is given.
+
+### Default Values
+
+Plain constants, generated from `default/config.toml` at build time; `yarn verify:defaults` gates drift, and a spec pins that the template and the values can never skew:
 
 ```typescript
 import * as trug from '@wikibonsai/trug-config';
@@ -626,3 +698,51 @@ trug.DEFAULT_KNOWTREE.root;      // 'i.root'
 trug.DEFAULT_ATTR.engine;        // 'caml'
 trug.DEFAULT_LINT.indent_size;   // 2
 ```
+
+### `DEFAULT_CONFIG_TOML`
+
+```ts
+DEFAULT_CONFIG_TOML: string
+```
+
+The raw COMMENTED template text of `default/config.toml` (option lists + explanations preserved) for planting a fresh user config. `[TODO]` lines are left out.
+
+### `DEFAULT_CONFIG`
+
+```ts
+DEFAULT_CONFIG: TrugConfig
+```
+
+The parsed whole of the same text, so the template and the values agree.
+
+### `DEFAULT_VAULT`
+
+```ts
+DEFAULT_VAULT: VaultConfig
+```
+
+`DEFAULT_CONFIG.vault`: the `[vault]` defaults.
+
+### `DEFAULT_KNOWTREE`
+
+```ts
+DEFAULT_KNOWTREE: KnowtreeConfig
+```
+
+`DEFAULT_CONFIG.knowtree`: the `[knowtree]` defaults.
+
+### `DEFAULT_ATTR`
+
+```ts
+DEFAULT_ATTR: AttrConfig
+```
+
+`DEFAULT_CONFIG.attr`: the `[attr]` defaults.
+
+### `DEFAULT_LINT`
+
+```ts
+DEFAULT_LINT: LintConfig
+```
+
+`DEFAULT_CONFIG.lint`: the `[lint]` defaults.
