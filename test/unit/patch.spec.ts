@@ -16,19 +16,23 @@ import { patchConfigString } from '../../src/lib/patch';
 
 const FIXTURE: string = '#\n'
                       + '# config\n'
-                      + '#\n\n'
+                      + '#\n'
+                      + '\n'
                       + '[vault]\n'
                       + '  title   = "wikibonsai"\n'
                       + '  exclude = [\n'
                       + "    'config.toml',\n"
                       + "    't.doc.toml',\n"
-                      + '  ]\n\n'
+                      + '  ]\n'
+                      + '\n'
                       + '[lint]\n'
                       + '  case_file   = "kebab-case"   # "Title Case" | "kebab-case"\n'
                       + '  indent_size = 2              # integer value\n'
-                      + '  # [TODO] strict = true       # warnings become errors\n\n'
+                      + '  # [TODO] strict = true       # warnings become errors\n'
+                      + '\n'
                       + '[knowtree]\n'
-                      + '  root = "i.root"\n\n'
+                      + '  root = "i.root"\n'
+                      + '\n'
                       + '[knowtree.roles]\n'
                       + '  branch = "index"\n'
                       + '  leaf   = "entry"\n';

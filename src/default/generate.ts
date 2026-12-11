@@ -48,9 +48,9 @@ function quotePiece(piece: string): string {
   return quote + escaped + quote;
 }
 
-/** file text as per-line concatenation, each piece ending on its run of line breaks */
+/** file text as per-line concatenation, one piece per line break (a blank line is a piece) */
 function concatLiteral(text: string): string {
-  return text.split(/(?<=\n)(?=[^\n])/)
+  return text.split(/(?<=\n)/)
              .map(quotePiece)
              .join('\n+ ');
 }
