@@ -34,6 +34,13 @@ export interface VaultGate {
   folder(path: string): boolean;
 }
 
+/** paths that changed on disk, by kind of change */
+export interface ChangeSet {
+  added: string[];
+  changed: string[];
+  removed: string[];
+}
+
 /** the folder no scope admits, at any depth: the tool's own cache and manifests */
 const ALWAYS_EXCLUDED: string = '**/.tendr';
 
@@ -111,13 +118,6 @@ export function filterInVault<T>(
     if (gate.file(abs)) { out[abs] = value; }
   }
   return out;
-}
-
-/** paths that changed on disk, by kind of change */
-export interface ChangeSet {
-  added: string[];
-  changed: string[];
-  removed: string[];
 }
 
 /**

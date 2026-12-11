@@ -14,16 +14,31 @@ import type {
   JotTarget,
 } from './types';
 
-/** `[attr].engine`: the authoritative serializer. Defaults to `caml` */
-export function getAttrEngine(config: TrugConfig): AttrEngine {
-  return config.attr?.engine === 'yaml' ? 'yaml' : 'caml';
-}
-
 /** how generated CAML attr lines are shaped (from `[attr]`), enum-guarded + defaulted */
 export interface CamlFormat {
   space: CamlSpace;
   prefix: boolean;
   list: CamlList;
+}
+
+/**
+ * a jot line's shape from `[jot]`, defaulted; `bullet` is the EFFECTIVE `[lint].mkdn_bullet`
+ * char ('' when off); consumers append `[bullet, prefix, text]` space-joined to `inbox` or a target
+ */
+export interface JotFormat {
+  target: JotTarget;
+  inbox: string;
+  prefix: string;
+  bullet: string;
+  pad: boolean;
+}
+
+/** a config object the section-field editors read and write */
+export type ConfigObj = Record<string, any>;
+
+/** `[attr].engine`: the authoritative serializer. Defaults to `caml` */
+export function getAttrEngine(config: TrugConfig): AttrEngine {
+  return config.attr?.engine === 'yaml' ? 'yaml' : 'caml';
 }
 
 /** `[attr.caml]` (space / prefix / list) → the CAML write shape */
@@ -114,18 +129,6 @@ export function getBulletChar(config: TrugConfig): string {
   }
 }
 
-/**
- * a jot line's shape from `[jot]`, defaulted; `bullet` is the EFFECTIVE `[lint].mkdn_bullet`
- * char ('' when off); consumers append `[bullet, prefix, text]` space-joined to `inbox` or a target
- */
-export interface JotFormat {
-  target: JotTarget;
-  inbox: string;
-  prefix: string;
-  bullet: string;
-  pad: boolean;
-}
-
 /** `[jot]` (target / inbox / prefix / bullet / pad) → the jot line shape, defaulted */
 export function getJotFormat(config: TrugConfig): JotFormat {
   const useBullet: boolean = config.jot?.bullet ?? true;
@@ -150,9 +153,6 @@ export function getHeaderFormat(config: TrugConfig): 'html-id' | 'Markdown Text'
 // Generic section-field editors: read/write a `[section].key` on a config object, pruning
 // a key when set to '' so the serialized config stays clean. A dotted section names a
 // sub-table the way its TOML header does: `'knowtree.roles'` is `[knowtree.roles]`.
-
-/** a config object the section-field editors read and write */
-export type ConfigObj = Record<string, any>;
 
 /** the table a dotted section names, or undefined when a table on the way is absent */
 function findTable(section: string, config: ConfigObj): ConfigObj | undefined {

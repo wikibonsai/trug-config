@@ -16,8 +16,6 @@ import type { TrugConfig } from './types';
 
 type Cfg = Record<string, any>;
 
-// lexing
-
 /**
  * one statement of the file: a header, a key/value (all
  * the lines its value spans), or a blank or comment line
@@ -30,6 +28,23 @@ interface Stmt {
   valueStart: number;  // kv only: the value's span in `text`
   valueEnd: number;
 }
+
+/** a header and the statements under it; the first block has no header */
+interface Block {
+  header: Stmt | null;
+  path: string[];      // the table's full path; an array-of-tables entry adds its index
+  raw: string[];       // the header's own keys
+  items: Stmt[];
+  added: boolean;      // appended by this save
+}
+
+/** where a table's new keys go: its block, and the dotted prefix they need there */
+interface Home {
+  block: Block;
+  rel: string[];
+}
+
+// lexing
 
 const BARE_KEY_RE: RegExp = /[A-Za-z0-9_-]+/y;
 /** a date followed by a space and a time is one value */
@@ -221,21 +236,6 @@ function serialize(v: unknown): string {
 }
 
 // patching
-
-/** a header and the statements under it; the first block has no header */
-interface Block {
-  header: Stmt | null;
-  path: string[];      // the table's full path; an array-of-tables entry adds its index
-  raw: string[];       // the header's own keys
-  items: Stmt[];
-  added: boolean;      // appended by this save
-}
-
-/** where a table's new keys go: its block, and the dotted prefix they need there */
-interface Home {
-  block: Block;
-  rel: string[];
-}
 
 const pathKey = (path: string[]): string => JSON.stringify(path);
 
