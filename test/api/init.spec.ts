@@ -9,16 +9,14 @@ describe('parseRegistry', () => {
   describe('success path', () => {
 
     it('parses [[bed]] entries into RegistryEntry[]', () => {
-      const registry: string = `
-[[bed]]
-name = "minima"
-description = "a minimal starter"
-
-[[bed]]
-name = "notes"
-description = "note-taking"
-audience = "writers"
-`;
+      const registry: string = '\n'
+                             + '[[bed]]\n'
+                             + 'name = "minima"\n'
+                             + 'description = "a minimal starter"\n\n'
+                             + '[[bed]]\n'
+                             + 'name = "notes"\n'
+                             + 'description = "note-taking"\n'
+                             + 'audience = "writers"\n';
       const result: RegistryResult = parseRegistry(registry);
       assert.deepStrictEqual(result.data, [
         { name: 'minima', description: 'a minimal starter' },
@@ -33,7 +31,13 @@ audience = "writers"
 
     it('empty / whitespace-only content yields no entries and no errors', () => {
       assert.deepStrictEqual(parseRegistry(''), { data: [], errors: [] });
-      assert.deepStrictEqual(parseRegistry('   \n  \t'), { data: [], errors: [] });
+      assert.deepStrictEqual(
+        parseRegistry(
+          '   \n'
+        + '  \t',
+        ),
+        { data: [], errors: [] },
+      );
     });
 
     it('valid toml with no [[bed]] table yields no entries and no errors', () => {

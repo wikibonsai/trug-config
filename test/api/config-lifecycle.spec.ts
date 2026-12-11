@@ -60,7 +60,12 @@ describe('api: config lifecycle', () => {
 
   it('bad values → collected errors, while accessors still answer enum-guarded defaults', () => {
     const config: TrugConfig = loadConfigFromString(
-      '.toml', '[lint]\ncase_file = "sPoNgEcAsE"\n[attr.caml]\nspace = "loose"\n');
+      '.toml',
+      '[lint]\n'
+    + 'case_file = "sPoNgEcAsE"\n'
+    + '[attr.caml]\n'
+    + 'space = "loose"\n',
+    );
     // doctor-style: every violation collected, not first-error
     const result: CheckResult = check(config);
     assert.deepStrictEqual(
@@ -73,7 +78,11 @@ describe('api: config lifecycle', () => {
 
   it('config-driven vault scope: [vault] include/exclude decides what enters processing', () => {
     const config: TrugConfig = loadConfigFromString(
-      '.toml', "[vault]\nexclude = ['config.toml', 'drafts/*']\ninclude = ['drafts/keep.md']\n");
+      '.toml',
+      '[vault]\n'
+    + "exclude = ['config.toml', 'drafts/*']\n"
+    + "include = ['drafts/keep.md']\n",
+    );
     const scope = getVaultScope(config);
     assert.strictEqual(inVault('notes/idea.md', scope), true);
     assert.strictEqual(inVault('config.toml', scope), false);
@@ -84,7 +93,14 @@ describe('api: config lifecycle', () => {
 
   it('yaml speaks the same api: load, validate, accessors are format-transparent', () => {
     const config: TrugConfig = loadConfigFromString(
-      '.yaml', 'attr:\n  engine: yaml\n  caml:\n    space: pad\nknowtree:\n  root: i.bonsai\n');
+      '.yaml',
+      'attr:\n'
+    + '  engine: yaml\n'
+    + '  caml:\n'
+    + '    space: pad\n'
+    + 'knowtree:\n'
+    + '  root: i.bonsai\n',
+    );
     assert.deepStrictEqual(check(config).errors, []);
     assert.strictEqual(getAttrEngine(config), 'yaml');
     assert.strictEqual(getCamlFormat(config).space, 'pad');

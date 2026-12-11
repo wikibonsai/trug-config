@@ -39,12 +39,20 @@ function tsLiteral(value: unknown, indent: string): string {
   throw new Error(`generate-defaults: unsupported toml value: ${String(value)}`);
 }
 
-/** escape raw file text for embedding in a TS template literal */
-function templateLiteral(text: string): string {
-  const escaped: string = text.replace(/\\/g, '\\\\')
-                              .replace(/`/g, '\\`')
-                              .replace(/\$\{/g, '\\${');
-  return '`' + escaped + '`';
+/** one line of file text as a quoted literal; double quotes only when they avoid an escape */
+function quotePiece(piece: string): string {
+  const quote: string = piece.includes('\'') && !piece.includes('"') ? '"' : '\'';
+  const escaped: string = piece.replaceAll('\\', '\\\\')
+                               .replaceAll(quote, '\\' + quote)
+                               .replaceAll('\n', '\\n');
+  return quote + escaped + quote;
+}
+
+/** file text as per-line concatenation, each piece ending on its run of line breaks */
+function concatLiteral(text: string): string {
+  return text.split(/(?<=\n)(?=[^\n])/)
+             .map(quotePiece)
+             .join('\n+ ');
 }
 
 /** one exported section constant: `DEFAULT_<SECTION>` over `DEFAULT_CONFIG.<section>` */
@@ -79,13 +87,12 @@ function main(): void {
     '  LintConfig,',
     '} from \'../lib/types\';',
     '',
-    '/* eslint-disable @stylistic/max-len -- embedded config.toml, aligned comment columns */',
     '/**',
     ' * Raw text of the default config.toml, embedded at build time:',
     ' * the COMMENTED template (option lists + explanations) for planting a fresh user config.',
     ' */',
-    `export const DEFAULT_CONFIG_TOML: string = ${templateLiteral(raw)};`,
-    '/* eslint-enable @stylistic/max-len */',
+    'export const DEFAULT_CONFIG_TOML: string =',
+    `  ${concatLiteral(raw)};`,
     '',
     '/** The full default config, parsed from default/config.toml at BUILD time (no runtime fs). */',
     `export const DEFAULT_CONFIG: TrugConfig = ${tsLiteral(parsed, '')};`,

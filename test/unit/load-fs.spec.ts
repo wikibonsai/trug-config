@@ -29,7 +29,10 @@ describe('loadConfig', () => {
   };
 
   it('no uri reads the default path', () => {
-    read.returns('[vault]\nname = "den"\n');
+    read.returns(
+      '[vault]\n'
+    + 'name = "den"\n',
+    );
     assert.strictEqual(loadConfig().data.vault?.name, 'den');
     assert.deepStrictEqual(read.args, [['./config.toml', 'utf8']]);
   });

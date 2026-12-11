@@ -14,29 +14,24 @@ import assert from 'node:assert/strict';
 import { loadConfigFromString } from '../../src/lib/load';
 import { patchConfigString } from '../../src/lib/patch';
 
-const FIXTURE = `#
-# config
-#
-
-[vault]
-  title   = "wikibonsai"
-  exclude = [
-    'config.toml',
-    't.doc.toml',
-  ]
-
-[lint]
-  case_file   = "kebab-case"   # "Title Case" | "kebab-case"
-  indent_size = 2              # integer value
-  # [TODO] strict = true       # warnings become errors
-
-[knowtree]
-  root = "i.root"
-
-[knowtree.roles]
-  branch = "index"
-  leaf   = "entry"
-`;
+const FIXTURE: string = '#\n'
+                      + '# config\n'
+                      + '#\n\n'
+                      + '[vault]\n'
+                      + '  title   = "wikibonsai"\n'
+                      + '  exclude = [\n'
+                      + "    'config.toml',\n"
+                      + "    't.doc.toml',\n"
+                      + '  ]\n\n'
+                      + '[lint]\n'
+                      + '  case_file   = "kebab-case"   # "Title Case" | "kebab-case"\n'
+                      + '  indent_size = 2              # integer value\n'
+                      + '  # [TODO] strict = true       # warnings become errors\n\n'
+                      + '[knowtree]\n'
+                      + '  root = "i.root"\n\n'
+                      + '[knowtree.roles]\n'
+                      + '  branch = "index"\n'
+                      + '  leaf   = "entry"\n';
 
 function edit(src: string, mutate: (c: Record<string, any>) => void): string {
   const config: Record<string, any> = loadConfigFromString('.toml', src) as Record<string, any>;
@@ -125,7 +120,14 @@ describe('patchConfigString (toml, comment-preserving)', () => {
 
   it('an unchanged multi-line array is left byte-identical', () => {
     const out: string = edit(FIXTURE, (c) => { c.vault.title = 'renamed'; });
-    assert.ok(out.includes("    'config.toml',\n    't.doc.toml',\n  ]"), out);
+    assert.ok(
+      out.includes(
+        "    'config.toml',\n"
+      + "    't.doc.toml',\n"
+      + '  ]',
+      ),
+      out,
+    );
   });
 
   it('re-parsing the patched output yields the mutated config (semantic round-trip)', () => {
@@ -211,13 +213,17 @@ describe('patchConfigString; value shapes', () => {
   }));
 
   it('a multi-line array keeps the comment after its closing bracket', testShape({
-    line: "x = [\n  'p', # one\n] # note",
+    line: 'x = [\n'
+        + "  'p', # one\n"
+        + '] # note',
     value: ['z'],
     expected: 'x = ["z"] # note',
   }));
 
   it('a bracket in a comment does not close a multi-line array', testShape({
-    line: "x = [ # ]\n  'p',\n] # note",
+    line: 'x = [ # ]\n'
+        + "  'p',\n"
+        + '] # note',
     value: ['z'],
     expected: 'x = ["z"] # note',
   }));
@@ -253,7 +259,10 @@ describe('patchConfigString; value shapes', () => {
   }));
 
   it('a multi-line literal string', testShape({
-    line: "x = '''\n]\n[b]\n''' # note",
+    line: "x = '''\n"
+        + ']\n'
+        + '[b]\n'
+        + "''' # note",
     value: 'b',
     expected: 'x = "b" # note',
   }));

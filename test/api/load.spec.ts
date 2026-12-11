@@ -233,7 +233,8 @@ describe('load', () => {
       const readStub: sinon.SinonStub = sinon.stub(fs, 'readFileSync').throws(new Error('fs.readFileSync called'));
       const existsStub: sinon.SinonStub = sinon.stub(fs, 'existsSync').throws(new Error('fs.existsSync called'));
       try {
-        const content: string = '[vault]\nname = "browser-safe"\n';
+        const content: string = '[vault]\n'
+                              + 'name = "browser-safe"\n';
         const config: TrugConfig = loadConfigFromString('.toml', content);
         assert.strictEqual(config.vault?.name, 'browser-safe');
       } finally {
@@ -280,14 +281,22 @@ describe('load', () => {
 
     it('loads toml file from path', () => {
       const filePath: string = path.join(tmpDir, 'config.toml');
-      fs.writeFileSync(filePath, '[vault]\nname = "file-test"\n');
+      fs.writeFileSync(
+        filePath,
+        '[vault]\n'
+      + 'name = "file-test"\n',
+      );
       const config: TrugConfig = loadConfig(filePath).data;
       assert.strictEqual(config.vault?.name, 'file-test');
     });
 
     it('loads yaml file from path', () => {
       const filePath: string = path.join(tmpDir, 'config.yaml');
-      fs.writeFileSync(filePath, 'vault:\n  name: yaml-test\n');
+      fs.writeFileSync(
+        filePath,
+        'vault:\n'
+      + '  name: yaml-test\n',
+      );
       const config: TrugConfig = loadConfig(filePath).data;
       assert.strictEqual(config.vault?.name, 'yaml-test');
     });

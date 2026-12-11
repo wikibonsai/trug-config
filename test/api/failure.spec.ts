@@ -17,11 +17,20 @@ describe('failure', () => {
   describe('loadConfigFromString()', () => {
 
     it('malformed toml; parse error propagates (throws; not swallowed)', () => {
-      assert.throws(() => loadConfigFromString('.toml', '[vault\ntitle='));
+      assert.throws(() => loadConfigFromString(
+        '.toml',
+        '[vault\n'
+      + 'title=',
+      ));
     });
 
     it('malformed yaml; parse error propagates (throws; not swallowed)', () => {
-      assert.throws(() => loadConfigFromString('.yaml', 'vault:\n  title: "unclosed\n bad'));
+      assert.throws(() => loadConfigFromString(
+        '.yaml',
+        'vault:\n'
+      + '  title: "unclosed\n'
+      + ' bad',
+      ));
     });
 
   });
@@ -40,13 +49,22 @@ describe('failure', () => {
 
     it('readable file; malformed toml; parse error propagates past the fs catch', () => {
       const filePath: string = path.join(tmpDir, 'config.toml');
-      fs.writeFileSync(filePath, '[vault\ntitle=');
+      fs.writeFileSync(
+        filePath,
+        '[vault\n'
+      + 'title=',
+      );
       assert.throws(() => loadConfig(filePath));
     });
 
     it('readable file; malformed yaml; parse error propagates past the fs catch', () => {
       const filePath: string = path.join(tmpDir, 'config.yaml');
-      fs.writeFileSync(filePath, 'vault:\n  title: "unclosed\n bad');
+      fs.writeFileSync(
+        filePath,
+        'vault:\n'
+      + '  title: "unclosed\n'
+      + ' bad',
+      );
       assert.throws(() => loadConfig(filePath));
     });
 
