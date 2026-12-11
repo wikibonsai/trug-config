@@ -230,8 +230,10 @@ describe('load', () => {
     });
 
     it('loadConfigFromString works without filesystem access', () => {
-      const readStub: sinon.SinonStub = sinon.stub(fs, 'readFileSync').throws(new Error('fs.readFileSync called'));
-      const existsStub: sinon.SinonStub = sinon.stub(fs, 'existsSync').throws(new Error('fs.existsSync called'));
+      const readStub: sinon.SinonStub = sinon.stub(fs, 'readFileSync')
+                                             .throws(new Error('fs.readFileSync called'));
+      const existsStub: sinon.SinonStub = sinon.stub(fs, 'existsSync')
+                                               .throws(new Error('fs.existsSync called'));
       try {
         const content: string = '[vault]\n'
                               + 'name = "browser-safe"\n';

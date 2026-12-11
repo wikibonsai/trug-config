@@ -70,7 +70,9 @@ function main(): void {
   // dropped from BOTH generated artifacts (the parsed defaults AND the planting template) so
   // they never reach a released/exported config. Filter the raw text once, before both uses,
   // so the two can't skew.
-  const raw: string = source.split('\n').filter((line: string): boolean => !line.includes('[TODO]')).join('\n');
+  const raw: string = source.split('\n')
+                            .filter((line: string): boolean => !line.includes('[TODO]'))
+                            .join('\n');
   const parsed: TrugConfig = toml.parse(raw) as unknown as TrugConfig;
 
   const out: string = [

@@ -87,7 +87,10 @@ describe('contract: reading one field', () => {
     });
 
     it('a nested list of text reads as itself', () => {
-      assert.deepStrictEqual(trug.readFieldList('k', 's.t', { s: { t: { k: ['a', 'b'] } } }), ['a', 'b']);
+      assert.deepStrictEqual(
+        trug.readFieldList('k', 's.t', { s: { t: { k: ['a', 'b'] } } }),
+        ['a', 'b'],
+      );
     });
 
     it('a section two tables deep reads its key', () => {
@@ -251,11 +254,14 @@ describe('contract: editing one field', () => {
       expected: { s: { t: { k: ['a'] } } },
     }));
 
-    it('setFieldList on a dotted section removes an emptied sub-table and keeps the section', testEdit({
-      config: { s: { n: 1, t: { k: ['a'] } } },
-      edit: (config: trug.ConfigObj): void => trug.setFieldList('k', [], 's.t', config),
-      expected: { s: { n: 1 } },
-    }));
+    it(
+      'setFieldList on a dotted section removes an emptied sub-table and keeps the section',
+      testEdit({
+        config: { s: { n: 1, t: { k: ['a'] } } },
+        edit: (config: trug.ConfigObj): void => trug.setFieldList('k', [], 's.t', config),
+        expected: { s: { n: 1 } },
+      }),
+    );
 
   });
 

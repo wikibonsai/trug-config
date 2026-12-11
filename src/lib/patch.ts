@@ -157,7 +157,14 @@ function lex(src: string): Stmt[] {
       };
     } else {
       const end: number = lineEnd(src, j);
-      stmt = { kind: 'trivia', text: src.slice(start, end), keys: [], aot: false, valueStart: 0, valueEnd: 0 };
+      stmt = {
+        kind: 'trivia',
+        text: src.slice(start, end),
+        keys: [],
+        aot: false,
+        valueStart: 0,
+        valueEnd: 0,
+      };
     }
     stmts.push(stmt);
     i = start + stmt.text.length;
@@ -199,7 +206,9 @@ function serialize(v: unknown): string {
   if (isTable(v)) {
     const pairs: string[] = Object.entries(v)
                                   .filter(([, x]: [string, unknown]): boolean => x !== undefined)
-                                  .map(([k, x]: [string, unknown]): string => serializeKey(k) + ' = ' + serialize(x));
+                                  .map(([k, x]: [string, unknown]): string =>
+                                         serializeKey(k) + ' = ' + serialize(x)
+                                       );
     return pairs.length ? '{ ' + pairs.join(', ') + ' }' : '{}';
   }
   if (typeof v === 'number') {
@@ -246,7 +255,9 @@ function blockIndent(b: Block): string {
 /** insert a key/value line before the block's trailing blank lines */
 function insertLine(b: Block, text: string): void {
   let idx: number = b.items.length;
-  while (idx > 0 && b.items[idx - 1].kind === 'trivia' && b.items[idx - 1].text.trim() === '') idx--;
+  while (idx > 0
+      && b.items[idx - 1].kind === 'trivia'
+      && b.items[idx - 1].text.trim() === '') idx--;
   b.items.splice(idx, 0, { kind: 'kv', text, keys: [], aot: false, valueStart: 0, valueEnd: 0 });
 }
 
@@ -276,7 +287,9 @@ function patchToml(original: string, config: Cfg): string {
   }
 
   // a path inside an array-of-tables entry
-  const inEntry = (path: string[]): boolean => path.some((_p: string, n: number): boolean => aotLen.has(pathKey(path.slice(0, n))));
+  const inEntry = (path: string[]): boolean => path.some((_p: string, n: number): boolean =>
+                                                           aotLen.has(pathKey(path.slice(0, n)))
+                                                         );
 
   // where each table already in the file is defined, and which paths a kv owns whole
   const homes: Map<string, Home> = new Map();
@@ -313,7 +326,8 @@ function patchToml(original: string, config: Cfg): string {
     kept.push(b);
   }
 
-  // place a key the file lacks: in its table's block, dotted into an array-of-tables entry, or under a new header
+  // place a key the file lacks: in its table's block, dotted into an array-of-tables entry,
+  // or under a new header
   function place(parent: string[], raw: string[], key: string, v: unknown): void {
     let home: Home | undefined = homes.get(pathKey(parent));
     let rel: string[] = [];
@@ -399,7 +413,10 @@ function assertSaves(patched: string, config: Cfg): void {
     loaded = loadConfigFromString('.toml', patched) as Cfg;
   } catch (e) {
     const { message }: Error = e as Error;
-    throw new Error(`config save refused: the patched toml does not parse: ${message}`, { cause: e });
+    throw new Error(
+      `config save refused: the patched toml does not parse: ${message}`,
+      { cause: e },
+    );
   }
   const diff: string | undefined = firstDiff(loaded, config, []);
   if (diff !== undefined) {
